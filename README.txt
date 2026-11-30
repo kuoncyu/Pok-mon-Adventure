@@ -35,3 +35,26 @@
   飛行類（前 2 格飛行、後 4 格命中）：acid psybeam flamewheel swift flamethrower shadowball bubble
   命中類（6 格都在目標身上）：absorb hypnosis rollout rockslide slam karate kick furyattack selfdestruct drillpeck dreameater bodyslam thunderbolt surf psychic toxic darkslash
   對應招式可在 index.html 搜尋 FXAL 修改。
+
+【畫面與操作】
+遊戲只支援橫向遊玩（直立時會顯示請轉橫向）。畫面會鋪滿整個螢幕，越寬的螢幕可看到越多地圖。
+搖桿、A/B 與選單按鈕為半透明，可在「選單→設定」調整大小與位置。
+
+【環島篇：台灣 22 縣市】
+一個縣市一座城鎮、一張地圖；城鎮之間以道路連接，沿著台灣的相對位置環島一圈。
+主線：新竹縣（起點）→ 新竹市（道館1）→ 苗栗（2）→ 台中（3）→ 彰化 → 雲林 → 嘉義縣 → 嘉義市 → 台南（4）→ 高雄（5）→ 屏東（6）→ 台東 → 花蓮（7）→ 宜蘭 → 基隆 → 台北（冠軍道館）→ 新北 → 桃園 → 回到新竹縣。
+支線：南投（接台中）、金門（接台中）、澎湖（接嘉義縣）、連江（接基隆）。
+徽章門檻：離開新竹市/苗栗/台中/台南/高雄分別需要 1/2/3/4/5 枚，離開屏東（往台東）需要 6 枚，離開花蓮（往宜蘭）需要 7 枚。
+資料位置（index.html 內搜尋）：EG＝城鎮連接與徽章門檻，TS＝各縣市名稱/民情對話/地形，GYM＝道館館主與隊伍，EB/LVB＝各地區野生精靈等級。
+
+【素材架構（有檔案就用，沒有就用預設）】
+image/landmark/<縣市代號>.png  各縣市地標（22 張，放在每座城鎮廣場中央）
+image/gym/<縣市代號>.png      各縣市道館建築（8 張，沒有則用 image/gym.png）
+image/badge/badges.png         8 枚徽章橫排（選單「徽章」會顯示，已取得的亮起，未取得的是剪影）
+assets.html                    素材進度頁：用本機伺服器開啟，可看哪些素材已完成、下一批要生哪 5 項
+
+【素材進度】縣市地標 22/22 已完成；道館專屬圖 4/8（新竹市、苗栗、台中、台南，其餘使用共用道館圖）；徽章圖尚未完成。可開 assets.html 查看最新狀態。
+
+【素材進度更新】縣市地標 22/22、道館 8/8、徽章 1/1、通用招式特效 20/20、專屬招式特效 6/24（acid、psybeam、flamewheel、swift、flamethrower、shadowball）。
+
+【素材進度更新2】專屬招式特效 11/24（已含 bubble、absorb、hypnosis、rollout、rockslide）。

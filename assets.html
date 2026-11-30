@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素材進度</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px;background:#f4f0dc;color:#222}h1{font-size:18px}h2{font-size:15px;margin:18px 0 6px}.g{display:flex;flex-wrap:wrap;gap:6px}
+.i{padding:2px 8px;border-radius:12px;background:#fff;border:1px solid #c9c3a6;font-size:12px}.ok{background:#d6f0d0;border-color:#8cc27f}.no{background:#fde0dc;border-color:#e0988f}
+#sum{font-weight:700;margin:8px 0}#nx li{margin:2px 0}</style></head><body>
+<h1>素材進度頁</h1><div>請用本機伺服器開啟（資料夾內執行 <code>python3 -m http.server</code> 再開 <code>http://localhost:8000/assets.html</code>），綠色＝已有檔案，紅色＝尚未完成。</div>
+<div id="sum">檢查中…</div><h2>下一批待完成（前 5 項）</h2><ol id="nx"></ol><div id="out"></div>
+<script>
+const LM='hsx hsc miaoli taichung nantou kinmen changhua yunlin chiayix chiayic penghu tainan kaohsiung pingtung taitung hualien yilan keelung lienchiang taipei newtaipei taoyuan'.split(' '),
+GY='hsc miaoli taichung tainan kaohsiung pingtung hualien taipei'.split(' '),
+FX='tackle dash claw peck punch bite wind whip leaf bolt powder needle quake ring fire water ice dark rock goo'.split(' '),
+FM='absorb acid hypnosis psybeam flamewheel swift rollout rockslide slam karate kick furyattack selfdestruct drillpeck dreameater bodyslam flamethrower thunderbolt surf psychic shadowball toxic bubble darkslash'.split(' ');
+const G=[['縣市地標（image/landmark）',LM.map(k=>'image/landmark/'+k+'.png')],['道館建築（image/gym）',GY.map(k=>'image/gym/'+k+'.png')],['徽章（image/badge）',['image/badge/badges.png']],
+['通用招式特效（image/fx）',FX.map(k=>'image/fx/fx_'+k+'.png')],['專屬招式特效（image/fx）',FM.map(k=>'image/fx/fx_'+k+'.png')],
+['基本素材',['tiles','player','npc','trainer','mart','center','gym','house'].map(k=>'image/'+k+'.png')]];
+const out=document.getElementById('out'),pend=[];let tot=0,done=0,left=G.length;
+G.forEach(([t,l])=>{const h=document.createElement('h2'),d=document.createElement('div');d.className='g';out.append(h,d);let n=0;
+ l.forEach(u=>{tot++;const s=document.createElement('span');s.className='i';s.textContent=u.split('/').pop();d.append(s);const im=new Image();
+  im.onload=()=>{s.classList.add('ok');n++;done++;fin()};im.onerror=()=>{s.classList.add('no');pend.push(u);fin()};im.src=u+'?'+Date.now()});
+ const fin=()=>{h.textContent=t+'　'+[...d.children].filter(c=>c.classList.contains('ok')).length+'/'+l.length;if(done+pend.length==tot){document.getElementById('sum').textContent='完成 '+done+' / '+tot+'　待完成 '+pend.length;
+  document.getElementById('nx').innerHTML=pend.slice(0,5).map(u=>'<li>'+u+'</li>').join('')||'<li>全部完成！</li>'}}});
+</script></body></html>
