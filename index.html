@@ -42,8 +42,23 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 .bc{background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;padding:8px 4px;text-align:center}.bc small{display:block;color:#888;font-size:11px}
 .bc i{display:block;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;background-color:#d8d2b6;background-image:url(image/badge/badges.png);background-size:800% 100%;background-repeat:no-repeat}
 .bc.lk i{filter:brightness(0);opacity:.28}.bc.lk b{color:#999}
+#qz{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#f4f0dc;color:#222;font-size:15px}
+#qzh{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#26283a;color:#ffd95a}#qzc{margin-left:auto;color:#fff;font-size:13px}
+#qzb{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
+.qt{font-size:17px;font-weight:700}.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qb{padding:9px 12px;background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;cursor:pointer;text-align:center}.qb.g{background:#d6f0d0;border-color:#8cc27f}.qb.r{background:#fde0dc;border-color:#e0988f}
+.qb.nx{background:#ffe9a8;font-weight:700}.qn{font-weight:700}.qr{text-align:center;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+#cc{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;background:#f4f0dc;color:#222;font-size:14px}
+#cch{padding:8px 14px;background:#26283a;color:#ffd95a;font-size:16px}#ccb{flex:1;display:flex;gap:14px;padding:10px 16px;overflow:auto}
+#ccl{display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:center;min-width:150px}#ccv{width:144px;height:144px;background:#cfe6c0;border:3px solid #c9c3a6;border-radius:12px}
+#ccr2{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:center}.cr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cr>b{width:44px}
+.cs,#ccr{padding:5px 14px;background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;cursor:pointer}.cs.on{background:#ffe9a8;border-color:#e0a030;font-weight:700}
+.sw{display:inline-block;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9c3a6;margin-right:4px;cursor:pointer}.sw.on{box-shadow:0 0 0 3px #26283a}
+#ccn{font:inherit;padding:5px 8px;border:1px solid #888;border-radius:6px;width:130px}#ccgo{padding:9px;text-align:center;background:#ffe9a8;border:2px solid #e0a030;border-radius:10px;font-weight:700;cursor:pointer;width:200px}#ccnote{color:#a55;font-size:11px}
+#ccrows{display:flex;flex-direction:column;gap:5px}#ccrows .sw{width:20px;height:20px;border-width:2px;margin-right:2px}#ccrows input[type=color]{width:34px;height:26px;padding:0;border:2px solid #c9c3a6;border-radius:6px;background:#fff;cursor:pointer}
+#cc .cr>b{width:40px}#ccr2{gap:5px}#ccb{padding:6px 14px}
 </style></head><body>
-<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"><div class="k" data-f="5">選單</div><div class="k" data-f="2">道具</div></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
+<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"><div class="k" data-f="5">選單</div><div class="k" data-f="2">道具</div></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_exp">匯出存檔</span><span class="k" id="s_imp">匯入存檔</span><input type="file" id="s_file" accept=".json" style="display:none"><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="cc"><div id="cch">建立你的角色</div><div id="ccb"><div id="ccl"><canvas id="ccv" width="96" height="96"></canvas><span id="ccr">轉身</span><div class="cr"><span class="cs" id="ccbp">◀</span><b id="ccbn" style="width:auto"></b><span class="cs" id="ccbn2">▶</span></div></div><div id="ccr2"><div class="cr"><b>性別</b><span class="cs" data-g="m">男生</span><span class="cs" data-g="f">女生</span><small style="color:#888">（◀▶ 可選更多體型）</small></div><div id="ccrows"></div><div class="cr"><b>名字</b><input id="ccn" maxlength="6" placeholder="輸入名字"></div><div id="ccgo">開始冒險</div></div></div></div><div id="qz"><div id="qzh"><b>寶可夢健康小測驗</b><span id="qzc"></span></div><div id="qzb"></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
 <div id="rot">請將裝置轉為橫向遊玩<br><small>（建議開啟自動旋轉）</small></div>
 <script>
 // ===== 素材槽：把你的檔案放進這些路徑即可自動取代預留圖形 =====
@@ -93,7 +108,7 @@ const stats=m=>{const b=M[m.id].b,f=v=>Math.floor(v*m.lv/25)+5;m.mhp=f(b[0])+m.l
 const mk=(id,lv,mul=1)=>{const m={id,lv,xp:0,mv:learn(id,lv)};stats(m);if(mul!=1)['mhp','a','d','s','sa','sd'].forEach(k=>m[k]=Math.round(m[k]*mul));m.hp=m.mhp;return m};
 let S={money:3000,beat:{},box:[],title:1,px:9,py:9,dir:0,party:[],dex:{},balls:0,starter:0,say:null,menu:null,battle:null};
 try{const v=JSON.parse(localStorage.getItem('rpg2'));if(v)S={...S,...v,say:null,menu:null,battle:null}}catch(e){}
-const save=()=>{try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home}))}catch(e){}};
+const save=()=>{try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl}))}catch(e){}};
 const say=(lines,cb)=>lines.length?S.say={lines,i:0,n:0,cb}:cb&&cb();
 const menu=(it,xx,y,w,ok,back)=>S.menu={it,i:0,x:xx,y,w,ok,back};
 const seen=id=>S.dex[id]=S.dex[id]||1;
@@ -132,7 +147,7 @@ function talk(n){const f=S.starter;
 function step(k){const d={u:[0,-1,1],d:[0,1,0],l:[-1,0,2],r:[1,0,3]}[k];S.dir=d[2];const nx=S.px+d[0],ny=S.py+d[1],t=MAP[ny]?.[nx];
  if(!t||BLOCK.includes(t)||NPC.some(n=>n.x==nx&&n.y==ny))return;
  if(t=='E')return say(S.starter?STORY.gate1:STORY.gate0);
- S.px=nx;S.py=ny;S.steps=(S.steps||0)+1;if(S.steps%10==0)S.party.forEach(m=>m.hp=Math.min(m.mhp,m.hp+1));
+ S.px=nx;S.py=ny;S.steps=(S.steps||0)+1;
  if(t=='g'&&S.starter&&Math.random()<.1){const A=AREA[CUR],c=CURVE(A.a),f=mk(A.pool[Math.random()*A.pool.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}}
 function wild(f){seen(f.id);S.battle={foe:f,me:S.party.find(m=>m.hp>0)||S.party[0]};bgm('battle');say(['野生的'+M[f.id].n+'出現了！'],bmenu)}
 const bmenu=()=>{menu(['戰鬥','隊伍','道具','逃跑'],84,104,74,i=>[mvMenu,()=>pmenu(2,bmenu),bag,run][i]());S.menu.cols=2};
@@ -150,7 +165,7 @@ function turn(mv){const B=S.battle,me=B.me,f=B.foe,sc=m=>MV[m][1]*(TY[MV[m][0]]?
 function end(){S.battle=null;S.enc=null;bgm('town');save()}
 function win(){const B=S.battle,me=B.me,T=[`野生的${M[B.foe.id].n}倒下了！`];me.xp+=Math.round(B.foe.lv*12*Math.min(1.5,Math.max(.4,B.foe.lv/me.lv)));
  const need=l=>Math.round(l**1.6*4);while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;stats(me);T.push(`${M[me.id].n}升到了 Lv${me.lv}！`)}say(T,end)}
-function lose(){const al=S.party.filter(m=>m.hp>0);if(al.length)return say([M[S.battle.me.id].n+'倒下了！'],()=>pmenu(1));S.party.forEach(m=>m.hp=m.mhp);warpHome();say(['你眼前一黑……','精靈們已在中心恢復體力。'],end)}
+function lose(){const al=S.party.filter(m=>m.hp>0);if(al.length)return say([M[S.battle.me.id].n+'倒下了！'],()=>pmenu(1));S.party.forEach(m=>m.hp=1);warpHome();say(['你眼前一黑……','精靈們都奄奄一息……','請到寶可夢中心接受「健康小測驗」。'],end)}
 function ball(){if(S.balls<=0)return say(['沒有精靈球了！'],bmenu);const f=S.battle.foe;S.balls--;
  say(['丟出了精靈球！'],()=>{if(Math.random()<(1-f.hp/f.mhp)*.6+.3-Math.min(.2,f.lv*.005)){S.dex[f.id]=2;S.party.length<6&&S.party.push(f);say(['成功捕捉了'+M[f.id].n+'！'],end)}else say(['它掙脫了！'],()=>turn(null))})}
 function run(){Math.random()<.8?say(['順利逃走了！'],end):say(['逃不掉！'],()=>turn(null))}
@@ -404,10 +419,10 @@ function talk(n){const f=S.starter,N=NPC.find(o=>o.id==n);
  if(n=='prof'){if(!f)say(STORY.profIntro,()=>menu(PK.st.map(i=>M[i].n),6,6,60,i=>{const id=PK.st[i];S.party.push(mk(id,5));S.dex[id]=2;S.starter=1;S.balls=5;S.pots=3;S.inv2={berry:2,charm:1};say([M[id].n+'成為了你的夥伴！','拿著精靈球和傷藥，去草叢捕捉精靈吧。'])}));
   else{heal();say(['來，讓夥伴們休息一下吧。','（體力全部恢復了！）',...STORY.profAfter])}}
  else say(f?STORY.girl1:STORY.girl0)}
-function startMenu(){menu(['隊伍','圖鑑','背包','徽章','儲存','設定','全螢幕','關閉'],92,4,62,i=>{
+function startMenu(){menu(['隊伍','圖鑑','背包','徽章','儲存','設定','全螢幕','外觀','關閉'],92,4,62,i=>{
  if(i==0)S.party.length?pmenu(0,startMenu):say(['隊伍是空的。']);
  if(i==1)openDex();if(0){const r=Object.keys(M).map(id=>`${('00'+id).slice(-3)} `+(S.dex[id]?M[id].n+(S.dex[id]>1?' ●':' ○'):'？？？')),p=[`見過 ${Object.keys(S.dex).length}　捕獲 ${Object.values(S.dex).filter(v=>v>1).length}`];for(let j=0;j<r.length;j+=3)p.push(r.slice(j,j+3).join('\n'));say(p)}
- if(i==2)bagMenu();if(i==3)openBadges();if(i==4){save();say(['已儲存。'])}if(i==5)openSet();if(i==6)fs()},()=>{})}
+ if(i==2)bagMenu();if(i==3)openBadges();if(i==4){save();say(['已儲存。'])}if(i==5)openSet();if(i==6)fs();if(i==7)openCreator(true)},()=>{})}
 function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id],use=id=='pot'||id=='cure';
   say([I.d],()=>menu(use?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
@@ -575,16 +590,16 @@ const ROOM=(W,H,post)=>mkMap(W,H,[[',',1,1,W-2,H-2]],post,'='),mat=(a,b)=>['m',a
 Np=(id,a,b,o={})=>({id,x:a,y:b,ox:a,oy:b,...o}),
 wps=(a,b,w,h,to,tx,ty,o={})=>{const r=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)r.push({x:a+i,y:b+j,to,tx:tx+i,ty:ty+j,...o});return r},
 TR=(n,m,team,o={})=>({n,m,team,sight:4,c1:'#888',c2:'#333',...o}),
-nurseH=door=>()=>say(['歡迎來到寶可夢中心！','讓我幫您的夥伴們恢復精神吧。'],()=>{heal();S.home=door;say(['您的寶可夢都恢復精神了！','期待您再度光臨！'])}),
+nurseH=door=>()=>{S.home=door;if(S.party.every(m=>m.hp>=m.mhp))return say(['您的寶可夢都很有精神喔！','受傷的時候，再來接受健康小測驗吧。']);say(['歡迎來到寶可夢中心！','要讓夥伴們恢復體力，','需要通過「健康小測驗」。','共 10 題，答對 8 題以上，','就能完全恢復體力！'],()=>openQuiz())},
 shopH=()=>say(['歡迎光臨友善商店！','你有 ¥'+S.money+'。'],shop),
 CM=()=>MAPS[S.map],FL=()=>S.fl=S.fl||{};
 const MAPS={
-home:{rows:ROOM(9,8,[mat(4,6),['p',7,1,1,1],['b',1,1,2,1]]),w:wps(4,6,1,1,'town',5,10),np:()=>[Np('mom',6,3,{sp:['n',1],h:()=>{if(!S.starter)return say(['楓博士剛剛來電話，','說有重要的事要告訴你。','研究所就在村子北邊的大房子。']);heal();say(['要出遠門了嗎？','來，先讓夥伴們休息一下。',S.badges?.length?'聽說你拿到徽章了！媽媽以你為傲。':'路上要小心喔。'])}})]},
+home:{rows:ROOM(9,8,[mat(4,6),['p',7,1,1,1],['b',1,1,2,1]]),w:wps(4,6,1,1,'town',5,10),np:()=>[Np('mom',6,3,{sp:['n',1],h:()=>{if(!S.starter)return say(['楓博士剛剛來電話，','說有重要的事要告訴你。','研究所就在村子北邊的大房子。']);say(['要出遠門了嗎？','夥伴受傷的話，要到寶可夢中心','接受「健康小測驗」才能恢復喔。',S.badges?.length?'聽說你拿到徽章了！媽媽以你為傲。':'路上要小心喔。'])}})]},
 lab:{rows:ROOM(11,10,[mat(5,8),['b',1,1,9,1],['c',4,4,3,1],['p',9,7,1,1]]),w:wps(5,8,1,1,'town',14,5),np:()=>[
  Np('prof',5,3,{sp:['n',0],h:()=>{const F=FL();
   if(!S.starter)return say(['你終於來了！我是楓博士。','這座島上的精靈最近變得很不安……','尤其是白楊鎮一帶的鳥類精靈。','我需要你的力量。先選一位夥伴吧！'],()=>menu(PK.st.map(i=>M[i].n),6,6,60,i=>{const id=PK.st[i];S.party.push(mk(id,5));S.dex[id]=2;S.starter=1;S.balls=5;S.pots=3;S.inv2={berry:2,charm:1};say([M[id].n+'成為了你的夥伴！','拿著精靈球和傷藥，去草叢捕捉精靈吧。'])}));
   if(!F.parcel&&!F.gave){F.parcel=1;return say(['對了，我有個包裹要交給','白楊鎮的館主風子。','路途經過一號道路，','那裡有不少訓練家，要小心！','（獲得了「博士的包裹」）'])}
-  heal();say(F.gym1?['你打敗風子館主了嗎？太好了！','鳥群不安的原因，應該在更南邊。','下一段旅程，我會再通知你。']:['包裹就拜託你了。','白楊鎮在一號道路的盡頭。','（夥伴們的體力恢復了！）'])}}),
+  say(F.gym1?['你打敗風子館主了嗎？太好了！','鳥群不安的原因，應該在更南邊。','下一段旅程，我會再通知你。']:['包裹就拜託你了。','白楊鎮在一號道路的盡頭。','（夥伴受傷的話，請到寶可夢中心接受健康小測驗）'])}}),
  Np('aide',8,6,{sp:['n',2],h:()=>say(['博士最近天天熬夜研究鳥群的異常。','你一定要幫幫他喔！'])})]},
 center1:{rows:ROOM(11,9,[mat(5,7),['c',3,2,5,1],['p',1,1,1,1],['p',9,1,1,1]]),w:wps(5,7,1,1,'town',10,10),np:()=>[Np('nurse1',5,1,{sp:['n',3],h:nurseH(['town',10,10])})]},
 mart1:{rows:ROOM(9,8,[mat(4,6),['c',4,2,3,1],['b',1,1,2,1],['b',7,1,1,1]]),w:wps(4,6,1,1,'town',18,10),np:()=>[Np('shop1',5,1,{sp:['n',2],h:shopH})]},
@@ -624,7 +639,7 @@ step=function(k){const d={u:[0,-1,1],d:[0,1,0],l:[-1,0,2],r:[1,0,3]}[k];S.dir=d[
  if(!t||BLOCK.includes(t)||NPC.some(n=>n.x==nx&&n.y==ny))return;
  const w=CM().w.find(a=>a.x==nx&&a.y==ny);if(w&&w.ok&&!w.ok())return say(w.msg);
  if(w&&!w.to)return say(w.end);
- S.px=nx;S.py=ny;S.steps=(S.steps||0)+1;if(S.steps%10==0)S.party.forEach(m=>m.hp=Math.min(m.mhp,m.hp+1));
+ S.px=nx;S.py=ny;S.steps=(S.steps||0)+1;
  if(w)return loadMap(w.to,w.tx,w.ty);
  const A=AREA[CUR];if(t=='g'&&A&&S.starter&&Math.random()<.1){const c=CURVE(A.a),f=mk(A.pool[Math.random()*A.pool.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
  spot()};
@@ -763,6 +778,80 @@ function openBadges(){const own=S.badges||[];E('bgc').textContent=`徽章 ${BDG.
  E('bgb').innerHTML=BDG.map((b,i)=>`<div class="bc${own.includes(b[0])?'':' lk'}"><i style="background-position:${i*100/7}% 0"></i><b>${b[0]}</b><small>${b[1]}</small></div>`).join('');S.dxo=1;E('bg').style.display='flex'}
 tap(E('bgx'),()=>{S.dxo=0;E('bg').style.display='none'});
 const _dc=dxClose;dxClose=function(){_dc();E('bg').style.display='none'};
+// ===== 寶可夢中心「健康小測驗」：10 題，答對 8 題以上才能恢復全部體力 =====
+// 題庫格式：['題目','正確答案','錯誤1','錯誤2','錯誤3']（選項順序會自動打亂，可自行增修）
+const QB=[['台灣最高的山是？','玉山','阿里山','雪山','合歡山'],['日月潭位於哪個縣市？','南投縣','嘉義縣','花蓮縣','苗栗縣'],['阿里山森林小火車位於哪個縣市？','嘉義縣','台東縣','宜蘭縣','新竹縣'],['台灣的首都（中央政府所在地）是？','台北市','台中市','高雄市','台南市'],
+ ['太魯閣國家公園位於哪個縣市？','花蓮縣','台東縣','宜蘭縣','屏東縣'],['墾丁位於哪個縣市？','屏東縣','台東縣','高雄市','台南市'],['台北101位於台北市的哪一區？','信義區','大安區','中山區','士林區'],['新竹以什麼天氣特色聞名？','風大','雨多','霧多','下雪'],
+ ['基隆有名的夜市是？','廟口夜市','士林夜市','六合夜市','逢甲夜市'],['九份位於哪個縣市？','新北市','基隆市','宜蘭縣','桃園市'],['宜蘭有名的溫泉區是？','礁溪','北投','烏來','關子嶺'],['高雄港是台灣最大的哪一種港口？','商港','漁港','軍港','河港'],
+ ['台灣的貨幣單位是？','新台幣','人民幣','日圓','美元'],['中秋節的傳統食物是？','月餅','粽子','湯圓','年糕'],['端午節的傳統食物是？','粽子','月餅','湯圓','蘿蔔糕'],['元宵節的傳統食物是？','湯圓','粽子','月餅','年糕'],
+ ['位於台灣和中國大陸之間的海峽叫？','台灣海峽','巴士海峽','麻六甲海峽','白令海峽'],['夏秋季節台灣最常遇到的天災是？','颱風','暴風雪','沙塵暴','火山爆發'],['嘉義有名的火雞肉飯，主要用什麼肉？','火雞肉','牛肉','羊肉','魚肉'],['金門傳統守護村莊的神獸是？','風獅爺','麒麟','石獅子','貔貅'],
+ ['台中國家歌劇院的設計師來自哪個國家？','日本','法國','美國','德國'],['澎湖屬於哪個縣？','澎湖縣','金門縣','連江縣','台東縣'],['馬祖屬於哪個縣？','連江縣','金門縣','澎湖縣','台東縣'],['台灣特有的黑熊叫做？','台灣黑熊','北極熊','棕熊','大貓熊'],
+ ['火屬性招式打草屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['水屬性招式打火屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['電屬性招式打地面屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['草屬性招式打水屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],
+ ['一般屬性招式打幽靈屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['飛行屬性招式打格鬥屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['岩石屬性招式打飛行屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['冰屬性招式打龍屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],
+ ['地面屬性招式打飛行屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['火球鼠是什麼屬性？','火','水','草','電'],['小鋸鱷是什麼屬性？','水','火','草','電'],['精靈的體力歸零時會怎樣？','昏厥','進化','逃跑','睡著'],
+ ['要捕捉野生精靈，要使用什麼道具？','精靈球','傷藥','樹果','護符'],['傷藥的作用是？','回復體力','捕捉精靈','增加金錢','學會招式'],['本遊戲環島共有幾座道館？','8 座','6 座','10 座','12 座'],['本遊戲的旅程起點是哪個縣市？','新竹縣','台北市','高雄市','花蓮縣'],
+ ['新竹市道館館主風子使用什麼屬性的精靈？','飛行','火','水','岩石'],['台北的冠軍館主叫什麼名字？','阿龍','風子','桐子','海嵐']];
+let QZ=null;
+function openQuiz(){const p=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>[...q]);QZ={p,i:0,ok:0,st:'q',ch:null};S.dxo=1;E('qz').style.display='flex';qzR()}
+function qzClose(){QZ=null;S.dxo=0;E('qz').style.display='none'}
+function qzR(){const z=QZ,b=E('qzb');
+ if(z.st=='end'){const ps=z.ok>=8;E('qzc').textContent='';
+  b.innerHTML=`<div class="qr"><div class="qt">${ps?'測驗通過！':'很可惜，沒有通過'}</div><p>答對 ${z.ok} / 10 題</p><p>${ps?'您的寶可夢將完全恢復體力。':'需要答對 8 題以上才能恢復，這次只答對 '+z.ok+' 題，無法完成回復。'}</p>${ps?'<div class="qb nx" data-a="ok">領取恢復</div>':'<div class="qb nx" data-a="re">重新挑戰</div><div class="qb" data-a="quit">離開</div>'}</div>`;return}
+ const q=z.p[z.i];if(!q.s)q.s=q.slice(1).map((t,k)=>({t,c:k==0})).sort(()=>Math.random()-.5);
+ E('qzc').textContent=`第 ${z.i+1} / 10 題　答對 ${z.ok} 題`;
+ b.innerHTML=`<div class="qt">${q[0]}</div><div class="qo">`+q.s.map((o,k)=>`<div class="qb${z.st=='a'?(o.c?' g':(z.ch==k?' r':'')):''}" data-k="${k}">${o.t}</div>`).join('')+'</div>'+(z.st=='a'?`<div class="qn">${q.s[z.ch].c?'✔ 答對了！':'✘ 答錯了，正確答案：'+q.s.find(o=>o.c).t}</div><div class="qb nx" data-a="next">${z.i==9?'看結果':'下一題'}</div>`:'')}
+E('qzb').addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t||!QZ)return;const z=QZ,a=t.dataset.a;
+ if(a=='next'){z.i++;z.st=z.i>=10?'end':'q';qzR();return}
+ if(a=='re'){openQuiz();return}
+ if(a=='quit'){qzClose();say(['沒有通過測驗，無法恢復體力。','準備好了再來挑戰吧！']);return}
+ if(a=='ok'){qzClose();heal();say(['恭喜通過測驗！','您的寶可夢都恢復精神了！','期待您再度光臨！']);return}
+ if(z.st=='q'&&t.dataset.k!=null){z.ch=+t.dataset.k;if(z.p[z.i].s[z.ch].c)z.ok++;z.st='a';qzR()}});
+const _dc2=dxClose;dxClose=function(){const q=!!QZ;_dc2();if(q){qzClose();say(['沒有完成測驗，無法恢復體力。'])}};
+
+// ===== 角色外觀系統：圖層上色（膚色/髮色/帽子/上衣/下身/鞋子皆可自訂）+ 角色創建 + NPC 外觀變化 =====
+const BODIES=['m','f','x1','x2','x3','x4'],BNAME={m:'標準男生',f:'標準女生',x1:'壯碩大叔',x2:'長髮少女',x3:'小朋友',x4:'奶奶'},CHL={},LAYS=['base','hair','skin','cap','top','bottom','shoe'];
+BODIES.forEach(b=>{CHL[b]={};LAYS.forEach(l=>{const i=new Image();i.onload=()=>i.ok=1;i.src=`image/char/${b}_${l}.png`;CHL[b][l]=i})});
+const bodyOk=b=>CHL[b]&&LAYS.every(l=>CHL[b][l].ok);
+const SKN=['#fde0c8','#f6d2b0','#e8b88c','#c98d5e','#8a5a3a','#5a3a28'],HRP=['#26262e','#5a3a22','#8a5a30','#e0c060','#d0602a','#c83a3a','#e87aa8','#8a4ab8','#3a7ad8','#3aa04a','#d8d8e0'],
+ PAL=['#d83a3a','#3a7ad8','#3aa04a','#e0a030','#8a4ab8','#e8508a','#3a3a46','#e8e8f0','#8a5a30','#3ac0c0'],SHP=['#4a3a30','#26262e','#e8e8f0','#d83a3a','#3a7ad8','#e0a030'],
+ DEF={sk:SKN[1],hr:HRP[0],cp:PAL[0],tp:PAL[1],bt:PAL[1],sh:SHP[0]},CHC={};
+const normPl=p=>{p=p||{};if(typeof p.s=='number')p={...p,sk:SKN[Math.min(p.s,5)],cp:PAL[p.h%8],tp:PAL[p.c%8],bt:PAL[p.c%8]};return{b:'m',...DEF,...p}};   // 相容舊版存檔
+function charSheet(a){a=normPl(a);const b=bodyOk(a.b)?a.b:'m';if(!bodyOk(b))return null;const key=[b,a.sk,a.hr,a.cp,a.tp,a.bt,a.sh].join();if(CHC[key])return CHC[key];
+ const L=CHL[b],W=L.base.width,H=L.base.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(L.base,0,0);
+ [['skin',a.sk],['hair',a.hr],['cap',a.cp],['top',a.tp],['bottom',a.bt],['shoe',a.sh]].forEach(([n,col])=>{const t=document.createElement('canvas');t.width=W;t.height=H;const u=t.getContext('2d');u.drawImage(L[n],0,0);u.globalCompositeOperation='multiply';u.fillStyle=col;u.fillRect(0,0,W,H);u.globalCompositeOperation='destination-in';u.drawImage(L[n],0,0);g.drawImage(t,0,0)});
+ cv.ok=1;return CHC[key]=cv}
+const MIX=id=>{let x=HASH(id);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d);x^=x>>>12;x=Math.imul(x,0x297a2d39);x^=x>>>15;return x>>>0},
+ npcLook=id=>{const h=MIX(id),bs=BODIES.filter(bodyOk),p=normPl(S.pl),pk=(arr,sh,av)=>{let c=arr[(h>>>sh)%arr.length];if(c==av)c=arr[((h>>>sh)+3)%arr.length];return c};
+  return{b:bs[h%(bs.length||1)]||'m',sk:SKN[(h>>>9)%SKN.length],hr:HRP[(h>>>12)%HRP.length],cp:pk(PAL,3,p.cp),tp:pk(PAL,6,p.tp),bt:PAL[(h>>>15)%PAL.length],sh:SHP[(h>>>18)%SHP.length]}};
+const ROLE=/(^prof$|^aide$|^mom$|^elder$|^nurse|^shop|_nu$|_sh$)/,VPOOL=[...Array(14).keys()].map(i=>7+i).concat([...Array(14).keys()].map(i=>35+i));
+imgs.npcv=new Image();imgs.npcv.onload=()=>imgs.npcv.ok=1;imgs.npcv.src='image/npcv.png';
+world=(f=>{const src=f.toString().replace("if(e.me){I=imgs.player;k=S.dir;n=4}else if(e.sp){const tt=e.sp[0]=='t';I=tt?imgs.trainer:imgs.npc;k=e.sp[1];n=tt?3:4}",
+ "if(e.me){I=charSheet(S.pl)||imgs.player;k=S.dir;n=4}else if(e.tr&&(I=charSheet(npcLook(e.id)))){k=e.d||0;n=4}else if(e.sp){const tt=e.sp[0]=='t',vv=!ROLE.test(e.id)&&imgs.npcv&&imgs.npcv.ok;I=vv?imgs.npcv:tt?imgs.trainer:imgs.npc;k=vv?VPOOL[MIX(e.id)%VPOOL.length]:e.sp[1];n=vv?49:tt?3:4}");
+ return(0,eval)('('+src+')')})(world);
+// --- 角色創建 / 之後可從選單「外觀」重新修改 ---
+let CRT=null;const CRROWS=[['sk','膚色',SKN],['hr','髮色',HRP],['cp','帽子',PAL],['tp','上衣',PAL],['bt','下身',PAL],['sh','鞋子',SHP]];
+const ccBodies=()=>BODIES.filter(bodyOk);
+function ccDraw(){if(!CRT)return;const g=E('ccv').getContext('2d'),sh=charSheet(CRT);g.clearRect(0,0,96,96);if(sh)g.drawImage(sh,CRT.d*96,0,96,96,0,0,96,96);E('ccbn').textContent=BNAME[CRT.b]||CRT.b}
+function ccRows(){E('ccrows').innerHTML=CRROWS.map(([k,t,arr])=>`<div class="cr"><b>${t}</b><span>${arr.map(c=>`<i class="sw" data-k="${k}" data-c="${c}" style="background:${c}"></i>`).join('')}</span><input type="color" data-k="${k}" value="${CRT[k]}" title="自訂顏色"></div>`).join('')}
+function ccMark(){document.querySelectorAll('#ccrows .sw').forEach(o=>o.classList.toggle('on',o.dataset.c.toLowerCase()==String(CRT[o.dataset.k]).toLowerCase()));document.querySelectorAll('#cc .cs').forEach(o=>o.classList.toggle('on',o.dataset.g==(CRT.b=='f'?'f':CRT.b=='m'?'m':'')))}
+function openCreator(edit){CRT={...normPl(edit?S.pl:null),d:0,edit:!!edit};if(!bodyOk(CRT.b))CRT.b='m';S.dxo=1;E('cc').style.display='flex';E('cch').textContent=edit?'修改外觀':'建立你的角色';E('ccn').value=edit&&S.pl?S.pl.n:'';E('ccgo').textContent=edit?'完成':'開始冒險';ccRows();ccMark();ccDraw();CRT.t=setInterval(ccDraw,200)}
+E('cc').addEventListener('click',e=>{const t=e.target;if(!CRT)return;
+ if(t.id=='ccr'){CRT.d=[1,3,0,2][CRT.d];ccDraw();return}
+ if(t.dataset.g){CRT.b=bodyOk(t.dataset.g)?t.dataset.g:CRT.b;ccMark();ccDraw();return}
+ if(t.id=='ccbp'||t.id=='ccbn2'){const l=ccBodies(),i=l.indexOf(CRT.b);CRT.b=l[(i+(t.id=='ccbp'?l.length-1:1))%l.length];ccMark();ccDraw();return}
+ if(t.classList.contains('sw')){CRT[t.dataset.k]=t.dataset.c;E('ccrows').querySelector(`input[data-k="${t.dataset.k}"]`).value=t.dataset.c;ccMark();ccDraw();return}
+ if(t.id=='ccgo'){clearInterval(CRT.t);const n=E('ccn').value.trim()||(S.pl&&S.pl.n)||'小訓練家',o=CRT.edit;S.pl={b:CRT.b,sk:CRT.sk,hr:CRT.hr,cp:CRT.cp,tp:CRT.tp,bt:CRT.bt,sh:CRT.sh,n};CRT=null;S.dxo=0;E('cc').style.display='none';try{save()}catch(x){}
+  say(o?['外觀修改完成！']:['歡迎，'+S.pl.n+'！','你的環島冒險，現在開始！'])}});
+E('cc').addEventListener('input',e=>{const t=e.target;if(CRT&&t.type=='color'){CRT[t.dataset.k]=t.value;ccMark();ccDraw()}});
+const _d7=draw;draw=function(){_d7();if(!S.title&&!S.pl&&!S.dxo&&!S.battle&&!S.intro&&READY&&!CRT)openCreator(false)};
+// --- 本機存檔：換地圖/定時/離開頁面自動存；設定裡可匯出匯入 ---
+const _lm3=loadMap;loadMap=function(...a){_lm3(...a);try{if(S.pl)save()}catch(e){}};
+setInterval(()=>{try{if(!S.title&&!S.battle&&S.pl)save()}catch(e){}},20000);
+addEventListener('beforeunload',()=>{try{if(S.pl)save()}catch(e){}});document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&S.pl&&!S.battle)save()}catch(e){}});
+tap(E('s_exp'),()=>{try{save()}catch(e){}const b=new Blob([localStorage.getItem('rpg2')||'{}'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pokemon-save.json';document.body.appendChild(a);a.click();a.remove()});
+tap(E('s_imp'),()=>E('s_file').click());
+E('s_file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{JSON.parse(t);localStorage.setItem('rpg2',t);location.reload()}catch(x){alert('存檔檔案格式錯誤')}})});
+
 const WRAP=()=>Math.max(15,Math.floor((LW-24)/9));
 const _d5=draw;draw=function(){x.clearRect(0,0,LW,144);const full=S.title||S.pm||S.st;if(full){if(S.title){const g=x.createLinearGradient(0,0,0,144);g.addColorStop(0,'#141c4a');g.addColorStop(.55,'#c8624a');g.addColorStop(1,'#f6c47a');x.fillStyle=g}else x.fillStyle='#10132a';x.fillRect(0,0,LW,144);x.save();x.translate(OX,0)}_d5();if(full)x.restore()};
 addEventListener('pointerdown',()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});fit();
