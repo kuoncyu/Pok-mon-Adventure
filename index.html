@@ -350,12 +350,23 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 </script>
 <script>
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
-let READY=0,ERR=0,PG=0;
+// ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
+const CHANGELOG=[
+ {v:'20261208e',t:['新增版本更新日誌（起始頁左下角可查看，最多保留 5 筆）','偵測到新版本且資料包有更新時，開啟遊戲會自動下載最新資料包；離線時沿用舊資料']},
+ {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']},
+ {v:'20261208c',t:['遊戲改名為《寶可夢冒險大進擊》','起始頁改用插畫背景，加入光暈與螢火蟲上升特效']},
+ {v:'20261208b',t:['全隊瀕死會被送進寶可夢中心，需通過健康小測驗才能離開','答對幾題就恢復幾成體力與 PP；期間背包鎖定']},
+ {v:'20261208a',t:['新增能力頁「可學招式」分頁、戰鬥陣亡損失一半經驗值（不降等）','新增開場過場動畫；戰鬥畫面調整（移除圓盤、地平線上移）','搖桿與 AB 鍵只在地圖行走時顯示；招式選單記住上次出的招']}
+].slice(0,5),VER=CHANGELOG[0].v,DATAVER=(CHANGELOG.find(o=>o.d)||CHANGELOG[0]).v;
+let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
 TZ={normal:'一般',fire:'火',water:'水',grass:'草',electric:'電',ice:'冰',fighting:'格鬥',poison:'毒',ground:'地面',flying:'飛行',psychic:'超能力',bug:'蟲',rock:'岩石',ghost:'幽靈',dragon:'龍',dark:'惡',steel:'鋼'},
 V=[[0,1],[0,-1],[-1,0],[1,0]],nm0=(a,l)=>(a.find(o=>o.language.name==l)||{}).name;
 async function boot(){ERR=0;PG=0;
- try{const c=JSON.parse(localStorage.getItem('pkd7')||'null');if(c){Object.assign(M,c.M);Object.assign(MV,c.MV);Object.assign(TY,c.TY);Object.assign(MN,c.MN||{});READY=1;return}}catch(e){}
+ let OC=null;try{OC=JSON.parse(localStorage.getItem('pkd7')||'null')}catch(e){}
+ const ld=c=>{Object.assign(M,c.M);Object.assign(MV,c.MV);Object.assign(TY,c.TY);Object.assign(MN,c.MN||{})};
+ if(OC&&OC.M&&OC.dv==DATAVER){ld(OC);READY=1;return}
+ UPD=OC?1:0;
  try{const U='https://pokeapi.co/api/v2/',G=async p=>{const r=await fetch(U+p);if(!r.ok)throw 0;PG++;return r.json()},ids=[...PK.st,...PK.pool,...PK.ev],mv=new Set(['tackle']),pool=async(a,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))},gm=async k=>{for(let t=0;;t++){try{return await G('move/'+k)}catch(e){if(t>=2)throw e}}};
   await Promise.all([...'normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' ').map(async t=>{const r=(await G('type/'+t)).damage_relations,o=TY[t]={};r.double_damage_to.forEach(a=>o[a.name]=2);r.half_damage_to.forEach(a=>o[a.name]=.5);r.no_damage_to.forEach(a=>o[a.name]=0)}),
   ...ids.map(async id=>{const[p,s]=await Promise.all([G('pokemon/'+id),G('pokemon-species/'+id)]),b=k=>p.stats.find(o=>o.stat.name==k).base_stat,g2=p.sprites.versions['generation-ii'],ls=[],all=[];
@@ -372,11 +383,11 @@ async function boot(){ERR=0;PG=0;
    M[id]={ev,n:nm0(s.names,'zh-Hant')||nm0(s.names,'zh-Hans')||p.name,t:p.types.map(o=>o.type.name),b:[b('hp'),b('attack'),b('defense'),b('speed'),b('special-attack'),b('special-defense')],x:p.base_experience||60,cr:s.capture_rate,ls,all,
     sf:g2.gold.front_transparent||g2.gold.front_default,sb:g2.crystal?.back_transparent||g2.gold.back_default||g2.gold.front_default}})]);
   await pool([...mv],10,async k=>{try{const j=await gm(k);const e=({paralysis:'par',poison:'psn',burn:'brn',sleep:'slp',freeze:'frz'})[j.meta?.ailment?.name],n=nm0(j.names,'zh-Hant')||nm0(j.names,'zh-Hans')||k;MN[k]={n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp};if(!j.power&&!(e&&j.target.name=='selected-pokemon'))return;MV[k]={e,c:j.meta?.ailment_chance||(j.power?0:100),n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp}}catch(e){if(k=='tackle')throw e}});
-  try{localStorage.setItem('pkd7',JSON.stringify({M,MV,TY,MN}));localStorage.removeItem('pkd6')}catch(e){}READY=1}catch(e){ERR=1}}
+  try{localStorage.setItem('pkd7',JSON.stringify({M,MV,TY,MN,dv:DATAVER}));localStorage.removeItem('pkd6')}catch(e){}UPD=0;READY=1}catch(e){if(OC&&OC.M){ld(OC);UPD=0;UPDF=1;READY=1}else ERR=1}}
 const SM={par:'麻痺',psn:'中毒',brn:'灼傷',slp:'睡眠',frz:'凍結'},SA={par:'麻痺了',psn:'中毒了',brn:'灼傷了',slp:'睡著了',frz:'被凍住了'},ppOf=(m,k)=>m.pp&&m.pp[k]!=null?m.pp[k]:MV[k].pp,heal=()=>S.party.forEach(m=>{m.hp=m.mhp;m.st=null;m.pp={}});
 const eff=(t,id)=>M[id].t.reduce((r,d)=>r*(TY[t]?.[d]??1),1);
 const learn=(id,lv)=>{const u=[...new Set(M[id].ls.filter(([a,k])=>a<=lv&&MV[k]).map(o=>o[1]))].slice(-4);return u.length?u:['tackle']};
-const _title=title;title=function(){_title();if(!READY){x.fillStyle='#26283a';x.fillRect(0,76,160,16);x.fillStyle='#fff';x.textAlign='center';x.font='9px '+FF;x.fillText(ERR?'連線失敗，點一下重試':'載入精靈資料… '+PG,80,80);x.textAlign='left'}};
+const _title=title;title=function(){_title();if(!READY){x.fillStyle='#26283a';x.fillRect(0,76,160,16);x.fillStyle='#fff';x.textAlign='center';x.font='9px '+FF;x.fillText(ERR?'連線失敗，點一下重試':(UPD?'發現新版本，下載資料包… ':'載入精靈資料… ')+PG,80,80);x.textAlign='left'}};
 // ===== 戰鬥：命中 / 屬性（雙屬性）/ 本系加成 / 要害 =====
 function hit(a,d,mv){const v=MV[mv];if(v.a!=null&&Math.random()*100>v.a)return{miss:1,mu:1};const sp=SPC.includes(v.t),mu=eff(v.t,d.id),cr=v.p&&Math.random()<.0625;let ae=null;
  if(v.p&&mu){const dm=Math.max(1,Math.floor((Math.floor((2*a.lv/5+2)*v.p*(sp?a.sa:a.a*(a.st=='brn'?.5:1))/(sp?d.sd:d.d)/50)+2)*mu*(M[a.id].t.includes(v.t)?1.5:1)*(cr?1.7:1)*(a.item=='charm'?1.1:1)*(.85+Math.random()*.15)));d.hp=Math.max(0,d.hp-dm)}
@@ -991,7 +1002,7 @@ var TA={ok:0,el:null};
   const g=x.createLinearGradient(0,0,0,144);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.4,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(-OX,0,LW,144);
   x.textAlign='center';x.textBaseline='middle';x.font='bold 17px '+FF;x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#26283a';x.strokeText(TITLE,80,40);x.fillStyle='#ffd95a';x.fillText(TITLE,80,40);
   x.font='9px '+FF;x.fillStyle='#fff';x.globalAlpha=.55+.45*Math.sin(t*4);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2;x.strokeText('點一下螢幕開始',80,120);x.fillText('點一下螢幕開始',80,120);x.globalAlpha=1;
-  if(!READY){x.fillStyle='rgba(38,40,58,.85)';x.fillRect(0,126,160,13);x.fillStyle='#fff';x.font='8px '+FF;x.fillText(ERR?'連線失敗，點一下重試':'載入精靈資料… '+PG,80,132)}
+  if(!READY){x.fillStyle='rgba(38,40,58,.85)';x.fillRect(0,126,160,13);x.fillStyle='#fff';x.font='8px '+FF;x.fillText(ERR?'連線失敗，點一下重試':(UPD?'發現新版本，下載資料包… ':'載入精靈資料… ')+PG,80,132)}
   x.textAlign='left';x.textBaseline='top'};
  const _dA=draw;draw=function(){if(TA.ok&&!S.title&&TA.el.style.display!=='none'){TA.el.style.display='none';cv.style.background='';if(TA.el.pause)TA.el.pause()}_dA()}})();
 
@@ -1026,5 +1037,36 @@ var TA={ok:0,el:null};
   if(on&&fx.style.display==='none'){fx.style.display='block'}
   if(!on&&fx.style.display!=='none')fx.style.display='none';
   if(on&&!run){run=1;last=performance.now();requestAnimationFrame(frame)}}})();
+
+// ===== 版本號與更新日誌介面 =====
+(function(){const st=document.createElement('style');st.textContent=`
+#vb{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:50;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.5);color:#fff;font:12px/1.3 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;border:1px solid rgba(255,255,255,.45);display:none;cursor:pointer;user-select:none}
+#vl{position:fixed;inset:0;z-index:99998;background:rgba(5,8,22,.78);display:none;align-items:center;justify-content:center;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#vl .cd{width:min(92vw,560px);max-height:84vh;overflow:auto;background:#fffdf2;color:#26283a;border:3px solid #f6c47a;border-radius:12px;padding:16px 20px 18px;font-size:14px;line-height:1.65;box-sizing:border-box}
+#vl h3{margin:0 0 4px;font-size:18px}
+#vl .vh{margin-top:12px;font-weight:bold}
+#vl .vh small{font-weight:normal;color:#777;margin-left:6px}
+#vl .vh i{font-style:normal;font-size:11px;background:#2e9a4a;color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px}
+#vl ul{margin:2px 0 0;padding-left:20px}
+#vl .bt{display:flex;gap:10px;margin-top:16px}
+#vl .bt button{flex:1;padding:9px;border-radius:8px;border:2px solid #c9c3a6;background:#e6e0c4;font-size:14px;cursor:pointer;color:#26283a}
+#vl .bt button.p{background:#f6c47a;border-color:#d9a050;font-weight:bold}`;document.head.appendChild(st);
+ const vb=document.createElement('div');vb.id='vb';vb.textContent='v'+VER+'　更新日誌';
+ const vl=document.createElement('div');vl.id='vl';
+ const fm=v=>v.slice(0,4)+'/'+v.slice(4,6)+'/'+v.slice(6,8);
+ vl.innerHTML=`<div class="cd"><h3>更新日誌</h3><div style="color:#777;font-size:12px">目前版本 ${VER}（最近 ${CHANGELOG.length} 筆）</div>${CHANGELOG.map(o=>`<div class="vh">${o.v}<small>${fm(o.v)}</small>${o.d?'<i>資料包</i>':''}</div><ul>${o.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('')}<div class="bt"><button id="vrd">重新下載資料包</button><button class="p" id="vok">關閉</button></div></div>`;
+ document.body.appendChild(vb);document.body.appendChild(vl);
+ const open=()=>{vl.style.display='flex'},close=()=>{vl.style.display='none';try{localStorage.setItem('pkver',VER)}catch(e){}};
+ [vb,vl].forEach(e=>{e.addEventListener('pointerdown',ev=>ev.stopPropagation());e.addEventListener('click',ev=>ev.stopPropagation())});
+ vb.onclick=open;document.getElementById('vok').onclick=close;
+ vl.addEventListener('click',e=>{if(e.target===vl)close()});
+ document.getElementById('vrd').onclick=()=>{if(confirm('清除本機資料包並重新下載？（不會刪除存檔）')){try{localStorage.removeItem('pkd7')}catch(e){}location.reload()}};
+ document.addEventListener('keydown',e=>{if(vl.style.display==='flex'){e.stopPropagation();e.preventDefault();if(e.key=='Escape'||e.key=='Enter')close()}},true);
+ let chk=0;const _dV=draw;draw=function(){_dV();
+  const op=document.getElementById('op'),opOn=op&&op.style.display==='block';
+  vb.style.display=S.title&&!opOn?'block':'none';
+  if(READY&&S.title&&!chk){chk=1;let o=null;try{o=localStorage.getItem('pkver')}catch(e){}
+   let had=0;try{had=!!localStorage.getItem('rpg2')}catch(e){}
+   if(o!==VER){if(o||had)open();else try{localStorage.setItem('pkver',VER)}catch(e){}}}}})();
 </script>
 </body></html>
