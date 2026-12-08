@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>金版風格 RPG 核心</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>寶可夢冒險大進擊</title>
 <style>
 :root{--bg:#15151a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000}}
@@ -241,7 +241,7 @@ function drawOld(){x.clearRect(0,0,160,144);
   const T=t.slice(0,Math.floor(s.n)).split('\n').flatMap(l=>l.match(/.{1,15}/g)||['']);T.slice(0,3).forEach((l,i)=>txt(l,10,104+i*12))}
  if(S.menu){const m=S.menu;box(m.x,m.y,m.w,m.it.length*13+8);m.it.forEach((s,i)=>txt((i==m.i?'▶':'　')+s,m.x+4,m.y+5+i*13))}}
 // ===== 美化渲染（程序生成像素素材；你自己的圖片放進素材槽後會自動取代） =====
-const TITLE='〈遊戲名稱〉',FF='Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif';document.title=TITLE;
+const TITLE='寶可夢冒險大進擊',FF='Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif';document.title=TITLE;
 const dk=h=>'#'+[...h.slice(1)].map(c=>(parseInt(c,16)*.6|0).toString(16)).join('');
 const TC=document.createElement('canvas');TC.width=128;TC.height=16;
 (function(){const t=TC.getContext('2d');let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,f=(c,a,b,w=1,h=1)=>{t.fillStyle=c;t.fillRect(a,b,w,h)},dot=(o,c,n)=>{for(let i=0;i<n;i++)f(c,o+(r()*15|0),r()*15|0)};
@@ -284,7 +284,7 @@ function title(){const t=performance.now()/1000,g=x.createLinearGradient(0,0,0,1
  for(let i=0;i<26;i++){x.fillStyle=`rgba(255,255,255,${.25+.7*Math.abs(Math.sin(t*1.7+i))})`;x.fillRect((i*53)%160,(i*29)%62,1,1)}
  x.fillStyle='#2b3350';x.beginPath();x.moveTo(0,144);for(let i=0;i<=160;i+=4)x.lineTo(i,100+Math.sin(i*.05)*7+Math.sin(i*.13)*3);x.lineTo(160,144);x.fill();
  x.fillStyle='#1a2038';x.beginPath();x.moveTo(0,144);for(let i=0;i<=160;i+=4)x.lineTo(i,118+Math.sin(i*.09+1)*5);x.lineTo(160,144);x.fill();
- x.textAlign='center';x.textBaseline='middle';x.font='bold 22px '+FF;x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#26283a';x.strokeText(TITLE,80,46);x.fillStyle='#ffd95a';x.fillText(TITLE,80,46);
+ x.textAlign='center';x.textBaseline='middle';x.font='bold 17px '+FF;x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#26283a';x.strokeText(TITLE,80,46);x.fillStyle='#ffd95a';x.fillText(TITLE,80,46);
  x.font='9px '+FF;x.fillStyle='#fff';x.globalAlpha=.55+.45*Math.sin(t*4);x.fillText('點一下螢幕開始',80,84);x.globalAlpha=1;x.font='8px '+FF;x.fillStyle='rgba(255,255,255,.65)';x.fillText('搖桿/方向鍵移動 · A/Z 確認',80,132);x.textAlign='left';x.textBaseline='top'}
 function world(){const t=performance.now();S.vx=S.vx==null?S.px:S.vx+(S.px-S.vx)*.3;S.vy=S.vy==null?S.py:S.vy+(S.py-S.vy)*.3;
  if(Math.abs(S.px-S.vx)<.02)S.vx=S.px;if(Math.abs(S.py-S.vy)<.02)S.vy=S.py;
@@ -809,7 +809,7 @@ const QB=[['台灣最高的山是？','玉山','阿里山','雪山','合歡山']
  ['新竹市道館館主風子使用什麼屬性的精靈？','飛行','火','水','岩石'],['台北的冠軍館主叫什麼名字？','阿龍','風子','桐子','海嵐']];
 let QZ=null;
 function openQuiz(){const p=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>[...q]);QZ={p,i:0,ok:0,st:'q',ch:null};S.dxo=1;E('qz').style.display='flex';qzR()}
-function qzHeal(n){S.party.forEach(m=>{m.hp=Math.max(m.hp,Math.min(m.mhp,Math.ceil(m.mhp*n/10)));m.st=null;m.pp={}});if(S.party.some(m=>m.hp>0))S.mustHeal=0;try{save()}catch(e){}}
+function qzHeal(n){S.party.forEach(m=>{m.hp=Math.max(m.hp,Math.min(m.mhp,Math.ceil(m.mhp*n/10)));m.st=null;m.pp=m.pp||{};m.mv.forEach(k=>{const mx=MV[k].pp;m.pp[k]=Math.max(ppOf(m,k),Math.min(mx,Math.ceil(mx*n/10)))})});if(S.party.some(m=>m.hp>0))S.mustHeal=0;try{save()}catch(e){}}
 function qzClose(){QZ=null;S.dxo=0;E('qz').style.display='none'}
 function qzR(){const z=QZ,b=E('qzb');
  if(z.st=='end'){const n=z.ok;E('qzc').textContent='';
@@ -874,7 +874,7 @@ tap(E('s_imp'),()=>E('s_file').click());
 E('s_file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{JSON.parse(t);localStorage.setItem('rpg2',t);location.reload()}catch(x){alert('存檔檔案格式錯誤')}})});
 
 const WRAP=()=>Math.max(15,Math.floor((LW-24)/9));
-const _d5=draw;draw=function(){x.clearRect(0,0,LW,144);const full=S.title||S.pm||S.st;if(full){if(S.title){const g=x.createLinearGradient(0,0,0,144);g.addColorStop(0,'#141c4a');g.addColorStop(.55,'#c8624a');g.addColorStop(1,'#f6c47a');x.fillStyle=g}else x.fillStyle='#10132a';x.fillRect(0,0,LW,144);x.save();x.translate(OX,0)}_d5();if(full)x.restore()};
+const _d5=draw;draw=function(){x.clearRect(0,0,LW,144);const full=S.title||S.pm||S.st;if(full){if(S.title){const g=x.createLinearGradient(0,0,0,144);g.addColorStop(0,'#141c4a');g.addColorStop(.55,'#c8624a');g.addColorStop(1,'#f6c47a');x.fillStyle=g}else x.fillStyle='#10132a';if(!(S.title&&typeof TA!='undefined'&&TA.ok))x.fillRect(0,0,LW,144);x.save();x.translate(OX,0)}_d5();if(full)x.restore()};
 addEventListener('pointerdown',()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});fit();
 boot();
 // ===== 開場過場動畫：寶可夢世界觀 × 闖關解答環島台灣（新遊戲、尚未建立角色時播放一次）=====
@@ -980,5 +980,58 @@ function opEnd(){const o=OPS;if(!o)return;clearInterval(o.tm);clearInterval(o.lm
  const _lmH=loadMap;loadMap=function(id,...a){const m=MAPS[id];
   if(m&&m.w&&isC(id)){lk(m);const e=m.w[0];if(e)S.home=[e.to,e.tx,e.ty]}
   _lmH(id,...a)}})();
+
+// ===== 全滅被送進中心期間：背包（傷藥、萬能藥、復活類道具等）全面鎖定，答對至少 1 題後解鎖 =====
+(function(){const _bm=bagMenu;bagMenu=function(){if(S.mustHeal)return say(['在通過「健康小測驗」前，','道具暫時無法使用！']);_bm()}})();
+
+// ===== 起始頁動畫：若 image/ 內有 title.mp4 / title.webp / title.gif / title.png（依序偵測），就當作標題畫面背景 =====
+var TA={ok:0,el:null};
+(function(){const st0=document.getElementById('st');st0.style.isolation='isolate';
+ const css='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:22% 50%;z-index:-1;display:none;pointer-events:none;background:#000';
+ const tImg=src=>new Promise(r=>{const e=document.createElement('img');e.style.cssText=css;e.onload=()=>r(e);e.onerror=()=>r(null);e.src=src});
+ const tVid=src=>new Promise(r=>{const e=document.createElement('video');e.style.cssText=css;e.muted=true;e.loop=true;e.autoplay=true;e.playsInline=true;e.setAttribute('playsinline','');e.onloadeddata=()=>r(e);e.onerror=()=>r(null);e.src=src});
+ (async()=>{const e=await tVid('image/title.mp4')||await tImg('image/title.webp')||await tImg('image/title.gif')||await tImg('image/title.jpg')||await tImg('image/title.png');
+  if(e){st0.insertBefore(e,st0.firstChild);TA.el=e;TA.ok=1}})();
+ const _t0=title;title=function(){
+  if(!TA.ok)return _t0();
+  const t=performance.now()/1000;TA.el.style.display='block';cv.style.background='transparent';if(TA.el.paused&&TA.el.play)TA.el.play().catch(()=>{});
+  const g=x.createLinearGradient(0,0,0,144);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.4,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(-OX,0,LW,144);
+  x.textAlign='center';x.textBaseline='middle';x.font='bold 17px '+FF;x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#26283a';x.strokeText(TITLE,80,40);x.fillStyle='#ffd95a';x.fillText(TITLE,80,40);
+  x.font='9px '+FF;x.fillStyle='#fff';x.globalAlpha=.55+.45*Math.sin(t*4);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2;x.strokeText('點一下螢幕開始',80,120);x.fillText('點一下螢幕開始',80,120);x.globalAlpha=1;
+  if(!READY){x.fillStyle='rgba(38,40,58,.85)';x.fillRect(0,126,160,13);x.fillStyle='#fff';x.font='8px '+FF;x.fillText(ERR?'連線失敗，點一下重試':'載入精靈資料… '+PG,80,132)}
+  x.textAlign='left';x.textBaseline='top'};
+ const _dA=draw;draw=function(){if(TA.ok&&!S.title&&TA.el.style.display!=='none'){TA.el.style.display='none';cv.style.background='';if(TA.el.pause)TA.el.pause()}_dA()}})();
+
+// ===== 起始頁特效：光暈呼吸 + 螢火蟲向上飄升（疊在標題背景圖上，高解析 canvas）=====
+(function(){const st0=document.getElementById('st'),fx=document.createElement('canvas'),c=fx.getContext('2d');
+ fx.id='tfx';fx.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:none;pointer-events:none';
+ const spr=(r,g,b)=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),G=q.createRadialGradient(32,32,0,32,32,32);
+  G.addColorStop(0,`rgba(255,255,235,1)`);G.addColorStop(.18,`rgba(${r},${g},${b},.85)`);G.addColorStop(.5,`rgba(${r},${g},${b},.22)`);G.addColorStop(1,`rgba(${r},${g},${b},0)`);q.fillStyle=G;q.fillRect(0,0,64,64);return k};
+ const SP=[spr(200,255,110),spr(255,226,130),spr(150,240,170)],WARM=spr(255,190,120),WH=spr(255,240,200);
+ const PN=72,F=[];const spawn=(p,init)=>{p.x=Math.random();p.k=init?Math.random():0;p.big=Math.random()<.12;p.s=p.big?1.8+Math.random()*1.6:.6+Math.random()*1.1;p.v=(p.big?.025:.035)+Math.random()*.045;p.ph=Math.random()*6.28;p.sw=.012+Math.random()*.03;p.fl=1.4+Math.random()*3.2;p.sp=SP[p.big?1:(Math.random()*3|0)]};
+ for(let i=0;i<PN;i++){const p={};spawn(p,1);F.push(p)}
+ let last=0,run=0;
+ const frame=ts=>{run=0;if(fx.style.display==='none')return;run=1;requestAnimationFrame(frame);
+  const W=st0.clientWidth,H=st0.clientHeight,d=Math.min(devicePixelRatio||1,2);if(fx.width!==Math.round(W*d)||fx.height!==Math.round(H*d)){fx.width=Math.round(W*d);fx.height=Math.round(H*d)}
+  const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;const t=ts/1000;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
+  // 影像座標 → 畫面座標（同 object-fit:cover; object-position:22% 50%）
+  const el=TA.el,iw=el.naturalWidth||el.videoWidth||1344,ih=el.naturalHeight||el.videoHeight||756,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc,ox=(W-dw)*.22,oy=(H-dh)*.5,P=(nx,ny)=>[ox+nx*dw,oy+ny*dh];
+  const halo=(img,nx,ny,r,a)=>{const[X,Y]=P(nx,ny);c.globalAlpha=Math.max(0,Math.min(1,a));c.drawImage(img,X-r,Y-r,r*2,r*2)};
+  halo(WARM,.30,.40,dh*.42,.16+.07*Math.sin(t*.7));                         // 夕陽光暈
+  halo(WARM,.62,.36,dh*.26,.10+.05*Math.sin(t*.9+1.3));                     // 城市餘暉
+  halo(WH,.645,.325,dh*.07,.30+.20*Math.sin(t*1.8));                        // 101 尖頂
+  halo(WH,.886,.485,dh*.05,Math.pow(Math.max(0,Math.sin(t*1.9)),6)*.8);     // 燈塔閃爍
+  halo(SP[1],.40,.74,dh*.10,.18+.10*Math.sin(t*1.1+2));                     // 山林間的微光
+  F.forEach(p=>{p.k+=p.v*dt;if(p.k>=1)spawn(p,0);
+   const k=p.k,yy=1.04-k*.95,xx=p.x+Math.sin(t*.55+p.ph)*p.sw+Math.sin(t*1.3+p.ph*2)*p.sw*.35,fade=Math.pow(Math.sin(Math.min(1,k)*Math.PI),.8),fl=.55+.45*Math.sin(t*p.fl+p.ph),r=(5+p.s*8)*H/720*(p.big?1.7:1);
+   c.globalAlpha=Math.max(0,fade*fl*(p.big?.45:.95));c.drawImage(p.sp,xx*W-r,yy*H-r,r*2,r*2);
+   if(!p.big){c.globalAlpha=Math.max(0,fade*fl);const q=r*.28;c.drawImage(WH,xx*W-q,yy*H-q,q*2,q*2)}});
+  c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+ const _dF=draw;draw=function(){_dF();
+  if(TA.ok&&!fx.isConnected)TA.el.after(fx);
+  const on=TA.ok&&S.title&&TA.el.style.display==='block';
+  if(on&&fx.style.display==='none'){fx.style.display='block'}
+  if(!on&&fx.style.display!=='none')fx.style.display='none';
+  if(on&&!run){run=1;last=performance.now();requestAnimationFrame(frame)}}})();
 </script>
 </body></html>
