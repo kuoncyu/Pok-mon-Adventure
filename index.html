@@ -63,9 +63,9 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 <div id="rot">請將裝置轉為橫向遊玩<br><small>（建議開啟自動旋轉）</small></div>
 <script>
 // ===== 素材槽：把你的檔案放進這些路徑即可自動取代預留圖形 =====
-const ASSETS={bgm:{town:'music/town.mp3',battle:'music/battle.mp3'},img:{player:'image/player.png',tiles:'image/tiles.png',npc:'image/npc.png',trainer:'image/trainer.png',mart:'image/mart.png',center:'image/center.png',gym:'image/gym.png',house:'image/house.png'},monDir:'image/mon/'};
+const ASSETS={bgm:{town:'music/town.mp3',battle:'music/battle.mp3',boss:'music/boss.mp3',win:'music/win.mp3',lose:'music/lose.mp3',levelup:'music/levelup.mp3'},img:{player:'image/player.png',tiles:'image/tiles.png',npc:'image/npc.png',trainer:'image/trainer.png',mart:'image/mart.png',center:'image/center.png',gym:'image/gym.png',house:'image/house.png'},monDir:'image/mon/'};
 // image/ 資料夾（解析度不限，依格數橫向等分）：tiles.png 7 格=地面,草叢,樹,屋,門,水,出口；player.png 4 格=下,上,左,右；npc.png 4 格=博士,女孩,店員,護理師；trainer.png 3 格=短褲小子,迷你裙,捕蟲少年；mart.png / center.png 為建築整張圖
-// music/ 資料夾：town.mp3（城鎮）、battle.mp3（戰鬥）
+// music/ 資料夾：town.mp3（城鎮）、battle.mp3（戰鬥）、boss.mp3（道館館主／冠軍戰）、win.mp3（戰鬥勝利）、lose.mp3（全隊戰敗）、levelup.mp3（升等）
 // ===== 劇情與資料（集中在這裡編輯）=====
 const STORY={
  profIntro:['你終於來了！我是楓博士。','這座島上的精靈最近變得很不安……','我需要你的力量。先選一位夥伴吧！'],
@@ -103,14 +103,18 @@ for(let k=0;k<w;k++)st.push(k,(h-1)*w+k);for(let k=0;k<h;k++)st.push(k*w,k*w+w-1
 while(st.length){const n=st.pop();if(bg[n]||!isB(n))continue;bg[n]=1;const X=n%w;if(X>0)st.push(n-1);if(X<w-1)st.push(n+1);if(n>=w)st.push(n-w);if(n<w*(h-1))st.push(n+w)}
 for(let n=0;n<w*h;n++)p[n*4+3]=(bg[n]||p[n*4+3]<128)?0:255;g.putImageData(d,0,0);return c};
 const spr=(id,side)=>{const k=id+side;if(imgs[k])return imgs[k];const o={ok:0},i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{o.c=key(i)}catch(e){o.c=i}o.ok=1};i.src=M[id][side=='back'?'sb':'sf'];return imgs[k]=o};
-const aud={};let cur;const bgm=k=>{try{cur&&cur.pause();cur=aud[k]||(aud[k]=Object.assign(new Audio(ASSETS.bgm[k]),{loop:true,volume:.5}));cur.play().catch(()=>{})}catch(e){}};
+const aud={};let cur;const bgm=k=>{try{cur&&cur.pause();cur=aud[k]||(aud[k]=Object.assign(new Audio(ASSETS.bgm[k]),{loop:true,volume:.5}));if(k=='boss'&&!cur.onerror){const a=cur;a.onerror=()=>{if(cur===a)bgm('battle')}}cur.play().catch(()=>{})}catch(e){}};
+const aud2={};
+function jingle(k){try{cur&&cur.pause();const a=aud2[k]||(aud2[k]=Object.assign(new Audio(ASSETS.bgm[k]),{volume:.6}));a.currentTime=0;cur=a;a.play().catch(()=>{})}catch(e){}}
+function levelFx(){try{const prev=cur;prev&&prev.pause();const a=aud2.levelup||(aud2.levelup=Object.assign(new Audio(ASSETS.bgm.levelup),{volume:.7})),back=()=>{a.onended=a.onerror=null;if(prev&&prev!==a&&!prev.ended&&cur===prev)prev.play().catch(()=>{})};a.onended=back;a.onerror=back;a.currentTime=0;a.play().catch(back)}catch(e){}}
+const lineFx=t=>{if(/升到了 Lv\d+/.test(t))levelFx()};
 const need=l=>Math.round(l**1.6*4);
 const stats=m=>{const b=M[m.id].b,f=v=>Math.floor(v*m.lv/25)+5;m.mhp=f(b[0])+m.lv+5;m.a=f(b[1]);m.d=f(b[2]);m.s=f(b[3]);m.sa=f(b[4]);m.sd=f(b[5])};
 const mk=(id,lv,mul=1)=>{const m={id,lv,xp:0,mv:learn(id,lv)};stats(m);if(mul!=1)['mhp','a','d','s','sa','sd'].forEach(k=>m[k]=Math.round(m[k]*mul));m.hp=m.mhp;return m};
 let S={money:3000,beat:{},box:[],title:1,px:9,py:9,dir:0,party:[],dex:{},balls:0,starter:0,say:null,menu:null,battle:null};
 try{const v=JSON.parse(localStorage.getItem('rpg2'));if(v)S={...S,...v,say:null,menu:null,battle:null}}catch(e){}
 const save=()=>{try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}))}catch(e){}};
-const say=(lines,cb)=>lines.length?S.say={lines,i:0,n:0,cb}:cb&&cb();
+const say=(lines,cb)=>lines.length?(S.say={lines,i:0,n:0,cb},lineFx(lines[0])):cb&&cb();
 const menu=(it,xx,y,w,ok,back)=>S.menu={it,i:0,x:xx,y,w,ok,back};
 const seen=id=>S.dex[id]=S.dex[id]||1;
 // ===== 隊伍管理 / 背包 / 攜帶道具（金版流程） =====
@@ -166,14 +170,14 @@ function turn(mv){const B=S.battle,me=B.me,f=B.foe,sc=m=>MV[m][1]*(TY[MV[m][0]]?
 function end(){S.battle=null;S.enc=null;bgm('town');save()}
 function win(){const B=S.battle,me=B.me,T=[`野生的${M[B.foe.id].n}倒下了！`];me.xp+=Math.round(B.foe.lv*12*Math.min(1.5,Math.max(.4,B.foe.lv/me.lv)));
  const need=l=>Math.round(l**1.6*4);while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;stats(me);T.push(`${M[me.id].n}升到了 Lv${me.lv}！`)}say(T,end)}
-function lose(){const bm=S.battle.me,keep=(bm.xp||0)>>1,cut=(bm.xp||0)-keep,xm=cut>0?['損失了一半的經驗值……']:[];bm.xp=keep;const al=S.party.filter(m=>m.hp>0);if(al.length)return say([M[bm.id].n+'倒下了！',...xm],()=>pmenu(1));warpHome();say([...xm,'你眼前一黑……','精靈們全都瀕死了……','你被送進了寶可夢中心。','必須通過「健康小測驗」，才能離開這裡！'],()=>{end();openQuiz()})}
+function lose(){const bm=S.battle.me,keep=(bm.xp||0)>>1,cut=(bm.xp||0)-keep,xm=cut>0?['損失了一半的經驗值……']:[];bm.xp=keep;const al=S.party.filter(m=>m.hp>0);if(al.length)return say([M[bm.id].n+'倒下了！',...xm],()=>pmenu(1));warpHome();jingle('lose');say([...xm,'你眼前一黑……','精靈們全都瀕死了……','你被送進了寶可夢中心。','必須通過「健康小測驗」，才能離開這裡！'],()=>{end();openQuiz()})}
 function ball(){if(S.balls<=0)return say(['沒有精靈球了！'],bmenu);const f=S.battle.foe;S.balls--;
  say(['丟出了精靈球！'],()=>{if(Math.random()<(1-f.hp/f.mhp)*.6+.3-Math.min(.2,f.lv*.005)){S.dex[f.id]=2;S.party.length<6&&S.party.push(f);say(['成功捕捉了'+M[f.id].n+'！'],end)}else say(['它掙脫了！'],()=>turn(null))})}
 function run(){Math.random()<.8?say(['順利逃走了！'],end):say(['逃不掉！'],()=>turn(null))}
 function press(k){
  if(S.intro||S.dxo)return;
  if(S.title){if(!READY){ERR&&boot();return}S.title=0;bgm('town');return}
- if(S.say){if(k=='a'||k=='b'){const s=S.say;if(s.n<s.lines[s.i].length){s.n=999;return}s.i++;if(s.i>=s.lines.length){S.say=null;s.cb&&s.cb()}else s.n=0}return}
+ if(S.say){if(k=='a'||k=='b'){const s=S.say;if(s.n<s.lines[s.i].length){s.n=999;return}s.i++;if(s.i>=s.lines.length){S.say=null;s.cb&&s.cb()}else{s.n=0;lineFx(s.lines[s.i])}}return}
  if(S.menu){const m=S.menu,N=m.it.length;if(m.cols){const c=m.cols;if(k=='u'&&m.i>=c)m.i-=c;if(k=='d'&&m.i+c<N)m.i+=c;if(k=='l'&&m.i%c)m.i--;if(k=='r'&&m.i%c<c-1&&m.i+1<N)m.i++}else{if(k=='u')m.i=(m.i+N-1)%N;if(k=='d')m.i=(m.i+1)%N}
   if(k=='a'){S.menu=null;m.ok(m.i)}if(k=='b'&&m.back){S.menu=null;m.back()}return}
  if(S.st)return stIn(k);if(S.pm)return pmIn(k);if(S.battle||S.enc)return;
@@ -352,11 +356,11 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']},
  {v:'20261208e',t:['新增版本更新日誌（起始頁左下角可查看，最多保留 5 筆）','偵測到新版本且資料包有更新時，開啟遊戲會自動下載最新資料包；離線時沿用舊資料']},
  {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']},
  {v:'20261208c',t:['遊戲改名為《寶可夢冒險大進擊》','起始頁改用插畫背景，加入光暈與螢火蟲上升特效']},
- {v:'20261208b',t:['全隊瀕死會被送進寶可夢中心，需通過健康小測驗才能離開','答對幾題就恢復幾成體力與 PP；期間背包鎖定']},
- {v:'20261208a',t:['新增能力頁「可學招式」分頁、戰鬥陣亡損失一半經驗值（不降等）','新增開場過場動畫；戰鬥畫面調整（移除圓盤、地平線上移）','搖桿與 AB 鍵只在地圖行走時顯示；招式選單記住上次出的招']}
+ {v:'20261208b',t:['全隊瀕死會被送進寶可夢中心，需通過健康小測驗才能離開','答對幾題就恢復幾成體力與 PP；期間背包鎖定']}
 ].slice(0,5),VER=CHANGELOG[0].v,DATAVER=(CHANGELOG.find(o=>o.d)||CHANGELOG[0]).v;
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
@@ -407,6 +411,7 @@ function win(){const B=S.battle,me=B.me,F=B.foe,T=[`${B.tr?'對手的':'野生�
  while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;const o=me.mhp;stats(me);me.hp+=me.mhp-o;T.push(`${M[me.id].n}升到了 Lv${me.lv}！`);
   const w=M[me.id].ls.find(([l,k])=>l==me.lv&&MV[k]&&!me.mv.includes(k));if(w){if(me.mv.length>=4)T.push(`${M[me.id].n}忘記了${MV[me.mv.shift()].n}，`);me.mv.push(w[1]);T.push(`學會了${MV[w[1]].n}！`)}
   const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]){const o2=M[me.id].n,o3=me.mhp;me.id=ev.to;stats(me);me.hp+=me.mhp-o3;S.dex[me.id]=2;B.pq=0;T.push(`咦？${o2}要進化了！`,`恭喜！${o2}進化成了${M[me.id].n}！`)}}
+ if(!(B.q&&B.q.length))jingle('win');
  if(B.q&&B.q.length)return say(T,()=>{B.foe=B.q.shift();seen(B.foe.id);say([`${B.tr.n}派出了${M[B.foe.id].n}！`],bmenu)});
  if(B.tr){const t=B.tr;S.beat[B.N.id]=1;const c=(t.m||16)*t.team[t.team.length-1][1];S.money+=c;return say([...T,`你打敗了${t.n}！`,`${t.n}：${t.lose}`,`獲得了 ¥${c}！`,...(t.badge?(((S.badges=S.badges||[]).includes(t.badge)||S.badges.push(t.badge)),[`獲得了${t.badge}！`]):[]),...(t.flag?((FL()[t.flag]=1),[]):[])],end)}
  say(T,end)}
@@ -420,7 +425,7 @@ function wild(f){seen(f.id);const me=S.party.find(m=>m.hp>0)||S.party[0];S.battl
  say(['野生的'+M[f.id].n+'出現了！'],()=>{S.battle.pq=0;say([`上吧，${M[me.id].n}！`],bmenu)})}
 // ===== 訓練家：視線驚嘆號 → 走近 → 對話 → 對戰 =====
 function duel(N){const T=N.tr,q=T.team.map(([id,lv])=>{const m=mk(id,lv);m.ai=.5;return m}),me=S.party.find(m=>m.hp>0)||S.party[0];seen(q[0].id);
- S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1};bgm('battle');
+ S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1};bgm(T.badge?'boss':'battle');
  say([...(N.tr.pre||[]),T.n+'想要對戰！'],()=>{S.battle.pf=0;say([`${T.n}派出了${M[q[0].id].n}！`],()=>{S.battle.pq=0;say([`上吧，${M[me.id].n}！`],bmenu)})})}
 function spot(){if(S.enc||S.battle||!S.starter)return;
  for(const N of NPC){if(!N.tr||S.beat[N.id])continue;const[vx,vy]=V[N.d||0];
