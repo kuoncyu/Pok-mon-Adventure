@@ -72,7 +72,7 @@ const STORY={
  profAfter:['南邊的城鎮出現了怪事，','等你準備好就出發吧。'],
  girl0:['博士正在找你喔。'],girl1:['聽說南邊城鎮的燈塔熄滅了。','（接續主線劇情）'],
  gate0:['還不能離開，先去找博士吧。'],gate1:['【Demo 到此】下一座城鎮開發中。']};
-const TY={},MV={},M={};
+const TY={},MV={},M={},MN={};
 const MAP=['####################','#HHHHH........HHHHH#','#HHHHH..ggggg.HHHHH#','#HHHHH..ggggg.HHHHH#','#HHDHH..ggggg.HHDHH#','#..................#','#.ggg..~~~~....ggg.#','#.ggg..~~~~....ggg.#','#......~~~~........#','#..................#','#.....gggggggg.....#','#.....gggggggg.....#','#..................#','#..................#','#########E##########'];
 const TI='.g#HD~E',BLOCK='#H~ =cpbL';
 // ===== 難度曲線：a=區域序號（0=新手村，越大越後期）。等級、野怪強度倍率、招式聯明度都隨 a 成長 =====
@@ -323,35 +323,20 @@ function stIn(k){const s=S.st,N=S.party.length;if(k=='b'){if(S.pm)S.pm.i=s.i;S.s
  if(k=='r'){s.page=(s.page+1)%3;s.lp=0}if(k=='l'){s.page=(s.page+2)%3;s.lp=0}
  if(k=='u'){s.i=(s.i+N-1)%N;s.lp=0}if(k=='d'){s.i=(s.i+1)%N;s.lp=0}}
 // 可學招式（來源：M[id].ls，金銀版 Lv30 以內升級招式；同一招式只列一次）
-function learnList(m){const seen={},o=[];(M[m.id].ls||[]).forEach(([l,k])=>{if(MV[k]&&!seen[k]){seen[k]=1;o.push([l,k])}});return o}
+function learnList(m){const D=M[m.id];if(D.all&&D.all.length)return D.all;const seen={},o=[];(D.ls||[]).forEach(([l,k])=>{if(!seen[k]){seen[k]=1;o.push(['L',l,k])}});return o}
+const MTAG={M:'機',T:'教',E:'蛋'};
 function learnDraw(){const s=S.st,m=S.party[s.i],D=M[m.id],L=learnList(m),per=18,pg=Math.max(1,Math.ceil(L.length/per));s.lp=Math.min(s.lp||0,pg-1);
  x.fillStyle='#f4f0dc';x.fillRect(0,0,160,144);wnd(2,2,156,140);
- txt(D.n,8,6);txt('Lv'+m.lv,56,6);txt('可學招式',84,6);x.font='6px '+FF;x.fillStyle='#777';x.fillText(`${s.i+1}/${S.party.length}`,136,8);
+ txt(D.n,8,6);txt('Lv'+m.lv,56,6);txt('全部招式',84,6);x.font='6px '+FF;x.fillStyle='#777';x.fillText(`${s.i+1}/${S.party.length}`,136,8);
  x.fillStyle='#26283a';x.fillRect(8,17,144,.6);
  if(!L.length)txt('沒有招式資料',10,24,'#999');
- L.slice(s.lp*per,s.lp*per+per).forEach(([l,k],i)=>{const c=Math.floor(i/9),r=i%9,X=8+c*76,Y=20+r*11,has=m.mv.includes(k),col=has?'#1a5fd0':l>m.lv?'#aaa':'#111';
-  x.font='6px '+FF;x.fillStyle=col;x.fillText('Lv'+l,X,Y+2);txt(MV[k].n,X+19,Y,col)});
- x.fillStyle='#26283a';x.fillRect(8,119,144,.6);
- x.font='6px '+FF;x.fillStyle='#1a5fd0';x.fillText('藍：目前招式',10,122);x.fillStyle='#aaa';x.fillText('灰：等級未到',64,122);x.fillStyle='#777';x.fillText(pg>1?`右側翻頁 ${s.lp+1}/${pg}`:`共 ${L.length} 招`,106,122);
- x.font='7px '+FF;x.fillStyle='#777';x.fillText('點左右換頁(3/3) 上方換隻 下方返回',10,132)}
-function holdMenu(i){const m=S.party[i];menu(['給予','取回','取消'],98,62,58,k=>{
- if(k==0){const l=Object.keys(ITEMS).filter(id=>ITEMS[id].h&&cnt(id)>0);if(!l.length)return say(['沒有可攜帶的道具。']);
-  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),52,40,100,j=>{if(j>=l.length)return;const id=l[j];if(m.item)addI(m.item,1);m.item=id;addI(id,-1);say([`讓${M[m.id].n}攜帶了${ITEMS[id].n}。`])},()=>{})}
- else if(k==1){if(!m.item)return say(['沒有攜帶道具。']);addI(m.item,1);const n=ITEMS[m.item].n;m.item=null;say([`取回了${n}。`])}},()=>{})}
-function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
- menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id];
-  say([I.d],()=>menu(id=='pot'?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
-   pickParty(id=='pot'?'要對誰使用？':'要讓哪一隻攜帶？',j=>{const m=S.party[j];
-    if(id=='pot'){if(m.hp<=0||m.hp>=m.mhp)return say(['沒有效果。']);S.pots--;m.hp=Math.min(m.mhp,m.hp+Math.max(20,Math.round(m.mhp*.3)));S.pm=null;say([M[m.id].n+'恢復了體力！'],bagMenu)}
-    else{if(m.item)addI(m.item,1);m.item=id;addI(id,-1);S.pm=null;say([`讓${M[m.id].n}攜帶了${ITEMS[id].n}。`],bagMenu)}},bagMenu)},bagMenu))},()=>{})}
-function pDraw(){const P=S.pm;x.fillStyle='#f4f0dc';x.fillRect(0,0,160,144);
- S.party.forEach((m,i)=>{const y=2+i*16,sel=i==P.i,sw=P.sw==i;if(sel||sw){x.fillStyle=sw?'#cfe8ff':'#ffe9a8';x.fillRect(2,y,156,15)}
-  x.fillStyle='#c9c3a6';x.fillRect(2,y+15,156,.6);
-  if(sel||sw){x.fillStyle='#d23a3a';x.beginPath();x.moveTo(3,y+4);x.lineTo(3,y+11);x.lineTo(7,y+7.5);x.fill()}
-  x.save();x.translate(10,y+1);x.scale(.27,.27);mon2(m,0,0,'front');x.restore();
-  txt(M[m.id].n,26,y+2,m.hp<=0?'#999':'#111');txt('Lv'+m.lv,66,y+2);if(m.item){x.fillStyle='#d27a1a';x.fillText('◆',92,y+2)}
-  if(m.hp<=0){x.font='bold 8px '+FF;x.fillStyle='#d23a3a';x.fillText('瀕死',126,y+2)}else{hp2(120,y+3,32,m.hp/m.mhp);x.font='6px '+FF;x.fillStyle='#444';x.fillText(`${m.hp}/${m.mhp}`,110,y+8.5)}});
- wnd(2,98,156,44);txt(P.prompt,10,106)}
+ L.slice(s.lp*per,s.lp*per+per).forEach(([c,l,k],i)=>{const col=Math.floor(i/9),r=i%9,X=8+col*76,Y=19+r*10.5,has=m.mv.includes(k),nm=(MN[k]||MV[k]||{n:k}).n,usable=!!MV[k],
+  clr=has?'#1a5fd0':c=='L'?(usable&&l<=m.lv?'#111':'#aaa'):'#8a3fc0';
+  x.font='6px '+FF;x.fillStyle=clr;x.fillText(c=='L'?(l>1?'Lv'+l:l==1?'Lv1':'進化'):MTAG[c],X,Y+2);txt(nm+(usable?'':'※'),X+19,Y,clr)});
+ x.fillStyle='#26283a';x.fillRect(8,113,144,.6);
+ x.font='6px '+FF;x.fillStyle='#1a5fd0';x.fillText('藍:目前',10,115);x.fillStyle='#111';x.fillText('黑:可學',40,115);x.fillStyle='#aaa';x.fillText('灰:等級未到',70,115);x.fillStyle='#8a3fc0';x.fillText('紫:機/教/蛋',112,115);
+ x.fillStyle='#777';x.fillText('※遊戲暫無戰鬥效果',10,122);x.fillText(pg>1?`共${L.length}招 右側翻頁 ${s.lp+1}/${pg}`:`共 ${L.length} 招`,86,122);
+ x.font='7px '+FF;x.fillStyle='#777';x.fillText('點左右換頁(3/3) 上方換隻 下方返回',10,131)}
 function stDraw(){if(S.st.page==2)return learnDraw();const s=S.st,m=S.party[s.i],D=M[m.id],n=need(m.lv);x.fillStyle='#f4f0dc';x.fillRect(0,0,160,144);wnd(2,2,156,140);
  txt(D.n,8,7);txt('Lv'+m.lv,66,7);txt(`${s.i+1}/${S.party.length}`,128,7);
  x.fillStyle='#e6e0c4';x.fillRect(8,22,50,50);mon2(m,9,23,'front');
@@ -370,16 +355,24 @@ const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,1
 TZ={normal:'一般',fire:'火',water:'水',grass:'草',electric:'電',ice:'冰',fighting:'格鬥',poison:'毒',ground:'地面',flying:'飛行',psychic:'超能力',bug:'蟲',rock:'岩石',ghost:'幽靈',dragon:'龍',dark:'惡',steel:'鋼'},
 V=[[0,1],[0,-1],[-1,0],[1,0]],nm0=(a,l)=>(a.find(o=>o.language.name==l)||{}).name;
 async function boot(){ERR=0;PG=0;
- try{const c=JSON.parse(localStorage.getItem('pkd6')||'null');if(c){Object.assign(M,c.M);Object.assign(MV,c.MV);Object.assign(TY,c.TY);READY=1;return}}catch(e){}
- try{const U='https://pokeapi.co/api/v2/',G=async p=>{const r=await fetch(U+p);if(!r.ok)throw 0;PG++;return r.json()},ids=[...PK.st,...PK.pool,...PK.ev],mv=new Set(['tackle']);
+ try{const c=JSON.parse(localStorage.getItem('pkd7')||'null');if(c){Object.assign(M,c.M);Object.assign(MV,c.MV);Object.assign(TY,c.TY);Object.assign(MN,c.MN||{});READY=1;return}}catch(e){}
+ try{const U='https://pokeapi.co/api/v2/',G=async p=>{const r=await fetch(U+p);if(!r.ok)throw 0;PG++;return r.json()},ids=[...PK.st,...PK.pool,...PK.ev],mv=new Set(['tackle']),pool=async(a,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))},gm=async k=>{for(let t=0;;t++){try{return await G('move/'+k)}catch(e){if(t>=2)throw e}}};
   await Promise.all([...'normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' ').map(async t=>{const r=(await G('type/'+t)).damage_relations,o=TY[t]={};r.double_damage_to.forEach(a=>o[a.name]=2);r.half_damage_to.forEach(a=>o[a.name]=.5);r.no_damage_to.forEach(a=>o[a.name]=0)}),
-  ...ids.map(async id=>{const[p,s]=await Promise.all([G('pokemon/'+id),G('pokemon-species/'+id)]),b=k=>p.stats.find(o=>o.stat.name==k).base_stat,g2=p.sprites.versions['generation-ii'],ls=[];
-   p.moves.forEach(m=>m.version_group_details.forEach(d=>{if(d.version_group.name=='gold-silver'&&d.move_learn_method.name=='level-up'&&d.level_learned_at<=30){ls.push([d.level_learned_at,m.move.name]);mv.add(m.move.name)}}));ls.sort((a,b)=>a[0]-b[0]);
+  ...ids.map(async id=>{const[p,s]=await Promise.all([G('pokemon/'+id),G('pokemon-species/'+id)]),b=k=>p.stats.find(o=>o.stat.name==k).base_stat,g2=p.sprites.versions['generation-ii'],ls=[],all=[];
+   {const VG=['scarlet-violet','sword-shield','brilliant-diamond-and-shining-pearl','ultra-sun-ultra-moon','sun-moon','omega-ruby-alpha-sapphire','x-y','black-2-white-2','black-white','heartgold-soulsilver','platinum','diamond-pearl','emerald','firered-leafgreen','ruby-sapphire','crystal','gold-silver','yellow','red-blue'],lv={},oth={},pr={M:0,T:1,E:2};
+    p.moves.forEach(m=>m.version_group_details.forEach(d=>{const g=d.version_group.name,me=d.move_learn_method.name,k=m.move.name;
+     if(me=='level-up')(lv[g]=lv[g]||[]).push([d.level_learned_at,k]);
+     else if(me=='machine'||me=='tutor'||me=='egg'){const c=me=='machine'?'M':me=='tutor'?'T':'E';if(!(k in oth)||pr[c]<pr[oth[k]])oth[k]=c}}));
+    const g=VG.find(n=>lv[n]&&lv[n].length)||Object.keys(lv)[0],seenL={};
+    (lv[g]||[]).sort((a,b)=>a[0]-b[0]).forEach(([l,k])=>{ls.push([l,k]);if(!seenL[k]){seenL[k]=1;all.push(['L',l,k])}});
+    Object.keys(oth).filter(k=>!seenL[k]).sort((a,b)=>pr[oth[a]]-pr[oth[b]]||(a<b?-1:1)).forEach(k=>all.push([oth[k],0,k]));
+    all.forEach(o=>mv.add(o[2]))}
+   ls.sort((a,b)=>a[0]-b[0]);
    let ev=null;try{const C=await(await fetch(s.evolution_chain.url)).json(),fd=n=>n.species.name==p.species.name?n:n.evolves_to.map(fd).find(Boolean),nd=fd(C.chain),e1=nd&&nd.evolves_to[0],dt=e1&&e1.evolution_details[0];if(dt&&dt.min_level)ev={lv:dt.min_level,to:+e1.species.url.split('/').slice(-2)[0]}}catch(e){}
-   M[id]={ev,n:nm0(s.names,'zh-Hant')||nm0(s.names,'zh-Hans')||p.name,t:p.types.map(o=>o.type.name),b:[b('hp'),b('attack'),b('defense'),b('speed'),b('special-attack'),b('special-defense')],x:p.base_experience||60,cr:s.capture_rate,ls,
+   M[id]={ev,n:nm0(s.names,'zh-Hant')||nm0(s.names,'zh-Hans')||p.name,t:p.types.map(o=>o.type.name),b:[b('hp'),b('attack'),b('defense'),b('speed'),b('special-attack'),b('special-defense')],x:p.base_experience||60,cr:s.capture_rate,ls,all,
     sf:g2.gold.front_transparent||g2.gold.front_default,sb:g2.crystal?.back_transparent||g2.gold.back_default||g2.gold.front_default}})]);
-  await Promise.all([...mv].map(async k=>{try{const j=await G('move/'+k);const e=({paralysis:'par',poison:'psn',burn:'brn',sleep:'slp',freeze:'frz'})[j.meta?.ailment?.name];if(!j.power&&!(e&&j.target.name=='selected-pokemon'))return;MV[k]={e,c:j.meta?.ailment_chance||(j.power?0:100),n:nm0(j.names,'zh-Hant')||nm0(j.names,'zh-Hans')||k,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp}}catch(e){if(k=='tackle')throw e}}));
-  try{localStorage.setItem('pkd6',JSON.stringify({M,MV,TY}))}catch(e){}READY=1}catch(e){ERR=1}}
+  await pool([...mv],10,async k=>{try{const j=await gm(k);const e=({paralysis:'par',poison:'psn',burn:'brn',sleep:'slp',freeze:'frz'})[j.meta?.ailment?.name],n=nm0(j.names,'zh-Hant')||nm0(j.names,'zh-Hans')||k;MN[k]={n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp};if(!j.power&&!(e&&j.target.name=='selected-pokemon'))return;MV[k]={e,c:j.meta?.ailment_chance||(j.power?0:100),n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp}}catch(e){if(k=='tackle')throw e}});
+  try{localStorage.setItem('pkd7',JSON.stringify({M,MV,TY,MN}));localStorage.removeItem('pkd6')}catch(e){}READY=1}catch(e){ERR=1}}
 const SM={par:'麻痺',psn:'中毒',brn:'灼傷',slp:'睡眠',frz:'凍結'},SA={par:'麻痺了',psn:'中毒了',brn:'灼傷了',slp:'睡著了',frz:'被凍住了'},ppOf=(m,k)=>m.pp&&m.pp[k]!=null?m.pp[k]:MV[k].pp,heal=()=>S.party.forEach(m=>{m.hp=m.mhp;m.st=null;m.pp={}});
 const eff=(t,id)=>M[id].t.reduce((r,d)=>r*(TY[t]?.[d]??1),1);
 const learn=(id,lv)=>{const u=[...new Set(M[id].ls.filter(([a,k])=>a<=lv&&MV[k]).map(o=>o[1]))].slice(-4);return u.length?u:['tackle']};
