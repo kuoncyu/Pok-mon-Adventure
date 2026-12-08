@@ -102,7 +102,32 @@ const key=i=>{const w=i.width,h=i.height,c=document.createElement('canvas');c.wi
 for(let k=0;k<w;k++)st.push(k,(h-1)*w+k);for(let k=0;k<h;k++)st.push(k*w,k*w+w-1);
 while(st.length){const n=st.pop();if(bg[n]||!isB(n))continue;bg[n]=1;const X=n%w;if(X>0)st.push(n-1);if(X<w-1)st.push(n+1);if(n>=w)st.push(n-w);if(n<w*(h-1))st.push(n+w)}
 for(let n=0;n<w*h;n++)p[n*4+3]=(bg[n]||p[n*4+3]<128)?0:255;g.putImageData(d,0,0);return c};
-const spr=(id,side)=>{const k=id+side;if(imgs[k])return imgs[k];const o={ok:0},i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{o.c=key(i)}catch(e){o.c=i}o.ok=1};i.src=M[id][side=='back'?'sb':'sf'];return imgs[k]=o};
+// 寶可夢圖：正面＝水晶版動圖（PokeAPI sprites 的 crystal/animated，251 隻皆有）；背面＝水晶版背面靜態圖。
+// 為了在所有瀏覽器都能動，GIF 由程式自行解碼成影格、依時間輪播；載入或解碼失敗時退回靜態圖。
+const ANI=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal/animated/${id}.gif`;
+function gifDecode(buf){const d=new Uint8Array(buf);if(d[0]!=71||d[1]!=73||d[2]!=70)throw 0;let p=6;const W=d[p]|d[p+1]<<8,H=d[p+2]|d[p+3]<<8,fl=d[p+4];p+=7;let gct=null;if(fl&128){const n=2<<(fl&7);gct=d.subarray(p,p+n*3);p+=n*3}
+ const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},full=mk(),fx=full.getContext('2d',{willReadFrequently:true}),tmp=mk(),tx=tmp.getContext('2d'),frames=[];let g={dp:0,tr:-1,dl:10},pr=null;
+ const lzw=(mc,data,n)=>{const clr=1<<mc,eoi=clr+1,pre=new Int16Array(4096),suf=new Uint8Array(4096),stk=new Uint8Array(4097),out=new Uint8Array(n);for(let k=0;k<clr;k++)suf[k]=k;let size=mc+1,mask=(1<<size)-1,next=eoi+1,o=0,bits=0,cnt=0,prev=-1,first=0,i=0;
+  while(o<n){while(cnt<size){if(i>=data.length)return out;bits|=data[i++]<<cnt;cnt+=8}let code=bits&mask;bits>>=size;cnt-=size;
+   if(code==clr){size=mc+1;mask=(1<<size)-1;next=eoi+1;prev=-1;continue}if(code==eoi)break;
+   if(prev==-1){out[o++]=suf[code];prev=code;first=code;continue}
+   const inC=code;let sp=0;if(code>=next){stk[sp++]=first;code=prev}while(code>=clr){stk[sp++]=suf[code];code=pre[code]}first=suf[code];stk[sp++]=first;
+   if(next<4096){pre[next]=prev;suf[next]=first;next++;if(next==(1<<size)&&size<12){size++;mask=(1<<size)-1}}prev=inC;while(sp>0&&o<n)out[o++]=stk[--sp]}return out};
+ while(p<d.length){const b=d[p++];
+  if(b==33){const l=d[p++];if(l==249){const f=d[p+1];g={dp:(f>>2)&7,tr:f&1?d[p+4]:-1,dl:(d[p+2]|d[p+3]<<8)||10}}while(d[p])p+=d[p]+1;p++}
+  else if(b==44){const x0=d[p]|d[p+1]<<8,y0=d[p+2]|d[p+3]<<8,w=d[p+4]|d[p+5]<<8,h=d[p+6]|d[p+7]<<8,f=d[p+8];p+=9;let ct=gct;if(f&128){const n=2<<(f&7);ct=d.subarray(p,p+n*3);p+=n*3}const mc=d[p++],ch=[];while(d[p]){for(let k=1;k<=d[p];k++)ch.push(d[p+k]);p+=d[p]+1}p++;
+   const ix=lzw(mc,ch,w*h);
+   if(pr){if(pr.dp==2)fx.clearRect(pr.x,pr.y,pr.w,pr.h);else if(pr.dp==3&&pr.snap)fx.putImageData(pr.snap,0,0)}
+   const snap=g.dp==3?fx.getImageData(0,0,W,H):null,im=tx.createImageData(w,h),q=im.data,rows=[];
+   if(f&64){const pass=[[0,8],[4,8],[2,4],[1,2]];for(const[s0,st]of pass)for(let y=s0;y<h;y+=st)rows.push(y)}else for(let y=0;y<h;y++)rows.push(y);
+   for(let r=0;r<h;r++){const y=rows[r];for(let x=0;x<w;x++){const c=ix[r*w+x],o=(y*w+x)*4;if(c==g.tr||!ct){q[o+3]=0}else{q[o]=ct[c*3];q[o+1]=ct[c*3+1];q[o+2]=ct[c*3+2];q[o+3]=255}}}
+   tmp.width=w;tmp.height=h;tx.putImageData(im,0,0);fx.drawImage(tmp,x0,y0);const fr=mk();fr.getContext('2d').drawImage(full,0,0);frames.push({c:fr,d:Math.max(20,g.dl*10)});pr={dp:g.dp,x:x0,y:y0,w,h,snap};g={dp:0,tr:-1,dl:10}}
+  else if(b==59)break;else break}
+ if(!frames.length)throw 0;return frames}
+const spr=(id,side)=>{const k=id+side;if(imgs[k])return imgs[k];const o={ok:0},st=()=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{o.c=key(i)}catch(e){o.c=i}o.ok=1};i.src=M[id][side=='back'?'sb':'sf']};
+ if(side=='back')st();else fetch(ANI(id)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{const fr=gifDecode(buf),tot=fr.reduce((a,f)=>a+f.d,0),cv=document.createElement('canvas');cv.width=fr[0].c.width;cv.height=fr[0].c.height;const q=cv.getContext('2d'),t0=performance.now();let cu=-1;
+  Object.defineProperty(o,'c',{configurable:true,get(){let t=(performance.now()-t0)%tot,i=0;while(i<fr.length-1&&t>=fr[i].d){t-=fr[i].d;i++}if(i!==cu){cu=i;q.clearRect(0,0,cv.width,cv.height);q.drawImage(fr[i].c,0,0)}return cv}});o.ok=1}).catch(st);
+ return imgs[k]=o};
 const aud={};let cur;const bgm=k=>{try{cur&&cur.pause();cur=aud[k]||(aud[k]=Object.assign(new Audio(ASSETS.bgm[k]),{loop:true,volume:.5}));if(k=='boss'&&!cur.onerror){const a=cur;a.onerror=()=>{if(cur===a)bgm('battle')}}cur.play().catch(()=>{})}catch(e){}};
 const aud2={};
 function jingle(k){try{cur&&cur.pause();const a=aud2[k]||(aud2[k]=Object.assign(new Audio(ASSETS.bgm[k]),{volume:.6}));a.currentTime=0;cur=a;a.play().catch(()=>{})}catch(e){}}
@@ -356,11 +381,11 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']},
  {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']},
  {v:'20261208e',t:['新增版本更新日誌（起始頁左下角可查看，最多保留 5 筆）','偵測到新版本且資料包有更新時，開啟遊戲會自動下載最新資料包；離線時沿用舊資料']},
  {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']},
- {v:'20261208c',t:['遊戲改名為《寶可夢冒險大進擊》','起始頁改用插畫背景，加入光暈與螢火蟲上升特效']},
- {v:'20261208b',t:['全隊瀕死會被送進寶可夢中心，需通過健康小測驗才能離開','答對幾題就恢復幾成體力與 PP；期間背包鎖定']}
+ {v:'20261208c',t:['遊戲改名為《寶可夢冒險大進擊》','起始頁改用插畫背景，加入光暈與螢火蟲上升特效']}
 ].slice(0,5),VER=CHANGELOG[0].v,DATAVER=(CHANGELOG.find(o=>o.d)||CHANGELOG[0]).v;
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
@@ -496,7 +521,7 @@ function fxm(A){const p=A.t/A.n,[sx,sy,tx,ty]=A.me?[38,75,128+RX,29]:[128+RX,29,
  x.restore()}
 function mon3(m,a,b,side,z,bl){const B=S.battle,i=spr(m.id,side);if(!i.ok||bl||!i.c)return;if((m==B.foe&&B.pf<7)||(m==B.me&&B.pq<7))return;
  let k=0;if(m.hp<=0&&(m==B.me?B.dh:B.fh)<.6){k=Math.min(1,(m._z=(m._z||0)+1)/20);if(k>=1)return}else m._z=0;
- x.drawImage(i.c,0,0,i.c.width,i.c.height*(1-k),a,b+z*k,z,Math.max(.5,z*(1-k)))}
+ {const sw=i.c.naturalWidth||i.c.width,sh=i.c.naturalHeight||i.c.height;x.drawImage(i.c,0,0,sw,sh*(1-k),a,b+z*k,z,Math.max(.5,z*(1-k)))}}
 battle=function(B){const t=B.t=(B.t||0)+1,ez=1-(1-Math.min(1,t/30))**3,bob=Math.sin(performance.now()/350),me=B.me,f=B.foe,lk=(v,g)=>v+(g-v)*.12,A=B.an,s=A&&A.me?1:-1;
  B.dh=lk(B.dh??me.hp,me.hp);B.fh=lk(B.fh??f.hp,f.hp);let tg=me.xp/need(me.lv);if(B.dl==null)B.dl=me.lv;if(B.dl!==me.lv){tg=1;if(B.dx>.97){B.dl=me.lv;B.dx=0}}B.dx=lk(B.dx??tg,tg);
  let ao=[0,0],bl=0;
