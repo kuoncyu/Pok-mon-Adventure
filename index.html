@@ -366,6 +366,24 @@ function learnDraw(){const s=S.st,m=S.party[s.i],D=M[m.id],L=learnList(m),per=18
  x.font='6px '+FF;x.fillStyle='#1a5fd0';x.fillText('藍:目前',10,115);x.fillStyle='#111';x.fillText('黑:可學',40,115);x.fillStyle='#aaa';x.fillText('灰:等級未到',70,115);x.fillStyle='#8a3fc0';x.fillText('紫:機/教/蛋',112,115);
  x.fillStyle='#777';x.fillText('※遊戲暫無戰鬥效果',10,122);x.fillText(pg>1?`共${L.length}招 右側翻頁 ${s.lp+1}/${pg}`:`共 ${L.length} 招`,86,122);
  x.font='7px '+FF;x.fillStyle='#777';x.fillText('點左右換頁(3/3) 上方換隻 下方返回',10,131)}
+function holdMenu(i){const m=S.party[i];menu(['給予','取回','取消'],98,62,58,k=>{
+ if(k==0){const l=Object.keys(ITEMS).filter(id=>ITEMS[id].h&&cnt(id)>0);if(!l.length)return say(['沒有可攜帶的道具。']);
+  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),52,40,100,j=>{if(j>=l.length)return;const id=l[j];if(m.item)addI(m.item,1);m.item=id;addI(id,-1);say([`讓${M[m.id].n}攜帶了${ITEMS[id].n}。`])},()=>{})}
+ else if(k==1){if(!m.item)return say(['沒有攜帶道具。']);addI(m.item,1);const n=ITEMS[m.item].n;m.item=null;say([`取回了${n}。`])}},()=>{})}
+function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
+ menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id];
+  say([I.d],()=>menu(id=='pot'?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
+   pickParty(id=='pot'?'要對誰使用？':'要讓哪一隻攜帶？',j=>{const m=S.party[j];
+    if(id=='pot'){if(m.hp<=0||m.hp>=m.mhp)return say(['沒有效果。']);S.pots--;m.hp=Math.min(m.mhp,m.hp+Math.max(20,Math.round(m.mhp*.3)));S.pm=null;say([M[m.id].n+'恢復了體力！'],bagMenu)}
+    else{if(m.item)addI(m.item,1);m.item=id;addI(id,-1);S.pm=null;say([`讓${M[m.id].n}攜帶了${ITEMS[id].n}。`],bagMenu)}},bagMenu)},bagMenu))},()=>{})}
+function pDraw(){const P=S.pm;x.fillStyle='#f4f0dc';x.fillRect(0,0,160,144);
+ S.party.forEach((m,i)=>{const y=2+i*16,sel=i==P.i,sw=P.sw==i;if(sel||sw){x.fillStyle=sw?'#cfe8ff':'#ffe9a8';x.fillRect(2,y,156,15)}
+  x.fillStyle='#c9c3a6';x.fillRect(2,y+15,156,.6);
+  if(sel||sw){x.fillStyle='#d23a3a';x.beginPath();x.moveTo(3,y+4);x.lineTo(3,y+11);x.lineTo(7,y+7.5);x.fill()}
+  x.save();x.translate(10,y+1);x.scale(.27,.27);mon2(m,0,0,'front');x.restore();
+  txt(M[m.id].n,26,y+2,m.hp<=0?'#999':'#111');txt('Lv'+m.lv,66,y+2);if(m.item){x.fillStyle='#d27a1a';x.fillText('◆',92,y+2)}
+  if(m.hp<=0){x.font='bold 8px '+FF;x.fillStyle='#d23a3a';x.fillText('瀕死',126,y+2)}else{hp2(120,y+3,32,m.hp/m.mhp);x.font='6px '+FF;x.fillStyle='#444';x.fillText(`${m.hp}/${m.mhp}`,110,y+8.5)}});
+ wnd(2,98,156,44);txt(P.prompt,10,106)}
 function stDraw(){if(S.st.page==2)return learnDraw();const s=S.st,m=S.party[s.i],D=M[m.id],n=need(m.lv);x.fillStyle='#f4f0dc';x.fillRect(0,0,160,144);wnd(2,2,156,140);
  txt(D.n,8,7);txt('Lv'+m.lv,66,7);txt(`${s.i+1}/${S.party.length}`,128,7);
  x.fillStyle='#e6e0c4';x.fillRect(8,22,50,50);mon2(m,9,23,'front');
@@ -381,11 +399,11 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261208j',t:['修正：進入隊伍選單會黑屏（隊伍清單與攜帶道具選單的程式遺失，已補回）']},
+ {v:'20261208i',t:['線上同樂正式接上 Firebase 專案（pok-mon-adventure），可註冊登入、雲端存檔與同圖聊天']},
  {v:'20261208h',t:['新增線上同樂：帳號密碼登入、雲端存檔（換裝置也能繼續）、同地圖玩家即時顯示與聊天泡泡','提供 Firebase 設定教學與 Realtime Database／Firestore 安全規則（ONLINE_SETUP.md）；未設定 Firebase 時維持離線單機']},
  {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']},
- {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']},
- {v:'20261208e',t:['新增版本更新日誌（起始頁左下角可查看，最多保留 5 筆）','偵測到新版本且資料包有更新時，開啟遊戲會自動下載最新資料包；離線時沿用舊資料']},
- {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']}
+ {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']}
 ].slice(0,5),VER=CHANGELOG[0].v,DATAVER='20261208d';   // ← 只有「資料包內容有變」時才手動改成新版號
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
@@ -1101,7 +1119,7 @@ var TA={ok:0,el:null};
 
 // ===== 線上同樂：帳密登入（Firebase Auth）＋ 雲端存檔（Firestore）＋ 同圖玩家／聊天（Realtime Database）=====
 // 設定方式見 ONLINE_SETUP.md：把 Firebase 專案「網頁應用程式」的設定貼到下面 FB_CFG。apiKey 留空＝純離線單機模式（遊戲照常可玩）。
-const FB_CFG={apiKey:'',authDomain:'',databaseURL:'',projectId:'',appId:''};
+const FB_CFG={apiKey:'AIzaSyDHWNtwPvLWTBbIU2abkyIICDclHdSAqmc',authDomain:'pok-mon-adventure.firebaseapp.com',databaseURL:'https://pok-mon-adventure-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'pok-mon-adventure',storageBucket:'pok-mon-adventure.firebasestorage.app',messagingSenderId:'895391625394',appId:'1:895391625394:web:81272209cf13b99d1dd9ab'};
 const FB_VER='10.12.2',ON_MAIL='@pokemon-adventure.game';
 var ON={enabled:!!FB_CFG.apiKey,ready:0,user:null,offline:0,synced:0,nick:'',others:{},bub:{},logs:[],srvOff:0,lgOpen:0,lastUp:null,map:null};
 ON.gate=()=>ON.enabled&&!ON.offline&&!(ON.ready&&ON.user&&ON.synced);
