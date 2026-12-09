@@ -42,9 +42,63 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 .bc{background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;padding:8px 4px;text-align:center}.bc small{display:block;color:#888;font-size:11px}
 .bc i{display:block;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;background-color:#d8d2b6;background-image:url(image/badge/badges.png);background-size:800% 100%;background-repeat:no-repeat}
 .bc.lk i{filter:brightness(0);opacity:.28}.bc.lk b{color:#999}
-#qz{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#f4f0dc;color:#222;font-size:15px}
-#qzh{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#26283a;color:#ffd95a}#qzc{margin-left:auto;color:#fff;font-size:13px}
-#qzb{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
+#qz{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:linear-gradient(#8fd0f5 0,#d8f0ff 44%,#8fcf6a 44.5%,#5aa844 100%);color:#26283a;font-size:clamp(12px,2.8vh,18px);overflow:hidden}
+#qzh{position:relative;z-index:2;display:flex;gap:1.4vh;align-items:center;padding:.8vh 2vh;background:linear-gradient(#e9594a,#bf3a2d);color:#fff;border-bottom:.5vh solid #26283a;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.25)}
+#qzh .qzlogo{display:flex;align-items:center;gap:1vh;text-shadow:0 .2vh 0 rgba(0,0,0,.35);white-space:nowrap}
+.qzlogo i{width:3vh;height:3vh;border-radius:50%;border:.3vh solid #26283a;background:radial-gradient(circle,#fff 0 20%,#26283a 21% 30%,transparent 31%),linear-gradient(#e44a4a 46%,#26283a 46% 54%,#fff 54%);animation:qspin 4s linear infinite}
+@media (min-width:600px){#qzh{padding-left:200px}}
+#qzd{display:flex;gap:.7vh;flex:1;justify-content:center}#qzd i{width:1.8vh;height:1.8vh;border-radius:50%;background:rgba(255,255,255,.35);border:.25vh solid rgba(38,40,58,.6)}
+#qzd i.ok{background:#5be06b}#qzd i.ng{background:#ff7a6e}#qzd i.cur{background:#ffd95a;animation:qdot .8s ease-in-out infinite}
+#qzc{color:#fff;font-weight:800;white-space:nowrap;background:rgba(38,40,58,.45);padding:.2vh 1.4vh;border-radius:2vh}
+#qzbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#qzbg u{position:absolute;height:5vh;border-radius:5vh;background:rgba(255,255,255,.85);box-shadow:3vh -2vh 0 -.6vh rgba(255,255,255,.85)}
+#qzbg u:nth-of-type(1){top:14%;width:14vh;left:-20vh;animation:qcl 38s linear infinite}#qzbg u:nth-of-type(2){top:26%;width:10vh;left:-20vh;animation:qcl 52s linear -20s infinite}
+#qzbg i{position:absolute;width:22vh;height:22vh;border-radius:50%;opacity:.16;background:radial-gradient(circle,#fff 0 17%,#26283a 18% 25%,transparent 26%),linear-gradient(#e44a4a 46%,#26283a 46% 54%,#fff 54%);animation:qspin 30s linear infinite}
+#qzbg i:nth-of-type(1){right:-5vh;bottom:-6vh}#qzbg i:nth-of-type(2){left:-6vh;bottom:8vh;width:14vh;height:14vh;animation-direction:reverse}
+#qzb{position:relative;z-index:1;flex:1;min-height:0;display:flex;gap:1.6vh;padding:1.4vh 2vh}
+#qzp{flex:0 0 40%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1vh}#qzp.one{grid-template-columns:minmax(0,1fr)}
+.qc{position:relative;background:rgba(255,255,255,.9);border:.35vh solid #26283a;border-radius:1.4vh;display:flex;flex-direction:column;align-items:center;padding:.6vh .8vh;overflow:hidden;min-height:0;box-shadow:0 .5vh 0 rgba(38,40,58,.3)}
+.qpw{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end}
+.qs{height:100%;width:auto;max-width:100%;aspect-ratio:1/1;image-rendering:pixelated;transform-origin:50% 100%;animation:qbob 1.5s ease-in-out infinite;filter:drop-shadow(0 .5vh .3vh rgba(0,0,0,.25))}
+.qnm{display:flex;gap:.8vh;align-items:baseline;justify-content:center;width:100%;font-size:.8em;white-space:nowrap}.qnm b{overflow:hidden;text-overflow:ellipsis}.qnm span{color:#667;font-size:.85em}
+.qh{width:100%;height:1.2vh;background:#3a3d52;border-radius:1vh;overflow:hidden;margin-top:.3vh}.qh i{display:block;height:100%;width:0;background:linear-gradient(#7bf08a,#2fbf4a);border-radius:1vh;transition:width .9s cubic-bezier(.2,.8,.2,1)}.qh i.y{background:linear-gradient(#ffe27a,#e0b020)}.qh i.r{background:linear-gradient(#ff8a7e,#d23a3a)}
+.qhp{font-size:.7em;color:#445;font-weight:700;line-height:1.3}
+.qtag{position:absolute;top:.5vh;left:.5vh;font-style:normal;font-size:.65em;font-weight:800;background:#d23a3a;color:#fff;border-radius:1vh;padding:0 .8vh}.qtag:empty{display:none}
+.qc.fnt .qs{filter:grayscale(1) brightness(.85);animation:none;transform:rotate(-8deg) scale(.92)}
+.qc.heal{animation:qglow 1.3s ease-out}.qc.heal .qs{animation:qjump .75s ease-out}
+.qc.hurt{animation:qshk .5s}.qc.hurt .qs{filter:saturate(.5) brightness(.9)}
+.qf{position:absolute;left:0;right:0;top:34%;text-align:center;font-weight:900;font-size:1.5em;color:#1fae3b;-webkit-text-stroke:.35vh #fff;paint-order:stroke fill;text-shadow:0 .3vh .6vh rgba(0,0,0,.3);animation:qfl 1.4s ease-out forwards;pointer-events:none;font-style:normal}
+.qring{position:absolute;left:50%;top:48%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;border-radius:50%;border:.7vh solid #5be06b;animation:qrg .9s ease-out forwards;pointer-events:none;text-decoration:none}
+.qsp{position:absolute;color:#2fd04f;font-size:1.3em;font-style:normal;font-weight:900;text-shadow:0 0 .8vh #fff;animation:qsk 1.2s ease-out forwards;pointer-events:none;opacity:0}
+#qzm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.2vh;overflow:auto;touch-action:pan-y;padding-top:1.2vh}
+.qq{position:relative;background:#fffbe8;border:.4vh solid #26283a;border-radius:1.6vh;padding:2.2vh 2vh 1.4vh;box-shadow:0 .6vh 0 rgba(38,40,58,.35)}
+.qnum{position:absolute;top:-1.5vh;left:1.6vh;background:#ffd95a;border:.3vh solid #26283a;border-radius:2vh;padding:0 1.4vh;font-weight:800;font-size:.8em}
+#qz .qt{font-size:1.3em;font-weight:800;line-height:1.5}
+#qz .qo{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh}
+#qz .qb{display:flex;align-items:center;gap:1vh;text-align:left;padding:1.6vh 1.3vh;font-size:1.08em;background:#fff;border:.35vh solid #26283a;border-radius:1.4vh;font-weight:700;box-shadow:0 .5vh 0 #c9c3a6;transition:transform .08s,box-shadow .08s,opacity .2s}
+#qz .qb:active{transform:translateY(.4vh);box-shadow:0 .1vh 0 #c9c3a6}
+#qz .qb .ql{flex:none;width:3.8vh;height:3.8vh;border-radius:50%;display:grid;place-items:center;background:var(--c,#888);color:#fff;font-size:.85em;text-shadow:0 .1vh .2vh rgba(0,0,0,.4)}
+#qz .qb.g{background:#d6f7cc;border-color:#2e8b3d;box-shadow:0 .5vh 0 #7cc27a;animation:qpop .5s}#qz .qb.g .ql{font-size:0;background:#2e8b3d}#qz .qb.g .ql::before{content:'✓';font-size:1.1rem;font-weight:900}
+#qz .qb.r{background:#ffd9d4;border-color:#c0392b;box-shadow:0 .5vh 0 #e0988f;animation:qshk .45s}
+#qz .qo.lk .qb{pointer-events:none}#qz .qo.lk .qb:not(.g):not(.r){opacity:.5}
+#qz .qb.nx{justify-content:center;text-align:center;background:linear-gradient(#ffe27a,#ffc83a);box-shadow:0 .5vh 0 #c99a20;font-weight:800}#qz .qb.nx.dis{opacity:.55;pointer-events:none;filter:grayscale(.4)}
+.qfb{display:flex;align-items:center;gap:1vh;padding:1vh 1.4vh;border-radius:1.4vh;font-weight:800;animation:qpop .4s}.qfb .qem{font-size:1.4em}
+.qfb.ok{background:#d6f7cc;color:#1e6b2b;border:.3vh solid #2e8b3d}.qfb.ng{background:#ffd9d4;color:#a8281d;border:.3vh solid #c0392b}
+#qz .qw2{padding:.8vh 1.2vh;border-radius:1vh;background:#fff0d0;color:#a8581d;font-weight:700;font-size:.85em;line-height:1.5;border:.25vh dashed #e0a030}
+#qz .qr{background:#fffbe8;border:.4vh solid #26283a;border-radius:1.8vh;padding:2vh;margin:0;text-align:center;display:flex;flex-direction:column;gap:1vh;box-shadow:0 .6vh 0 rgba(38,40,58,.35);animation:qpop .5s}
+.qtrophy{font-size:4.5em;line-height:1;animation:qjump 1.2s ease-in-out infinite}.qscore{font-size:1.3em;font-weight:800}.qscore b{font-size:1.6em;color:#d23a3a}#qz .qr p{margin:0}
+@media (max-aspect-ratio:1/1){#qzb{flex-direction:column}#qzp{flex:0 0 26%;grid-template-columns:repeat(3,minmax(0,1fr))}#qzp.one{grid-template-columns:minmax(0,1fr)}}
+@keyframes qbob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-4%) scale(1.02,.98)}}
+@keyframes qjump{0%{transform:translateY(0)}30%{transform:translateY(-22%) scale(1.12)}60%{transform:translateY(0) scale(.95,1.05)}100%{transform:translateY(0)}}
+@keyframes qglow{0%{box-shadow:0 0 0 0 rgba(91,224,107,.9),0 .5vh 0 rgba(38,40,58,.3);background:#d6f7cc}60%{box-shadow:0 0 3vh 1.2vh rgba(91,224,107,.55),0 .5vh 0 rgba(38,40,58,.3)}100%{box-shadow:0 .5vh 0 rgba(38,40,58,.3)}}
+@keyframes qshk{0%,100%{transform:translateX(0)}20%{transform:translateX(-1vh)}40%{transform:translateX(1vh)}60%{transform:translateX(-.7vh)}80%{transform:translateX(.7vh)}}
+@keyframes qpop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes qfl{0%{opacity:0;transform:translateY(2vh) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-9vh) scale(1)}}
+@keyframes qrg{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(4)}}
+@keyframes qsk{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(25deg)}}
+@keyframes qdot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes qspin{to{transform:rotate(360deg)}}
+@keyframes qcl{to{transform:translateX(130vw)}}
 .qt{font-size:17px;font-weight:700}.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qb{padding:9px 12px;background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;cursor:pointer;text-align:center}.qb.g{background:#d6f0d0;border-color:#8cc27f}.qb.r{background:#fde0dc;border-color:#e0988f}
 .qb.nx{background:#ffe9a8;font-weight:700}.qb.dis{opacity:.55;pointer-events:none}.qw{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fde0dc;color:#b3261e;font-weight:700;font-size:14px;line-height:1.5}.qn{font-weight:700}.qr{text-align:center;margin-top:14px;display:flex;flex-direction:column;gap:8px}
@@ -59,7 +113,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 #cc .cr>b{width:40px}#ccr2{gap:5px}#ccb{padding:6px 14px}
 #ccv{image-rendering:pixelated}#ccb{align-items:center;justify-content:center;overflow:hidden;position:relative}#ccw{display:flex;gap:28px;align-items:center;width:max-content;flex:none;transform-origin:center center}#ccr2{flex:none}#ccl{flex:none}
 </style></head><body>
-<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"><div class="k" data-f="5">選單</div><div class="k" data-f="2">道具</div></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_exp">匯出存檔</span><span class="k" id="s_imp">匯入存檔</span><input type="file" id="s_file" accept=".json" style="display:none"><span class="k" id="s_new" style="color:#ffb4a8">重新開始遊戲</span><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="cc"><div id="cch">建立你的角色</div><div id="ccb"><div id="ccw"><div id="ccl"><canvas id="ccv" width="96" height="96"></canvas><span id="ccr">轉身</span><div class="cr" style="justify-content:center"><b id="ccbn" style="width:auto"></b></div></div><div id="ccr2"><div class="cr"><b>性別</b><span class="cs" data-g="m">男生</span><span class="cs" data-g="f">女生</span></div><div class="cr" id="ccstyrow" style="display:none"><b>造型</b><span id="ccsty"></span></div><div id="ccrows"></div><div class="cr"><b>名字</b><input id="ccn" maxlength="6" placeholder="輸入名字"></div><div id="ccgo">開始冒險</div></div></div></div></div><div id="qz"><div id="qzh"><b>寶可夢健康小測驗</b><span id="qzc"></span></div><div id="qzb"></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
+<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"><div class="k" data-f="5">選單</div><div class="k" data-f="2">道具</div></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_exp">匯出存檔</span><span class="k" id="s_imp">匯入存檔</span><input type="file" id="s_file" accept=".json" style="display:none"><span class="k" id="s_new" style="color:#ffb4a8">重新開始遊戲</span><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="cc"><div id="cch">建立你的角色</div><div id="ccb"><div id="ccw"><div id="ccl"><canvas id="ccv" width="96" height="96"></canvas><span id="ccr">轉身</span><div class="cr" style="justify-content:center"><b id="ccbn" style="width:auto"></b></div></div><div id="ccr2"><div class="cr"><b>性別</b><span class="cs" data-g="m">男生</span><span class="cs" data-g="f">女生</span></div><div class="cr" id="ccstyrow" style="display:none"><b>造型</b><span id="ccsty"></span></div><div id="ccrows"></div><div class="cr"><b>名字</b><input id="ccn" maxlength="6" placeholder="輸入名字"></div><div id="ccgo">開始冒險</div></div></div></div></div><div id="qz"><div id="qzbg"><i></i><i></i><u></u><u></u></div><div id="qzh"><b class="qzlogo"><i></i>寶可夢健康小測驗</b><span id="qzd"></span><span id="qzc"></span></div><div id="qzb"><div id="qzp"></div><div id="qzm"></div></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
 <div id="rot">請將裝置轉為橫向遊玩<br><small>（建議開啟自動旋轉）</small></div>
 <script>
 // ===== 素材槽：把你的檔案放進這些路徑即可自動取代預留圖形 =====
@@ -449,6 +503,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261209f',t:['健康小測驗介面全面美化：左側顯示玩家現有寶可夢（動態立繪＋血條），答對時全隊寶可夢會有加血動畫（血條上升、+HP 飄字、回復光效），答錯則會晃動提示','NPC 對戰：「XXX向你發起挑戰！」改在地圖上說完才進入戰鬥畫面；戰鬥結束後，對方訓練家會出現在敵方區域，並在戰鬥畫面中說戰敗台詞']},
  {v:'20261209e',t:['館主不再主動找人對戰：必須走到館主面前按 A 對話，才會進入戰鬥','和 NPC 對話時，NPC 會轉身面對玩家（一般村民改用有四個方向的角色圖）']},
  {v:'20261209d',t:['隊伍中選擇寶可夢，新增「招式順序」：可交換招式的先後順序（戰鬥中的招式選單會依此順序顯示）']},
  {v:'20261209c',t:['修正：人物／NPC 會站到地標建築圖片上（地標碰撞範圍改成與圖片一致，卡住時會自動挪到旁邊）','寶可夢詳情「全部招式」全面改用繁體中文招式名稱','所有訓練家（路人、道館弟子、館主）戰鬥前都有專屬對話，擊敗後也有專屬台詞','健康小測驗：答對沒有等待；答錯顯示正確答案並等待 10 秒，連續答錯每題多加 5 秒，並提醒仔細看題目']},
@@ -524,7 +579,10 @@ function win(){const B=S.battle,me=B.me,F=B.foe,segs=[],T=[`${B.tr?'對手的':'
   const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]){const o2=M[me.id].n,o3=me.mhp;me.id=ev.to;stats(me);me.hp+=me.mhp-o3;S.dex[me.id]=2;B.pq=0;T.push(`咦？${o2}要進化了！`,`恭喜！${o2}進化成了${M[me.id].n}！`)}}
  if(!(B.q&&B.q.length))jingle('win');
  if(B.q&&B.q.length)return winSay(segs,T,()=>foeSend(B,bmenu));
- if(B.tr){const t=B.tr;S.beat[B.N.id]=1;const c=(t.m||16)*t.team[t.team.length-1][1];S.money+=c;return winSay(segs,[...T,`你打敗了${t.n}！`,...trLines(B.N).win,`獲得了 ¥${c}！`,...(t.badge?(((S.badges=S.badges||[]).includes(t.badge)||S.badges.push(t.badge)),[`獲得了${t.badge}！`]):[]),...(t.flag?((FL()[t.flag]=1),[]):[])],end)}
+ if(B.tr){const t=B.tr;S.beat[B.N.id]=1;const c=(t.m||16)*t.team[t.team.length-1][1];S.money+=c;
+  const rest=[`你打敗了${t.n}！`,...trLines(B.N).win,`獲得了 ¥${c}！`,...(t.badge?(((S.badges=S.badges||[]).includes(t.badge)||S.badges.push(t.badge)),[`獲得了${t.badge}！`]):[]),...(t.flag?((FL()[t.flag]=1),[]):[])];
+  // 先說完「對手的精靈倒下了／升級」，再讓對方訓練家出現在敵方區域，由他說戰敗台詞
+  return winSay(segs,T,()=>{B.pf=-1;B.go=0;B.tw=0;winSay([],rest,end)})}
  winSay(segs,T,end)}
 const _lose=lose;lose=function(){const B=S.battle;if(B&&B.N&&!S.party.some(m=>m.hp>0)){const N=B.N;N.x=N.ox;N.y=N.oy;N.rx=N.ry=null}if(!S.party.some(m=>m.hp>0)){S.money=S.money>>1;S.party.forEach(m=>{m.st=null;m.pp={}})}_lose()};
 const _run=run;run=function(){S.battle.tr?say(['不能從訓練家的對戰中逃跑！'],bmenu):_run()};
@@ -536,17 +594,17 @@ function wild(f){seen(f.id);const me=S.party.find(m=>m.hp>0)||S.party[0];S.battl
  say(['野生的'+M[f.id].n+'出現了！'],()=>{S.battle.pq=0;say([`去吧，${M[me.id].n}！`],bmenu)})}
 // ===== 訓練家：視線驚嘆號 → 走近 → 對話 → 對戰 =====
 function duel(N){const T=N.tr,q=T.team.map(([id,lv])=>{const m=mk(id,lv);m.ai=.5;return m}),me=S.party.find(m=>m.hp>0)||S.party[0];
- // 對戰前的台詞先在地圖上說完，之後才進入對戰畫面；對戰畫面裡只有簡短旁白
- say([...trLines(N).pre],()=>{seen(q[0].id);
-  S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1};bgm(T.badge?'boss':'battle');S.intro={t:0};
-  say([`${T.n}向你發出挑戰！`],()=>{S.battle.pf=0;say([`${T.n}派出了${M[q[0].id].n}！`],()=>{S.battle.pq=0;say([`去吧，${M[me.id].n}！`],bmenu)})})})}
+ // 對戰前的台詞＋「XXX向你發起挑戰！」都在地圖上說完，之後才進入對戰畫面；戰鬥畫面一開始是對方訓練家登場，接著才派出精靈
+ say([...trLines(N).pre,`${T.n}向你發起挑戰！`],()=>{seen(q[0].id);
+  S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1,go:1};bgm(T.badge?'boss':'battle');S.intro={t:0};
+  say([`${T.n}派出了${M[q[0].id].n}！`],()=>{S.battle.pq=0;say([`去吧，${M[me.id].n}！`],bmenu)})})}
 function spot(){if(S.enc||S.battle||!S.starter)return;
  for(const N of NPC){if(!N.tr||S.beat[N.id]||/^館主/.test(N.tr.n))continue;const[vx,vy]=V[N.d||0];   // 館主不會主動找人對戰：必須走過去按 A 對話才開打
 
   for(let t=1;t<=(N.tr.sight||4);t++){const a=N.x+vx*t,b=N.y+vy*t;if(BLOCK.includes(MAP[b]?.[a]||'#'))break;if(a==S.px&&b==S.py){S.enc={N,ph:0,f:0,gap:t-1};return}}}}
 const _step=step;step=function(k){_step(k);spot()};
 function tick(){const B=S.battle,E=S.enc;
- if(B){if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq>=0&&B.pq<60)B.pq++;if(B.pf>=0&&B.pf<60)B.pf++}
+ if(B){if(B.go&&!S.intro){B.go=0;B.pf=0}if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq>=0&&B.pq<60)B.pq++;if(B.pf>=0&&B.pf<60)B.pf++}
  if(E&&!B){const N=E.N;E.f++;
   if(E.ph==0){N.mk=1;if(E.f>40){N.mk=0;E.ph=1;E.f=0}}
   else if(E.ph==1){if(E.gap<=0){E.ph=2;E.f=0}else if(E.f>9){E.f=0;E.gap--;N.x+=V[N.d][0];N.y+=V[N.d][1]}}
@@ -576,7 +634,7 @@ function puff(cx,cy,f){if(f<0||f>26)return;const k=f/26;x.save();x.globalAlpha=1
 function balls(a,b,L){L.forEach((m,i)=>{const cx=a+i*8;x.fillStyle='#26283a';x.beginPath();x.arc(cx,b,3.6,0,7);x.fill();if(m.hp<=0){x.strokeStyle='#e44a4a';x.lineWidth=1.3;x.beginPath();x.moveTo(cx-2,b-2);x.lineTo(cx+2,b+2);x.moveTo(cx+2,b-2);x.lineTo(cx-2,b+2);x.stroke();return}
  x.fillStyle='#fff';x.beginPath();x.arc(cx,b,2.8,0,7);x.fill();x.fillStyle='#e44a4a';x.beginPath();x.arc(cx,b,2.8,Math.PI,0);x.fill();x.fillStyle='#26283a';x.fillRect(cx-2.8,b-.4,5.6,.8)})}
 function stg(a,b,m){if(!m.st)return;x.fillStyle={par:'#d8b020',psn:'#a050c0',brn:'#e06030',slp:'#8890a0',frz:'#50b0e0'}[m.st];x.beginPath();x.roundRect(a,b,12,7,2);x.fill();x.fillStyle='#fff';x.font='bold 5px '+FF;x.textBaseline='top';x.fillText(SM[m.st],a+1,b+1)}
-function fx(){const B=S.battle;if(!B||S.pm||S.st)return;if(B.tr&&B.pf<0){if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}}if(B.pq<0||B.mhide){const ez=1-(1-Math.min(1,(B.t||0)/30))**3,I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]-(1-ez)*70;
+function fx(){const B=S.battle;if(!B||S.pm||S.st)return;if(B.tr&&B.pf<0){const tw=B.tw==null?1:Math.min(1,++B.tw/18);x.save();x.globalAlpha=tw;x.translate((1-tw)**2*70,0);if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=1-(1-Math.min(1,(B.t||0)/30))**3,I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]-(1-ez)*70;
   if(I&&I.ok)cell(I,1,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
  puff(128+RX,29,B.pf);puff(38,75,B.pq);if(B.tr){if(B.pf>=7)balls(9,36,B.all);if(B.pq>=7&&!B.mhide)balls(86+RX,59,S.party)}if(B.pf>=7)stg(62,34,B.foe);if(B.pq>=7&&!B.mhide)stg(66+RX,67,B.me)}
 ITEMS.cure={n:'萬能藥',d:'治癒異常狀態'};
@@ -985,23 +1043,48 @@ const QB=[['台灣最高的山是？','玉山','阿里山','雪山','合歡山']
  ['地面屬性招式打飛行屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['火球鼠是什麼屬性？','火','水','草','電'],['小鋸鱷是什麼屬性？','水','火','草','電'],['精靈的體力歸零時會怎樣？','昏厥','進化','逃跑','睡著'],
  ['要捕捉野生精靈，要使用什麼道具？','精靈球','傷藥','樹果','護符'],['傷藥的作用是？','回復體力','捕捉精靈','增加金錢','學會招式'],['本遊戲環島共有幾座道館？','8 座','6 座','10 座','12 座'],['本遊戲的旅程起點是哪個縣市？','新竹縣','台北市','高雄市','花蓮縣'],
  ['新竹市道館館主風子使用什麼屬性的精靈？','飛行','火','水','岩石'],['台北的冠軍館主叫什麼名字？','阿龍','風子','桐子','海嵐']];
-let QZ=null,qzTm=0;
-function openQuiz(){const p=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>[...q]);QZ={p,i:0,ok:0,st:'q',ch:null};S.dxo=1;E('qz').style.display='flex';qzR()}
+let QZ=null,qzTm=0,qzRaf=0,QZC=[];
+const QZOK=['答對了！夥伴們恢復體力了！','太棒了！繼續保持！','好厲害！夥伴們精神變好了！','答得好！再接再厲！','正確！你真聰明！'];
+function openQuiz(){const p=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>[...q]);QZ={p,i:0,ok:0,st:'q',ch:null,res:[],combo:0};S.dxo=1;E('qz').style.display='flex';qzBuild();cancelAnimationFrame(qzRaf);qzLoop();qzR()}
 function qzHeal(n){S.party.forEach(m=>{m.hp=Math.max(m.hp,Math.min(m.mhp,Math.ceil(m.mhp*n/10)));m.st=null;m.pp=m.pp||{};m.mv.forEach(k=>{const mx=MV[k].pp;m.pp[k]=Math.max(ppOf(m,k),Math.min(mx,Math.ceil(mx*n/10)))})});if(S.party.some(m=>m.hp>0))S.mustHeal=0;try{save()}catch(e){}}
-function qzClose(){clearInterval(qzTm);QZ=null;S.dxo=0;E('qz').style.display='none'}
-function qzR(){const z=QZ,b=E('qzb');
- if(z.st=='end'){const n=z.ok;E('qzc').textContent='';
-  b.innerHTML=`<div class="qr"><div class="qt">${n>0?'測驗完成！':'很可惜，全部答錯'}</div><p>答對 ${n} / 10 題</p><p>${n>0?'您的寶可夢將恢復至 '+n*10+'% 體力（原本血量較高者維持不變）。':'答對 0 題，無法恢復體力。'}</p>${n>0?'<div class="qb nx" data-a="ok">領取恢復</div>':''}${n<10?'<div class="qb'+(n>0?'':' nx')+'" data-a="re">重新挑戰</div>':''}${n==0&&!S.mustHeal?'<div class="qb" data-a="quit">離開</div>':''}</div>`;return}
+function qzClose(){clearInterval(qzTm);cancelAnimationFrame(qzRaf);qzRaf=0;QZ=null;QZC.forEach(c=>cancelAnimationFrame(c.raf));QZC=[];E('qzp').innerHTML='';S.dxo=0;E('qz').style.display='none'}
+// 目前測驗進度對應的「預計回復後體力」（與 qzHeal 的結果一致）
+const qzDisp=(m,n)=>Math.max(m.hp,Math.min(m.mhp,Math.ceil(m.mhp*n/10)));
+function qzBeep(ok){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=qzBeep.c||(qzBeep.c=new A()),t=c.currentTime;if(c.state=='suspended')c.resume();(ok?[[659,0],[784,.09],[1047,.18]]:[[196,0],[147,.14]]).forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.1,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.24);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.27)})}catch(e){}}
+// 左側：玩家目前的寶可夢（動態立繪＋血條）
+function qzBuild(){const P=E('qzp');P.innerHTML='';P.className=S.party.length<2?'one':'';QZC=S.party.map(m=>{const d=document.createElement('div');d.className='qc';d.innerHTML=`<em class="qtag"></em><div class="qpw"><canvas class="qs" width="128" height="128"></canvas></div><div class="qnm"><b>${M[m.id].n}</b><span>Lv${m.lv}</span></div><div class="qh"><i></i></div><div class="qhp"></div>`;P.appendChild(d);const c={m,d,cv:d.querySelector('canvas'),bar:d.querySelector('.qh i'),num:d.querySelector('.qhp'),tag:d.querySelector('.qtag'),sh:m.hp,to:m.hp,raf:0};qzSetHp(c,m.hp,0);return c})}
+function qzSetHp(c,v,anim){const m=c.m,pct=Math.max(0,Math.min(1,v/m.mhp)),from=c.sh;c.to=v;c.bar.style.width=pct*100+'%';c.bar.className=pct>.5?'':pct>.2?'y':'r';c.d.classList.toggle('fnt',v<=0);c.tag.textContent=v<=0?'瀕死':'';cancelAnimationFrame(c.raf);
+ if(!anim){c.sh=v;c.num.textContent=`${v} / ${m.mhp}`;return}
+ const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/900),e=1-(1-k)**3;c.sh=Math.round(from+(v-from)*e);c.num.textContent=`${c.sh} / ${m.mhp}`;if(k<1&&QZ)c.raf=requestAnimationFrame(f)};f()}
+function qzFx(c,gain,label){const d=c.d;d.classList.remove('heal','hurt');void d.offsetWidth;d.classList.add('heal');
+ if(label||gain>0){const f=document.createElement('b');f.className='qf';f.textContent=label||'+'+gain;d.appendChild(f);setTimeout(()=>f.remove(),1500)}
+ const r=document.createElement('u');r.className='qring';d.appendChild(r);setTimeout(()=>r.remove(),1000);
+ for(let i=0;i<(gain>0||label?8:3);i++){const e=document.createElement('i');e.className='qsp';e.textContent=i%2?'✚':'✦';e.style.cssText=`left:${12+Math.random()*70}%;top:${28+Math.random()*40}%;--dx:${((Math.random()-.5)*50)|0}px;--dy:${-(30+Math.random()*40)|0}px;animation-delay:${i*70}ms`;d.appendChild(e);setTimeout(()=>e.remove(),1600)}}
+function qzHurt(){QZC.forEach(c=>{c.d.classList.remove('heal','hurt');void c.d.offsetWidth;c.d.classList.add('hurt')})}
+function qzLoop(){if(!QZ){qzRaf=0;return}QZC.forEach(c=>{const q=c.cv.getContext('2d');q.clearRect(0,0,128,128);const i=spr(c.m.id,'front'),im=i&&i.ok?i.c:null;
+  if(im&&(im.width||im.naturalWidth)){const w=im.width||im.naturalWidth,h=im.height||im.naturalHeight,k=Math.min(128/w,128/h),dw=w*k,dh=h*k;q.imageSmoothingEnabled=false;try{q.drawImage(im,(128-dw)/2,128-dh,dw,dh)}catch(e){}}
+  else{q.fillStyle=M[c.m.id].c||'#ccc';q.beginPath();q.ellipse(64,86,40,30,0,0,7);q.fill()}});qzRaf=requestAnimationFrame(qzLoop)}
+function qzR(){const z=QZ,b=E('qzm');
+ E('qzd').innerHTML=z.p.map((_,k)=>`<i class="${k<z.res.length?(z.res[k]?'ok':'ng'):(k==z.i&&z.st!='end'?'cur':'')}"></i>`).join('');
+ E('qzc').textContent=z.st=='end'?'':`答對 ${z.ok} 題`;
+ if(z.st=='end'){const n=z.ok,msg=n>=10?'全對！你太厲害了！':n>=8?'非常優秀！':n>=5?'不錯喔，繼續加油！':n>0?'再接再厲，你可以的！':'別氣餒，再試一次吧！';
+  b.innerHTML=`<div class="qr"><div class="qtrophy">${n>=8?'🏆':n>0?'⭐':'💪'}</div><div class="qt">${n>0?'測驗完成！':'很可惜，全部答錯'}</div><div class="qscore">答對 <b>${n}</b> / 10 題</div><p>${msg}</p><p>${n>0?'您的寶可夢將恢復至 '+n*10+'% 體力（原本血量較高者維持不變）。':'答對 0 題，無法恢復體力。'}</p>${n>0?'<div class="qb nx" data-a="ok">✚ 領取恢復</div>':''}${n<10?'<div class="qb'+(n>0?'':' nx')+'" data-a="re">重新挑戰</div>':''}${n==0&&!S.mustHeal?'<div class="qb" data-a="quit">離開</div>':''}</div>`;return}
  const q=z.p[z.i];if(!q.s)q.s=q.slice(1).map((t,k)=>({t,c:k==0})).sort(()=>Math.random()-.5);
- E('qzc').textContent=`第 ${z.i+1} / 10 題　答對 ${z.ok} 題`;
- b.innerHTML=`<div class="qt">${q[0]}</div><div class="qo">`+q.s.map((o,k)=>`<div class="qb${z.st=='a'?(o.c?' g':(z.ch==k?' r':'')):''}" data-k="${k}">${o.t}</div>`).join('')+'</div>'+(z.st=='a'?`<div class="qn">${q.s[z.ch].c?'✔ 答對了！':'✘ 答錯了，正確答案：'+q.s.find(o=>o.c).t}</div><div class="qb nx" data-a="next">${(wr=>wr?`<div class="qw">⚠ 請仔細看題目！答錯要等 ${z.wait} 秒才能繼續（連續答錯，每多錯一題再加 5 秒）。</div>`:'')(!q.s[z.ch].c)}<div class="qb nx${q.s[z.ch].c?'':' dis'}" data-a="next" id="qznx">${q.s[z.ch].c?(z.i==9?'看結果':'下一題'):'請稍候 '+z.wait+' 秒…'}</div>`:'');qzTick()}
+ const an=z.st=='a',ch=an?q.s[z.ch]:null,CL=['#e4483a','#3a7be4','#e0a820','#3aa04a'];
+ b.innerHTML=`<div class="qq"><span class="qnum">第 ${z.i+1} / 10 題</span><div class="qt">${q[0]}</div></div><div class="qo${an?' lk':''}">`+q.s.map((o,k)=>`<div class="qb${an?(o.c?' g':(z.ch==k?' r':'')):''}" data-k="${k}" style="--c:${CL[k]}"><span class="ql">${'ＡＢＣＤ'[k]}</span><span>${o.t}</span></div>`).join('')+'</div>'
+ +(an?`<div class="qfb ${ch.c?'ok':'ng'}"><span class="qem">${ch.c?'✔':'✘'}</span><span>${ch.c?(z.combo>=3?`答對了！連續 ${z.combo} 題，太厲害了 🔥`:QZOK[z.i%QZOK.length]):'答錯了，正確答案：'+q.s.find(o=>o.c).t}</span></div>`
+  +(ch.c?'':`<div class="qw2">⚠ 請仔細看題目！答錯要等 ${z.wait} 秒才能繼續（連續答錯，每多錯一題再加 5 秒）。</div>`)
+  +`<div class="qb nx${ch.c?'':' dis'}" data-a="next" id="qznx">${ch.c?(z.i==9?'看結果':'下一題'):'請稍候 '+z.wait+' 秒…'}</div>`:'');qzTick()}
 function qzTick(){clearInterval(qzTm);const z=QZ;if(!z||z.st!='a'||!z.until)return;const f=()=>{const el=E('qznx');if(!QZ||!el){clearInterval(qzTm);return}const r=Math.ceil((z.until-Date.now())/1000);if(r>0)el.textContent='請稍候 '+r+' 秒…';else{clearInterval(qzTm);z.until=0;el.classList.remove('dis');el.textContent=z.i==9?'看結果':'下一題'}};f();qzTm=setInterval(f,250)}
-E('qzb').addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t||!QZ)return;const z=QZ,a=t.dataset.a;
+E('qzb').addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t||!QZ)return;const z=QZ,a=t.dataset.a;if(z.busy)return;
  if(a=='next'){if(z.until&&Date.now()<z.until)return;z.until=0;z.i++;z.st=z.i>=10?'end':'q';qzR();return}
  if(a=='re'){openQuiz();return}
  if(a=='quit'){qzClose();say(['沒有通過測驗，無法恢復體力。','準備好了再來挑戰吧！']);return}
- if(a=='ok'){const n=z.ok;qzClose();qzHeal(n);say([`答對 ${n} 題！`,n>=10?'您的寶可夢完全恢復了體力！':`寶可夢們恢復至 ${n*10}% 體力。`,'期待您再度光臨！']);return}
- if(z.st=='q'&&t.dataset.k!=null){z.ch=+t.dataset.k;if(z.p[z.i].s[z.ch].c){z.ok++;z.streak=0;z.until=0}else{z.streak=(z.streak||0)+1;z.wait=10+5*(z.streak-1);z.until=Date.now()+z.wait*1000}z.st='a';qzR()}});
+ if(a=='ok'){const n=z.ok;z.busy=1;qzBeep(1);QZC.forEach((c,i)=>setTimeout(()=>QZ&&qzFx(c,0,'回復完成！'),i*90));setTimeout(()=>{qzClose();qzHeal(n);say([`答對 ${n} 題！`,n>=10?'您的寶可夢完全恢復了體力！':`寶可夢們恢復至 ${n*10}% 體力。`,'期待您再度光臨！'])},1100+QZC.length*60);return}
+ if(z.st=='q'&&t.dataset.k!=null){z.ch=+t.dataset.k;const ok=z.p[z.i].s[z.ch].c;z.res[z.i]=ok?1:0;
+  if(ok){z.ok++;z.combo++;z.streak=0;z.until=0}else{z.combo=0;z.streak=(z.streak||0)+1;z.wait=10+5*(z.streak-1);z.until=Date.now()+z.wait*1000}
+  z.st='a';qzR();
+  if(ok){QZC.forEach((c,i)=>{const to=qzDisp(c.m,z.ok),gain=to-c.to;setTimeout(()=>{if(!QZ)return;qzSetHp(c,to,1);qzFx(c,gain)},i*110)});qzBeep(1)}else{qzHurt();qzBeep(0)}}});
 const _dc2=dxClose;dxClose=function(){const q=!!QZ;if(q&&S.mustHeal)return;_dc2();if(q){qzClose();say(['沒有完成測驗，無法恢復體力。'])}};
 
 // ===== 角色外觀系統：圖層上色（膚色/髮色/帽子/上衣/下身/鞋子皆可自訂）+ 角色創建 + NPC 外觀變化 =====
