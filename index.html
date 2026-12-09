@@ -381,12 +381,12 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261208h',t:['新增線上同樂：帳號密碼登入、雲端存檔（換裝置也能繼續）、同地圖玩家即時顯示與聊天泡泡','提供 Firebase 設定教學與 Realtime Database／Firestore 安全規則（ONLINE_SETUP.md）；未設定 Firebase 時維持離線單機']},
  {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']},
  {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']},
  {v:'20261208e',t:['新增版本更新日誌（起始頁左下角可查看，最多保留 5 筆）','偵測到新版本且資料包有更新時，開啟遊戲會自動下載最新資料包；離線時沿用舊資料']},
- {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']},
- {v:'20261208c',t:['遊戲改名為《寶可夢冒險大進擊》','起始頁改用插畫背景，加入光暈與螢火蟲上升特效']}
-].slice(0,5),VER=CHANGELOG[0].v,DATAVER=(CHANGELOG.find(o=>o.d)||CHANGELOG[0]).v;
+ {v:'20261208d',d:1,t:['能力頁「全部招式」：完整升級招式（不設等級上限）＋招式機／教學／遺傳招式','資料包升級，首次開啟需連網下載']}
+].slice(0,5),VER=CHANGELOG[0].v,DATAVER='20261208d';   // ← 只有「資料包內容有變」時才手動改成新版號
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
 TZ={normal:'一般',fire:'火',water:'水',grass:'草',electric:'電',ice:'冰',fighting:'格鬥',poison:'毒',ground:'地面',flying:'飛行',psychic:'超能力',bug:'蟲',rock:'岩石',ghost:'幽靈',dragon:'龍',dark:'惡',steel:'鋼'},
@@ -898,7 +898,7 @@ E('cc').addEventListener('click',e=>{const t=e.target;if(!CRT)return;
  if(t.id=='ccgo'){clearInterval(CRT.t);const n=E('ccn').value.trim()||(S.pl&&S.pl.n)||'小訓練家',o=CRT.edit;S.pl={b:CRT.b,sk:CRT.sk,hr:CRT.hr,cp:CRT.cp,tp:CRT.tp,bt:CRT.bt,sh:CRT.sh,n};CRT=null;S.dxo=0;E('cc').style.display='none';try{save()}catch(x){}
   say(o?['外觀修改完成！']:['歡迎，'+S.pl.n+'！','你的環島冒險，現在開始！'])}});
 E('cc').addEventListener('input',e=>{const t=e.target;if(CRT&&t.type=='color'){CRT[t.dataset.k]=t.value;ccMark();ccDraw()}});
-const _d7=draw;draw=function(){_d7();if(S.pl)OPDONE=0;if(!S.title&&!S.pl&&!S.dxo&&!S.battle&&!S.intro&&READY&&!CRT){OPDONE?openCreator(false):openingStart()}};
+const _d7=draw;draw=function(){_d7();if(S.pl)OPDONE=0;if(!S.title&&!S.pl&&!S.dxo&&!S.battle&&!S.intro&&READY&&!CRT&&!(typeof ON!='undefined'&&ON.gate&&ON.gate())){OPDONE?openCreator(false):openingStart()}};
 // --- 本機存檔：換地圖/定時/離開頁面自動存；設定裡可匯出匯入 ---
 const _lm3=loadMap;loadMap=function(...a){_lm3(...a);try{if(S.pl)save()}catch(e){}};
 setInterval(()=>{try{if(!S.title&&!S.battle&&S.pl)save()}catch(e){}},20000);
@@ -1098,5 +1098,193 @@ var TA={ok:0,el:null};
   if(READY&&S.title&&!chk){chk=1;let o=null;try{o=localStorage.getItem('pkver')}catch(e){}
    let had=0;try{had=!!localStorage.getItem('rpg2')}catch(e){}
    if(o!==VER){if(o||had)open();else try{localStorage.setItem('pkver',VER)}catch(e){}}}}})();
+
+// ===== 線上同樂：帳密登入（Firebase Auth）＋ 雲端存檔（Firestore）＋ 同圖玩家／聊天（Realtime Database）=====
+// 設定方式見 ONLINE_SETUP.md：把 Firebase 專案「網頁應用程式」的設定貼到下面 FB_CFG。apiKey 留空＝純離線單機模式（遊戲照常可玩）。
+const FB_CFG={apiKey:'',authDomain:'',databaseURL:'',projectId:'',appId:''};
+const FB_VER='10.12.2',ON_MAIL='@pokemon-adventure.game';
+var ON={enabled:!!FB_CFG.apiKey,ready:0,user:null,offline:0,synced:0,nick:'',others:{},bub:{},logs:[],srvOff:0,lgOpen:0,lastUp:null,map:null};
+ON.gate=()=>ON.enabled&&!ON.offline&&!(ON.ready&&ON.user&&ON.synced);
+const ONE=id=>document.getElementById(id);
+const onSDK=()=>window.firebase&&firebase.initializeApp?Promise.resolve():Promise.race([['app','auth','firestore','database'].map(k=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${k}-compat.js`).reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('sdk'));document.head.appendChild(e)})),Promise.resolve()),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+const onErr=e=>{const c=(e&&e.code)||'';return({'auth/email-already-in-use':'這個帳號已經有人使用了','auth/invalid-email':'帳號格式不正確','auth/weak-password':'密碼太簡單（至少 6 碼）','auth/user-not-found':'帳號或密碼錯誤','auth/wrong-password':'帳號或密碼錯誤','auth/invalid-credential':'帳號或密碼錯誤','auth/invalid-login-credentials':'帳號或密碼錯誤','auth/too-many-requests':'嘗試次數過多，請稍後再試','auth/network-request-failed':'網路連線失敗','auth/operation-not-allowed':'尚未在 Firebase 啟用「電子郵件/密碼」登入','permission-denied':'沒有權限（請確認 Firebase 規則已發布）'})[c]||('發生錯誤：'+(c||(e&&e.message)||e))};
+const onMail=u=>{u=String(u||'').trim();return u.includes('@')?u:u.toLowerCase()+ON_MAIL};
+const onUserOk=u=>/^[a-zA-Z0-9_]{3,16}$/.test(u)||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u);
+const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
+
+// ---------- 介面（登入視窗、帳號晶片、聊天） ----------
+(function(){
+ const st=document.createElement('style');st.textContent=`
+#lg{position:fixed;inset:0;z-index:99997;background:rgba(5,8,22,.82);display:none;align-items:center;justify-content:center;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#lg .cd{width:min(92vw,400px);background:#fffdf2;color:#26283a;border:3px solid #f6c47a;border-radius:14px;padding:18px 20px 16px;box-sizing:border-box;font-size:14px}
+#lg h3{margin:0 0 2px;font-size:20px;text-align:center}
+#lg .sub{text-align:center;color:#777;font-size:12px;margin-bottom:10px}
+#lg .tabs{display:flex;gap:6px;margin-bottom:10px}
+#lg .tabs button{flex:1;padding:7px;border-radius:8px;border:2px solid #c9c3a6;background:#e6e0c4;font-size:14px;cursor:pointer;color:#26283a}
+#lg .tabs button.on{background:#f6c47a;border-color:#d9a050;font-weight:bold}
+#lg label{display:block;margin:8px 0 2px;font-size:12px;color:#555}
+#lg input{width:100%;box-sizing:border-box;padding:9px 10px;border:2px solid #c9c3a6;border-radius:8px;font-size:15px;background:#fff;color:#26283a}
+#lg .er{min-height:18px;margin:8px 0 0;color:#c0392b;font-size:13px}
+#lg .go{width:100%;margin-top:6px;padding:10px;border-radius:8px;border:2px solid #d9a050;background:#f6c47a;font-size:16px;font-weight:bold;cursor:pointer;color:#26283a}
+#lg .go:disabled{opacity:.6}
+#lg .off{width:100%;margin-top:8px;padding:8px;border-radius:8px;border:2px solid #c9c3a6;background:#e6e0c4;font-size:13px;cursor:pointer;color:#26283a}
+#lg .hint{font-size:11px;color:#888;margin-top:8px;line-height:1.5}
+#ac{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;max-width:60vw;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;border:1px solid rgba(255,255,255,.4);display:none;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acp{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 36px);z-index:61;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(10,14,36,.92);border:1px solid rgba(255,255,255,.35);font:13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}
+#acp button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:13px;cursor:pointer;text-align:left}
+#acp .nm{font-size:12px;color:#f6c47a}
+#cb{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 36px);z-index:60;display:none;flex-direction:column-reverse;gap:4px;max-width:min(62vw,360px);font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#cb .lg{display:flex;flex-direction:column;gap:2px;pointer-events:none}
+#cb .lg div{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:2px 8px;word-break:break-all;transition:opacity 1s}
+#cb .rw{display:flex;gap:4px}
+#cb input{flex:1;min-width:0;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:none}
+#cb button{padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}`;
+ document.head.appendChild(st);
+ const lg=document.createElement('div');lg.id='lg';
+ lg.innerHTML=`<div class="cd"><h3>寶可夢冒險大進擊</h3><div class="sub">登入後可雲端存檔、與其他玩家同圖同樂</div>
+<div id="lgw" class="sub" style="margin:18px 0">連線中…</div>
+<div id="lgf" style="display:none"><div class="tabs"><button id="lgt1" class="on">登入</button><button id="lgt2">註冊</button></div>
+<label>帳號（3～16 碼英數字／底線，或 Email）</label><input id="lgu" autocomplete="username" autocapitalize="off" maxlength="60">
+<div id="lgnw" style="display:none"><label>暱稱（遊戲中顯示，最多 12 字）</label><input id="lgn" maxlength="12"></div>
+<label>密碼（至少 6 碼）</label><input id="lgp" type="password" autocomplete="current-password" maxlength="60">
+<div id="lgpw" style="display:none"><label>再輸入一次密碼</label><input id="lgp2" type="password" autocomplete="new-password" maxlength="60"></div>
+<div class="er" id="lge"></div><button class="go" id="lgg">登入</button><button class="off" id="lgo">離線遊玩（不登入、不存雲端）</button>
+<div class="hint">用英數帳號註冊時無法找回密碼，請牢記；若想日後能重設密碼，請改用 Email 當帳號。</div></div></div>`;
+ document.body.appendChild(lg);
+ const ac=document.createElement('div');ac.id='ac';document.body.appendChild(ac);
+ const acp=document.createElement('div');acp.id='acp';document.body.appendChild(acp);
+ const cb=document.createElement('div');cb.id='cb';cb.innerHTML='<div class="lg" id="cbl"></div><div class="rw"><button id="cbb">💬</button><input id="cbi" maxlength="40" placeholder="輸入訊息，Enter 送出" autocomplete="off"></div>';document.body.appendChild(cb);
+ [lg,ac,acp,cb].forEach(e=>{['pointerdown','click','touchstart'].forEach(t=>e.addEventListener(t,ev=>ev.stopPropagation()))});
+ // 輸入框內的鍵盤事件不可傳給遊戲（避免打字時角色移動）
+ [ONE('lgu'),ONE('lgn'),ONE('lgp'),ONE('lgp2'),ONE('cbi')].forEach(i=>{['keydown','keyup','keypress'].forEach(t=>i.addEventListener(t,e=>{e.stopPropagation();if(t=='keydown'&&e.key=='Enter'&&i.id!='cbi'){e.preventDefault();submit()}}))});
+ let mode='login';
+ const setMode=m=>{mode=m;ONE('lgt1').classList.toggle('on',m=='login');ONE('lgt2').classList.toggle('on',m!='login');ONE('lgnw').style.display=ONE('lgpw').style.display=m=='login'?'none':'block';ONE('lgg').textContent=m=='login'?'登入':'建立帳號';ONE('lge').textContent='';ONE('lgp').autocomplete=m=='login'?'current-password':'new-password'};
+ ONE('lgt1').onclick=()=>setMode('login');ONE('lgt2').onclick=()=>setMode('reg');
+ ONE('lgo').onclick=()=>{ON.offline=1;lgHide()};
+ const submit=async()=>{const u=ONE('lgu').value.trim(),p=ONE('lgp').value,er=ONE('lge'),btn=ONE('lgg');er.textContent='';
+  if(!onUserOk(u))return er.textContent='帳號需為 3～16 碼英數字／底線，或有效的 Email';
+  if(p.length<6)return er.textContent='密碼至少 6 碼';
+  let nick='';if(mode!='login'){if(p!==ONE('lgp2').value)return er.textContent='兩次密碼不一致';nick=onClean(ONE('lgn').value);if(!nick)return er.textContent='請輸入暱稱'}
+  btn.disabled=true;
+  try{if(mode=='login')await ON.auth.signInWithEmailAndPassword(onMail(u),p);
+   else{ON.pendNick=nick;const c=await ON.auth.createUserWithEmailAndPassword(onMail(u),p);ON.nick=nick;await c.user.updateProfile({displayName:nick})}}
+  catch(e){er.textContent=onErr(e);btn.disabled=false}};
+ ONE('lgg').onclick=submit;
+ window.lgShow=()=>{ON.lgOpen=1;S.dxo=1;lg.style.display='flex'};
+ window.lgHide=()=>{ON.lgOpen=0;lg.style.display='none';S.dxo=0;ONE('lgg').disabled=false};
+ window.lgUpdate=()=>{const ready=ON.ready;ONE('lgw').style.display=ready?'none':'block';ONE('lgf').style.display=ready?'block':'none'};
+ // 帳號晶片
+ const acRender=()=>{ac.textContent=ON.user?'👤 '+ON.nick+(ON.cnt?'　同圖 '+ON.cnt+' 人':''):'離線遊玩（點此登入）'};
+ window.acRender=acRender;
+ ac.onclick=()=>{if(acp.style.display=='flex'){acp.style.display='none';return}
+  acp.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{acp.style.display='none';f()};acp.appendChild(b)};
+  if(ON.user){const n=document.createElement('div');n.className='nm';n.textContent=ON.user.email.replace(ON_MAIL,'');acp.appendChild(n);add('立即雲端存檔',()=>onUpload(true));add('登出',onLogout)}
+  else add('登入／註冊',()=>{ON.offline=0;location.reload()});
+  acp.style.display='flex'};
+ // 聊天
+ const inp=ONE('cbi');
+ ONE('cbb').onclick=()=>{inp.style.display=inp.style.display=='block'?'none':'block';if(inp.style.display=='block')inp.focus()};
+ inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();const m=onClean(inp.value).slice(0,40);inp.value='';if(m)onChatSend(m)}if(e.key=='Escape'){inp.style.display='none';inp.blur()}});
+ window.onLog=(n,m)=>{const box=ONE('cbl'),d=document.createElement('div');d.textContent=n+'：'+m;box.appendChild(d);while(box.children.length>5)box.removeChild(box.firstChild);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),1000)},12000)};
+ let chipT=0;const _dU=draw;draw=function(){_dU();
+  const gate=ON.enabled&&!S.title&&ON.gate();
+  if(gate&&!ON.lgOpen&&!ON.syncing)lgShow();
+  if(ON.lgOpen){lgUpdate();if(!gate&&!ON.syncing)lgHide()}
+  const showChip=ON.enabled&&!S.title&&!ON.lgOpen&&!(document.getElementById('op')&&document.getElementById('op').style.display=='block');
+  ac.style.display=showChip?'block':'none';if(!showChip)acp.style.display='none';
+  const onMap=showChip&&ON.user&&typeof idle=='function'&&idle();
+  cb.style.display=onMap?'flex':'none';
+  const t=performance.now();if(t-chipT>800){chipT=t;acRender()}}})();
+
+// ---------- 登入後：雲端存檔同步 ----------
+async function onAfterLogin(u){
+ if(ON.syncing||ON.synced&&ON.uid===u.uid)return;ON.syncing=1;ON.uid=u.uid;
+ try{
+  ON.nick=u.displayName||ON.pendNick||(u.email||'').replace(ON_MAIL,'').split('@')[0]||'玩家';
+  const last=localStorage.getItem('pkuid'),local=localStorage.getItem('rpg2');
+  if(last!==u.uid){
+   const d=await ON.fs.collection('saves').doc(u.uid).get();
+   if(d.exists&&d.data().data){localStorage.setItem('rpg2',d.data().data);localStorage.setItem('pkuid',u.uid);location.reload();return}
+   // 雲端沒有存檔
+   if(!last&&local){if(confirm('這台裝置已有單機存檔，要綁定到帳號「'+ON.nick+'」並上傳雲端嗎？\n（取消＝以這個帳號開始全新遊戲）')){localStorage.setItem('pkuid',u.uid);ON.lastUp=null}
+    else{localStorage.removeItem('rpg2');localStorage.setItem('pkuid',u.uid);location.reload();return}}
+   else{if(local){localStorage.removeItem('rpg2');localStorage.setItem('pkuid',u.uid);location.reload();return}localStorage.setItem('pkuid',u.uid)}
+  }
+  ON.synced=1;ON.syncing=0;onUpload(false);onPresenceStart();
+ }catch(e){ON.syncing=0;ON.syncErr=onErr(e);console.error(e);
+  // 同步失敗：改為離線遊玩，避免卡住
+  ON.offline=1;try{alert('雲端同步失敗，本次改為離線遊玩：'+ON.syncErr)}catch(_){}}
+}
+async function onUpload(force){
+ if(!ON.user||!ON.synced||!ON.fs)return;
+ try{const cur=localStorage.getItem('rpg2');if(!cur||(!force&&cur===ON.lastUp))return;
+  await ON.fs.collection('saves').doc(ON.user.uid).set({data:cur,v:VER,t:firebase.firestore.FieldValue.serverTimestamp()});ON.lastUp=cur;
+  if(force&&typeof say=='function'&&typeof idle=='function'&&idle())say(['已將進度存到雲端。'])}
+ catch(e){console.warn('cloud save failed',e);if(force&&typeof say=='function')say(['雲端存檔失敗：'+onErr(e)])}
+}
+async function onLogout(){
+ try{await onUpload(true);onPresenceStop()}catch(e){}
+ try{await ON.auth.signOut()}catch(e){}
+ location.reload();
+}
+
+// ---------- 同圖玩家（Realtime Database） ----------
+function onPresenceStart(){
+ if(ON.presOn)return;ON.presOn=1;
+ try{ON.rt.ref('.info/serverTimeOffset').on('value',s=>{ON.srvOff=s.val()||0})}catch(e){}
+ setInterval(onPresenceTick,250);setInterval(()=>onUpload(false),15000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)onUpload(false)});addEventListener('pagehide',()=>onUpload(false));
+}
+function onLeaveMap(){
+ try{if(ON.meRef){ON.meRef.remove();ON.meRef=null}if(ON.mapRef){ON.mapRef.off();ON.mapRef=null}if(ON.chatRef){ON.chatRef.off();ON.chatRef=null}}catch(e){}
+ ON.others={};ON.map=null;ON.cnt=0;
+}
+function onPresenceStop(){onLeaveMap();ON.presOn=0}
+function onJoinMap(m){
+ onLeaveMap();ON.map=m;const uid=ON.user.uid,key=String(m).replace(/[.$#\[\]\/]/g,'_');
+ ON.mapRef=ON.rt.ref('online/'+key);ON.meRef=ON.mapRef.child(uid);ON.meRef.onDisconnect().remove();ON.lastW=0;ON.lastS='';
+ const put=s=>{if(s.key!==uid){ON.others[s.key]=Object.assign(ON.others[s.key]||{},s.val());ON.cnt=Object.keys(ON.others).length+1}};
+ ON.mapRef.on('child_added',put);ON.mapRef.on('child_changed',put);
+ ON.mapRef.on('child_removed',s=>{delete ON.others[s.key];delete ON.bub[s.key];ON.cnt=Object.keys(ON.others).length+1});
+ ON.chatRef=ON.rt.ref('chat/'+key).orderByChild('t').limitToLast(12);
+ ON.chatRef.on('child_added',s=>{const v=s.val();if(!v||!v.m)return;const age=Date.now()+ON.srvOff-(v.t||0);if(age>15000)return;
+  ON.bub[v.u]={m:String(v.m).slice(0,40),t:performance.now()};onLog(v.n||'?',String(v.m).slice(0,40))});
+}
+function onPresenceTick(){
+ if(!ON.user||!ON.synced||!ON.rt)return;
+ if(S.title||!S.pl||!S.map){if(ON.map)onLeaveMap();return}
+ if(ON.map!==S.map)onJoinMap(S.map);
+ const now=performance.now(),st=[S.px,S.py,S.dir].join();
+ if(st!==ON.lastS||now-ON.lastW>8000){if(st!==ON.lastS&&now-ON.lastW<200)return;ON.lastS=st;ON.lastW=now;
+  ON.meRef.set({n:ON.nick.slice(0,12),x:S.px,y:S.py,d:S.dir|0,pl:JSON.stringify(S.pl).slice(0,300),t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>console.warn('presence',e))}
+ // 清掉太久沒更新的幽靈玩家
+ const cut=Date.now()+ON.srvOff-45000;for(const k in ON.others)if(ON.others[k].t&&ON.others[k].t<cut){delete ON.others[k]}
+ ON.cnt=Object.keys(ON.others).length+1;
+}
+function onChatSend(m){
+ if(!ON.user||!ON.synced||!ON.map)return;const key=String(ON.map).replace(/[.$#\[\]\/]/g,'_'),r=ON.rt.ref('chat/'+key).push();
+ r.set({u:ON.user.uid,n:ON.nick.slice(0,12),m,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>setTimeout(()=>r.remove().catch(()=>{}),30000)).catch(e=>onLog('系統','訊息送出失敗'));
+}
+// 提供給 world() 的其他玩家實體（含平滑移動）
+const OTH={list(){const a=[];if(!ON.user||!ON.synced)return a;for(const k in ON.others){const o=ON.others[k];if(o.x==null)continue;
+  o.rx=o.rx==null?o.x:o.rx+(o.x-o.rx)*.3;o.ry=o.ry==null?o.y:o.ry+(o.y-o.ry)*.3;if(o.pl&&o.pls!==o.pl){o.pls=o.pl;try{o.plo=JSON.parse(o.pl)}catch(e){o.plo=null}}
+  a.push({x:o.rx,y:o.ry,id:'op_'+k,d:o.d|0,op:o})}return a}};
+// 把其他玩家加進 world() 的實體清單與繪製（沿用現有的 source patch 做法）
+world=(f=>{const src=f.toString();const a=",{x:S.vx,y:S.vy,me:1}]",b="if(e.me){I=charSheet(S.pl)||imgs.player;k=S.dir;n=4}";
+ if(!src.includes(a)||!src.includes(b))return f;
+ return (0,eval)('('+src.replace(a,",{x:S.vx,y:S.vy,me:1},...OTH.list()]").replace(b,"if(e.op){I=charSheet(e.op.plo)||imgs.player;k=e.d;n=4}else "+b)+')')})(world);
+// 玩家名稱與聊天泡泡（畫在 world() 之後）
+(function(){const _wO=world;world=function(){_wO();if(!ON.user||!ON.synced)return;
+ const W=MAP.reduce((a,r)=>Math.max(a,r.length),0),H=MAP.length,cx=W<=LW/16?-(LW/16-W)/2:Math.min(Math.max(S.vx-LW/32+.5,0),W-LW/16),cy=H<=9?-(9-H)/2:Math.min(Math.max(S.vy-4,0),H-9),t=performance.now();
+ const lab=(px,py,name,uid)=>{x.save();x.textAlign='center';x.textBaseline='bottom';x.font='7px '+FF;x.lineJoin='round';x.lineWidth=2.4;x.strokeStyle='rgba(0,0,0,.75)';x.fillStyle=uid==ON.user.uid?'#ffe9a8':'#fff';x.strokeText(name,px,py);x.fillText(name,px,py);
+  const b=ON.bub[uid];if(b&&t-b.t<6000){x.font='7px '+FF;const w=Math.min(110,x.measureText(b.m).width+8),bx=Math.max(2,Math.min(LW-w-2,px-w/2)),by=py-11;x.fillStyle='rgba(255,255,255,.95)';x.strokeStyle='#26283a';x.lineWidth=1;x.beginPath();x.rect(bx,by-10,w,10);x.fill();x.stroke();x.fillStyle='#26283a';x.textAlign='left';x.textBaseline='middle';x.fillText(b.m,bx+4,by-5)}x.restore()};
+ OTH.list().forEach(e=>lab((e.x-cx)*16+8,(e.y-cy)*16-2,e.op.n||'?',Object.keys(ON.others).find(k=>ON.others[k]===e.op)));
+ lab((S.vx-cx)*16+8,(S.vy-cy)*16-2,ON.nick,ON.user.uid)}})();
+// ---------- 啟動 ----------
+(async()=>{if(!ON.enabled){ON.ready=1;return}
+ try{await onSDK();firebase.initializeApp(FB_CFG);ON.auth=firebase.auth();ON.fs=firebase.firestore();ON.rt=firebase.database();
+  ON.auth.onAuthStateChanged(u=>{ON.user=u;ON.ready=1;if(u)onAfterLogin(u)})}
+ catch(e){console.warn('Firebase 無法載入，改為離線模式',e);ON.offline=1;ON.ready=1}})();
+
 </script>
 </body></html>
