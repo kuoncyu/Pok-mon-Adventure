@@ -503,6 +503,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261209g',t:['戰鬥進場動畫：主角由右往左滑到左下方，對方（訓練家或寶可夢）由左往右滑到右上方','圖鑑暫時只收錄水晶版範圍（#1～251，第一、二世代）','道館改為依地方特色對應屬性：新竹＝飛行、苗栗＝草、台中＝一般、台南＝地面、高雄＝水、屏東＝火、花蓮＝岩石']},
  {v:'20261209f',t:['健康小測驗介面全面美化：左側顯示玩家現有寶可夢（動態立繪＋血條），答對時全隊寶可夢會有加血動畫（血條上升、+HP 飄字、回復光效），答錯則會晃動提示','NPC 對戰：「XXX向你發起挑戰！」改在地圖上說完才進入戰鬥畫面；戰鬥結束後，對方訓練家會出現在敵方區域，並在戰鬥畫面中說戰敗台詞']},
  {v:'20261209e',t:['館主不再主動找人對戰：必須走到館主面前按 A 對話，才會進入戰鬥','和 NPC 對話時，NPC 會轉身面對玩家（一般村民改用有四個方向的角色圖）']},
  {v:'20261209d',t:['隊伍中選擇寶可夢，新增「招式順序」：可交換招式的先後順序（戰鬥中的招式選單會依此順序顯示）']},
@@ -634,7 +635,7 @@ function puff(cx,cy,f){if(f<0||f>26)return;const k=f/26;x.save();x.globalAlpha=1
 function balls(a,b,L){L.forEach((m,i)=>{const cx=a+i*8;x.fillStyle='#26283a';x.beginPath();x.arc(cx,b,3.6,0,7);x.fill();if(m.hp<=0){x.strokeStyle='#e44a4a';x.lineWidth=1.3;x.beginPath();x.moveTo(cx-2,b-2);x.lineTo(cx+2,b+2);x.moveTo(cx+2,b-2);x.lineTo(cx-2,b+2);x.stroke();return}
  x.fillStyle='#fff';x.beginPath();x.arc(cx,b,2.8,0,7);x.fill();x.fillStyle='#e44a4a';x.beginPath();x.arc(cx,b,2.8,Math.PI,0);x.fill();x.fillStyle='#26283a';x.fillRect(cx-2.8,b-.4,5.6,.8)})}
 function stg(a,b,m){if(!m.st)return;x.fillStyle={par:'#d8b020',psn:'#a050c0',brn:'#e06030',slp:'#8890a0',frz:'#50b0e0'}[m.st];x.beginPath();x.roundRect(a,b,12,7,2);x.fill();x.fillStyle='#fff';x.font='bold 5px '+FF;x.textBaseline='top';x.fillText(SM[m.st],a+1,b+1)}
-function fx(){const B=S.battle;if(!B||S.pm||S.st)return;if(B.tr&&B.pf<0){const tw=B.tw==null?1:Math.min(1,++B.tw/18);x.save();x.globalAlpha=tw;x.translate((1-tw)**2*70,0);if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=1-(1-Math.min(1,(B.t||0)/30))**3,I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]-(1-ez)*70;
+function fx(){const B=S.battle;if(!B||S.pm||S.st)return;if(B.tr&&B.pf<0){const ez0=1-(1-Math.min(1,(B.t||0)/56))**2,tw=B.tw==null?1:Math.min(1,++B.tw/18);x.save();x.globalAlpha=tw;x.translate(B.tw==null?-(1-ez0)*120:-((1-tw)**2)*70,0);if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=1-(1-Math.min(1,(B.t||0)/56))**2,I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]+(1-ez)*130;
   if(I&&I.ok)cell(I,1,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
  puff(128+RX,29,B.pf);puff(38,75,B.pq);if(B.tr){if(B.pf>=7)balls(9,36,B.all);if(B.pq>=7&&!B.mhide)balls(86+RX,59,S.party)}if(B.pf>=7)stg(62,34,B.foe);if(B.pq>=7&&!B.mhide)stg(66+RX,67,B.me)}
 ITEMS.cure={n:'萬能藥',d:'治癒異常狀態'};
@@ -671,7 +672,7 @@ function fxm(A){const p=A.t/A.n,[sx,sy,tx,ty]=A.me?[38,75,128+RX,29]:[128+RX,29,
 function mon3(m,a,b,side,z,bl){const B=S.battle,i=spr(m.id,side);if(!i.ok||bl||!i.c)return;if((m==B.foe&&B.pf<7)||(m==B.me&&(B.pq<7||B.mhide)))return;
  let k=0;if(m.hp<=0&&(m==B.me?B.dh:B.fh)<.6){k=Math.min(1,(m._z=(m._z||0)+1)/20);if(k>=1)return}else m._z=0;
  {const sw=i.c.naturalWidth||i.c.width,sh=i.c.naturalHeight||i.c.height;x.drawImage(i.c,0,0,sw,sh*(1-k),a,b+z*k,z,Math.max(.5,z*(1-k)))}}
-battle=function(B){const t=B.t=(B.t||0)+1,ez=1-(1-Math.min(1,t/30))**3,bob=Math.sin(performance.now()/350),me=B.me,f=B.foe,lk=(v,g)=>v+(g-v)*.12,A=B.an,s=A&&A.me?1:-1;
+battle=function(B){const t=B.t=(B.t||0)+1,ez=1-(1-Math.min(1,t/56))**2,bob=Math.sin(performance.now()/350),me=B.me,f=B.foe,lk=(v,g)=>v+(g-v)*.12,A=B.an,s=A&&A.me?1:-1;
  B.dh=lk(B.dh??me.hp,me.hp);B.fh=lk(B.fh??f.hp,f.hp);let tg=me.xp/need(me.lv);if(B.dl==null)B.dl=me.lv;if(B.dl!==me.lv){tg=1;if(B.dx>.97){B.dl=me.lv;B.dx=0}}B.dx=lk(B.dx??tg,tg);
  let ao=[0,0],bl=0;
  if(A){A.t++;const p=A.t/A.n,L=LG[A.k]?(p<.25?p/.25:p<.4?1:p<.7?1-(p-.4)/.3:0):0,hs=(LG[A.k]?.3:.5)*A.n;ao=[12*s*L,-7*s*L];bl=A.hd&&A.t>=hs&&A.t<hs+22&&((A.t-hs)/3|0)%2;if(A.t>=A.n){B.an=null;A.cb()}}
@@ -680,8 +681,8 @@ battle=function(B){const t=B.t=(B.t||0)+1,ez=1-(1-Math.min(1,t/30))**3,bob=Math.
  const pf=(cx,cy,rx,ry)=>{x.fillStyle='#4f9a3d';x.beginPath();x.ellipse(cx,cy+2,rx,ry,0,0,7);x.fill();x.fillStyle='#8bd06a';x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()};
  
  const fa=A&&!A.me,ma=A&&A.me;
- mon3(f,FP[0]+RX+(1-ez)*70+(fa?ao[0]:0),FP[1]+bob+(fa?ao[1]:0),'front',BZ.foe,ma&&bl);
- mon3(me,MP[0]-(1-ez)*70+(ma?ao[0]:0),MP[1]-bob*.8+(ma?ao[1]:0),'back',BZ.me,fa&&bl);
+ mon3(f,FP[0]+RX-(1-ez)*120+(fa?ao[0]:0),FP[1]+bob+(fa?ao[1]:0),'front',BZ.foe,ma&&bl);
+ mon3(me,MP[0]+(1-ez)*130+(ma?ao[0]:0),MP[1]-bob*.8+(ma?ao[1]:0),'back',BZ.me,fa&&bl);
  if(B.pf>=7){wnd(3,4,78,28);txt(M[f.id].n,8,6);txt('Lv'+f.lv,58,6);hp2(10,18,66,B.fh/f.mhp)}
  if(B.pq>=7&&!B.mhide){x.save();x.translate(RX,0);wnd(80,65,78,33);txt(M[me.id].n,85,67);txt('Lv'+me.lv,135,67);hp2(86,79,66,B.dh/me.mhp);x.font='6px '+FF;x.textBaseline='top';x.textAlign='right';x.fillStyle='#333';x.fillText(`${Math.round(B.dh)}/${me.mhp}`,152,87);x.textAlign='left';
  
@@ -710,9 +711,9 @@ let NZ=0;
 const ZH={pound:'拍擊','karate-chop':'空手劈','double-slap':'連環巴掌','comet-punch':'連續拳','mega-punch':'百萬噸重拳','pay-day':'聚寶功','fire-punch':'火焰拳','ice-punch':'冰凍拳','thunder-punch':'雷電拳',scratch:'抓','vise-grip':'夾住','vice-grip':'夾住',guillotine:'斷頭鉗','razor-wind':'旋風刀','swords-dance':'劍舞',cut:'居合斬',gust:'起風','wing-attack':'翅膀攻擊',whirlwind:'吹飛',fly:'飛翔',bind:'綁緊',slam:'摔打','vine-whip':'藤鞭',stomp:'踩踏','double-kick':'二連踢','mega-kick':'百萬噸重踢','jump-kick':'飛踢','rolling-kick':'迴旋踢','sand-attack':'潑沙',headbutt:'頭錘','horn-attack':'角撞','fury-attack':'亂擊','horn-drill':'角鑽',tackle:'撞擊','body-slam':'泰山壓頂',wrap:'緊束','take-down':'猛撞',thrash:'大鬧一番','double-edge':'捨身衝撞','tail-whip':'搖尾巴','poison-sting':'毒針',twineedle:'雙針','pin-missile':'飛彈針',leer:'瞪眼',bite:'咬住',growl:'叫聲',roar:'吼叫',sing:'唱歌',supersonic:'超音波','sonic-boom':'音爆',disable:'定身法',acid:'溶解液',ember:'火花',flamethrower:'噴射火焰',mist:'白霧','water-gun':'水槍','hydro-pump':'水炮',surf:'衝浪','ice-beam':'冰凍光束',blizzard:'暴風雪',psybeam:'幻象光線','bubble-beam':'泡沫光線','aurora-beam':'極光束','hyper-beam':'破壞光線',peck:'啄','drill-peck':'啄鑽',submission:'地獄翻滾','low-kick':'踢倒',counter:'反擊','seismic-toss':'地球上投擲',strength:'怪力',absorb:'吸取','mega-drain':'超級吸取','leech-seed':'寄生種子',growth:'生長','razor-leaf':'飛葉快刀','solar-beam':'日光束','poison-powder':'毒粉','stun-spore':'麻痺粉','sleep-powder':'睡眠粉','petal-dance':'花瓣舞','string-shot':'吐絲','dragon-rage':'龍之怒','fire-spin':'火焰漩渦','thunder-shock':'電擊',thunderbolt:'十萬伏特','thunder-wave':'電磁波',thunder:'打雷','rock-throw':'落石',earthquake:'地震',fissure:'地裂',dig:'挖洞',toxic:'劇毒',confusion:'念力',psychic:'精神強念',hypnosis:'催眠術',meditate:'瑜伽姿勢',agility:'高速移動','quick-attack':'電光一閃',rage:'憤怒',teleport:'瞬間移動','night-shade':'黑夜魔影',mimic:'模仿',screech:'刺耳聲','double-team':'影子分身',recover:'自我再生',harden:'變硬',minimize:'變小',smokescreen:'煙幕','confuse-ray':'奇異之光',withdraw:'縮入殼中','defense-curl':'變圓',barrier:'屏障','light-screen':'光牆',haze:'黑霧',reflect:'反射壁','focus-energy':'聚氣',bide:'忍耐',metronome:'揮指','mirror-move':'鸚鵡學舌','self-destruct':'自爆',selfdestruct:'自爆','egg-bomb':'炸蛋',lick:'舌舔',smog:'濁霧',sludge:'污泥攻擊','bone-club':'骨棒','fire-blast':'大字爆炎',waterfall:'攀瀑',clamp:'貝殼夾擊',swift:'高速星星','skull-bash':'火箭頭錘','spike-cannon':'尖刺加農炮',constrict:'纏繞',amnesia:'瞬間失憶',kinesis:'彎曲湯匙','soft-boiled':'生蛋','high-jump-kick':'飛膝踢',glare:'蛇瞪眼','dream-eater':'食夢','poison-gas':'毒瓦斯',barrage:'投球','leech-life':'吸血','lovely-kiss':'惡魔之吻','sky-attack':'神鳥猛擊',transform:'變身',bubble:'泡沫','dizzy-punch':'迷昏拳',spore:'蘑菇孢子',flash:'閃光',psywave:'精神波',splash:'躍起','acid-armor':'溶化',crabhammer:'蟹鉗錘',explosion:'大爆炸','fury-swipes':'亂抓',bonemerang:'骨頭回力鏢',rest:'睡覺','rock-slide':'岩崩','hyper-fang':'必殺門牙',sharpen:'稜角化',conversion:'紋理','tri-attack':'三重攻擊','super-fang':'憤怒門牙',slash:'劈開',substitute:'替身',struggle:'掙扎',
 sketch:'寫生','triple-kick':'三連踢',thief:'小偷','spider-web':'蛛網','mind-reader':'心之眼',nightmare:'惡夢','flame-wheel':'火焰輪',snore:'打鼾',curse:'詛咒',flail:'抓狂','conversion-2':'紋理2',aeroblast:'氣旋攻擊','cotton-spore':'棉孢子',reversal:'起死回生',spite:'怨恨','powder-snow':'細雪',protect:'守住','mach-punch':'音速拳','scary-face':'鬼面','feint-attack':'出奇一擊','faint-attack':'出奇一擊','sweet-kiss':'天使之吻','belly-drum':'腹鼓','sludge-bomb':'污泥炸彈','mud-slap':'擲泥',octazooka:'章魚桶炮',spikes:'撒菱','zap-cannon':'電磁炮',foresight:'識破','destiny-bond':'同命','perish-song':'滅亡之歌','icy-wind':'冰凍之風',detect:'看穿','bone-rush':'骨棒亂打','lock-on':'鎖定',outrage:'逆鱗',sandstorm:'沙暴','giga-drain':'終極吸取',endure:'挺住',charm:'撒嬌',rollout:'滾動','false-swipe':'點到為止',swagger:'虛張聲勢','milk-drink':'喝牛奶',spark:'電火花','fury-cutter':'連斬','steel-wing':'鋼翼','mean-look':'黑色目光',attract:'迷人','sleep-talk':'夢話','heal-bell':'治癒鈴聲',return:'回力',present:'禮物',frustration:'遷怒',safeguard:'神秘守護','pain-split':'分擔痛楚','sacred-fire':'神聖之火',magnitude:'震級','dynamic-punch':'爆裂拳',megahorn:'超級角擊','dragon-breath':'龍息','baton-pass':'接棒',encore:'再來一次',pursuit:'追打','rapid-spin':'高速旋轉','sweet-scent':'甜甜香氣','iron-tail':'鋼鐵尾巴','metal-claw':'金屬爪','vital-throw':'借力摔','morning-sun':'晨光',synthesis:'光合作用',moonlight:'月光','hidden-power':'覺醒力量','cross-chop':'十字劈',twister:'龍捲風','rain-dance':'求雨','sunny-day':'大晴天',crunch:'咬碎','mirror-coat':'鏡面反射','psych-up':'自我暗示','extreme-speed':'神速','ancient-power':'原始之力','shadow-ball':'暗影球','future-sight':'預知未來','rock-smash':'碎岩',whirlpool:'潮旋','beat-up':'圍毆'};
 
-// ===== 全世代圖鑑（1～1025）：世代 / 屬性 / 編號 / 名稱查詢 =====
+// ===== 圖鑑（目前只收錄第一、二世代 #1~251，水晶版範圍）：世代 / 屬性 / 編號 / 名稱查詢 =====
 TZ.fairy='妖精';
-const GB=[0,151,251,386,493,649,721,809,905,1025],GN=['','關都','城都','豐緣','神奧','合眾','卡洛斯','阿羅拉','伽勒爾','帕底亞'],gen=i=>{for(let g=1;g<10;g++)if(i<=GB[g])return g},
+const DXMAX=251,GB=[0,151,251],GN=['','關都','城都'],gen=i=>{for(let g=1;g<3;g++)if(i<=GB[g])return g},
 TCL={normal:'#a8a878',fire:'#f08030',water:'#6890f0',grass:'#78c850',electric:'#f8d030',ice:'#98d8d8',fighting:'#c03028',poison:'#a040a0',ground:'#e0c068',flying:'#a890f0',psychic:'#f85888',bug:'#a8b820',rock:'#b8a038',ghost:'#705898',dragon:'#7038f8',dark:'#705848',steel:'#b8b8d0',fairy:'#ee99ac'},
 E=i=>document.getElementById(i),pad=i=>String(i).padStart(4,'0');
 let DX={e:[],n:[],t:[]},dxSel=0;try{const c=JSON.parse(localStorage.getItem('pkidx1')||'null');if(c)DX=c}catch(e){}
@@ -721,11 +722,11 @@ function dexApply(){for(const i in M)if(DX.n[i])M[i].n=DX.n[i]}
 E('dxg').innerHTML='<option value="0">全部世代</option>'+GN.slice(1).map((n,k)=>`<option value="${k+1}">第${k+1}世代 ${n}（#${GB[k]+1}-${GB[k+1]}）</option>`).join('');
 E('dxt').innerHTML='<option value="">全部屬性</option>'+Object.keys(TZ).map(t=>`<option value="${t}">${TZ[t]}</option>`).join('');
 function dxRender(){const P=E('dx');if(P.style.display!='flex')return;const g=+E('dxg').value,t=E('dxt').value,q=E('dxq').value.trim().toLowerCase(),L=[];let n=0;
- for(let i=1;i<=1025;i++){if(g&&gen(i)!=g)continue;if(t&&!(DX.t[i]||[]).includes(t))continue;
+ for(let i=1;i<=DXMAX;i++){if(g&&gen(i)!=g)continue;if(t&&!(DX.t[i]||[]).includes(t))continue;
   if(q&&!(/^\d+$/.test(q)?i==+q:(dxName(i)+' '+(DX.e[i]||'')).toLowerCase().includes(q)))continue;
   n++;if(L.length<1100)L.push(`<div data-i="${i}"${i==dxSel?' class="on"':''}><span style="color:#888;width:42px">#${pad(i)}</span><b style="flex:1">${dxName(i)}</b><span>${(DX.t[i]||[]).map(y=>`<i class="ty" style="background:${TCL[y]}">${TZ[y]}</i>`).join('')}</span><span style="width:16px;text-align:right">${S.dex[i]>1?'●':S.dex[i]?'○':''}</span></div>`)}
  E('dxl').innerHTML=L.join('')||'<p style="text-align:center;color:#888">找不到符合的精靈</p>';
- const v=Object.values(S.dex);E('dxc').textContent=`見過 ${v.length}　捕獲 ${v.filter(a=>a>1).length}　顯示 ${n}/1025`}
+ const v=Object.values(S.dex);E('dxc').textContent=`見過 ${v.length}　捕獲 ${v.filter(a=>a>1).length}　顯示 ${n}/${DXMAX}`}
 function dxDetail(i){const d=E('dxd');if(!i)return d.innerHTML='<p style="color:#888;margin-top:30px">點選左側精靈查看詳情</p>';
  const m=M[i],b=m&&m.b,s=S.dex[i];
  d.innerHTML=`<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${i}.png" width="110" height="110" onerror="this.style.visibility='hidden'"><div style="font-weight:700;font-size:16px">${dxName(i)}</div><div>#${pad(i)}　第${gen(i)}世代（${GN[gen(i)]}）</div><div style="margin:6px 0">${(DX.t[i]||[]).map(y=>`<i class="ty" style="background:${TCL[y]}">${TZ[y]}</i>`).join('')}</div><div>狀態：${s>1?'已捕獲':s?'見過':'未見過'}</div>`+(b?`<div style="margin-top:6px">種族值　體力${b[0]}　攻擊${b[1]}　防禦${b[2]}<br>速度${b[3]}　特攻${b[4]}　特防${b[5]}</div>`:'')+'<div style="margin-top:6px;color:#888">取得方式：尚未開放</div>'}
@@ -737,15 +738,15 @@ tap(E('dxx'),dxClose);
 const dxJ=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 async function dxGql(){for(const[v,t]of[['v1beta2','pokemonspeciesname'],['v1beta','pokemon_v2_pokemonspeciesname']]){try{
  const r=await fetch('https://graphql.pokeapi.co/'+v,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:`{${t}(where:{language_id:{_in:[4,12]}},limit:5000){pokemon_species_id language_id name}}`})}),d=(await r.json()).data[t];if(!d||d.length<500)continue;
- d.filter(o=>o.language_id==12).forEach(o=>{if(!DX.n[o.pokemon_species_id])DX.n[o.pokemon_species_id]=o.name});d.filter(o=>o.language_id==4).forEach(o=>DX.n[o.pokemon_species_id]=o.name);return 1}catch(e){}}return 0}
-async function dxRest(){const ids=[];for(let i=1;i<=1025;i++)if(!DX.n[i])ids.push(i);let k=0,c=0;
+ d.filter(o=>o.language_id==12&&o.pokemon_species_id<=DXMAX).forEach(o=>{if(!DX.n[o.pokemon_species_id])DX.n[o.pokemon_species_id]=o.name});d.filter(o=>o.language_id==4&&o.pokemon_species_id<=DXMAX).forEach(o=>DX.n[o.pokemon_species_id]=o.name);return 1}catch(e){}}return 0}
+async function dxRest(){const ids=[];for(let i=1;i<=DXMAX;i++)if(!DX.n[i])ids.push(i);let k=0,c=0;
  const w=async()=>{while(k<ids.length){const i=ids[k++];try{const s=await dxJ('https://pokeapi.co/api/v2/pokemon-species/'+i);DX.n[i]=nm0(s.names,'zh-Hant')||nm0(s.names,'zh-Hans')||DX.e[i];if(++c%40==0){dxSv();dxRender()}}catch(e){}}};
  await Promise.all(Array(10).fill(0).map(w))}
 async function dexInit(){try{
- if(!DX.e[1]){(await dxJ('https://pokeapi.co/api/v2/pokemon-species?limit=1100')).results.forEach(o=>{const i=+o.url.split('/').slice(-2)[0];if(i<=1025)DX.e[i]=o.name});dxSv();dxRender()}
- if(!DX.t[1]){const tt={};await Promise.all(Object.keys(TZ).map(async t=>{(await dxJ('https://pokeapi.co/api/v2/type/'+t)).pokemon.forEach(o=>{const i=+o.pokemon.url.split('/').slice(-2)[0];if(i<=1025)(tt[i]=tt[i]||[]).push([o.slot,t])})}));
+ if(!DX.e[251]){(await dxJ('https://pokeapi.co/api/v2/pokemon-species?limit=1100')).results.forEach(o=>{const i=+o.url.split('/').slice(-2)[0];if(i<=DXMAX)DX.e[i]=o.name});dxSv();dxRender()}
+ if(!DX.t[1]){const tt={};await Promise.all(Object.keys(TZ).map(async t=>{(await dxJ('https://pokeapi.co/api/v2/type/'+t)).pokemon.forEach(o=>{const i=+o.pokemon.url.split('/').slice(-2)[0];if(i<=DXMAX)(tt[i]=tt[i]||[]).push([o.slot,t])})}));
   for(const i in tt)DX.t[i]=tt[i].sort((a,b)=>a[0]-b[0]).map(o=>o[1]);dxSv();dxRender()}
- if(DX.n.filter(Boolean).length<1000){if(!await dxGql())await dxRest();dxSv();dexApply();dxRender()}}catch(e){}}
+ if(DX.n.slice(1,DXMAX+1).filter(Boolean).length<DXMAX){if(!await dxGql())await dxRest();dxSv();dexApply();dxRender()}}catch(e){}}
 dexInit();
 
 // ===== 圖片素材繪製：地圖 / 建築 / 人物（讀取 image 資料夾）=====
@@ -937,12 +938,12 @@ const EB={hsx:0,hsc:0,miaoli:1,taichung:2,nantou:2,kinmen:3,changhua:3,yunlin:3,
  lvAt=b=>{const f=Math.floor(b),c=Math.min(8,f+1);return Math.round(LVB[f]+(LVB[c]-LVB[f])*(b-f))};
 const SIDES={};EG.forEach(([A,a,B,b])=>{(SIDES[A]=SIDES[A]||[]).push(a);(SIDES[B]=SIDES[B]||[]).push(b)});
 // 各縣市：名稱、民情對話、地形變化（ter）、可選道館（gym）
-const GYM={miaoli:{lead:'桐子',badge:'桐花徽章',flag:'gym2',team:[[12,15],[43,14],[188,16]],a:[[10,12],[11,12]],b:[[187,12],[43,13]],pre:['歡迎來到苗栗道館！','客家人的堅韌，就像桐花一樣！'],lose:'……桐花開得再美，也敵不過你的實力。',after:['桐花徽章要好好珍惜。','聽說有個叫「暗潮」的組織在各地搜集精靈……','下一站是台中，路上小心。']},
+const GYM={miaoli:{lead:'桐子',badge:'桐花徽章',flag:'gym2',team:[[69,14],[187,15],[43,16]],a:[[69,12],[43,12]],b:[[187,12],[43,13]],pre:['歡迎來到苗栗道館！','我的草系精靈，像山城的桐花一樣堅韌！'],lose:'……桐花開得再美，也敵不過你的實力。',after:['桐花徽章要好好珍惜。','聽說有個叫「暗潮」的組織在各地搜集精靈……','下一站是台中，路上小心。']},
  taichung:{lead:'彩虹',badge:'歌劇徽章',flag:'gym3',team:[[20,19],[162,19],[19,20]],a:[[19,16],[161,16]],b:[[162,17],[20,17]],pre:['我是台中的彩虹館主！','普通的精靈，也能演出最華麗的戲碼！'],lose:'精采的演出……你贏了。',after:['「暗潮」的首領，似乎就在北方的台北。','集滿八枚徽章，你就能挑戰他們了。']},
- tainan:{lead:'老城',badge:'古都徽章',flag:'gym4',team:[[74,23],[74,24],[56,25]],a:[[74,20],[74,21]],b:[[56,21],[74,22]],pre:['台南是歷史最悠久的古都。','我的岩石精靈和這座城一樣堅固！'],lose:'古城的城牆……被你攻破了。',after:['古都徽章是四百年歷史的見證。','往南邊的高雄吧，那裡有港口。']},
- kaohsiung:{lead:'海嵐',badge:'港都徽章',flag:'gym5',team:[[159,28],[158,27],[159,29]],a:[[158,24],[158,25]],b:[[159,25],[158,26]],pre:['歡迎來到港都高雄！','我的水系精靈，像海浪一樣源源不絕！'],lose:'海浪終究被你擋下了……',after:['港都徽章拿好了。','再往南，就是陽光燦爛的屏東。']},
- pingtung:{lead:'陽光',badge:'墾丁徽章',flag:'gym6',team:[[156,31],[155,30],[156,33]],a:[[155,28],[155,29]],b:[[156,29],[155,30]],pre:['墾丁的陽光，熱情如火！','來接受我火焰的洗禮吧！'],lose:'好燙……不，是你的氣勢太驚人了！',after:['墾丁徽章，代表夏日的熱情。','往東翻過山，就是台東和花蓮。']},
- hualien:{lead:'岩壁',badge:'太魯閣徽章',flag:'gym7',team:[[56,34],[74,35],[56,36]],a:[[74,31],[56,32]],b:[[56,32],[74,33]],pre:['太魯閣的峭壁，是大自然的傑作。','我的拳頭，能劈開山岩！'],lose:'連山壁都被你劈開了……',after:['太魯閣徽章，你當之無愧。','最後一站，台北！冠軍在那等你。']},
+ tainan:{lead:'老城',badge:'古都徽章',flag:'gym4',team:[[27,23],[231,24],[207,25]],a:[[50,20],[27,21]],b:[[231,21],[74,22]],pre:['台南是歷史最悠久的古都。','我的地面系精靈，像古城的基石一樣穩固！'],lose:'古城的城牆……被你攻破了。',after:['古都徽章是四百年歷史的見證。','往南邊的高雄吧，那裡有港口。']},
+ kaohsiung:{lead:'海嵐',badge:'港都徽章',flag:'gym5',team:[[99,27],[171,28],[195,29]],a:[[118,24],[60,25]],b:[[170,25],[183,26]],pre:['歡迎來到港都高雄！','我的水系精靈，像海浪一樣源源不絕！'],lose:'海浪終究被你擋下了……',after:['港都徽章拿好了。','再往南，就是陽光燦爛的屏東。']},
+ pingtung:{lead:'陽光',badge:'墾丁徽章',flag:'gym6',team:[[58,30],[77,31],[126,33]],a:[[37,28],[58,29]],b:[[77,29],[218,30]],pre:['墾丁的陽光，熱情如火！','來接受我火焰的洗禮吧！'],lose:'好燙……不，是你的氣勢太驚人了！',after:['墾丁徽章，代表夏日的熱情。','往東翻過山，就是台東和花蓮。']},
+ hualien:{lead:'岩壁',badge:'太魯閣徽章',flag:'gym7',team:[[75,34],[95,35],[185,36]],a:[[74,31],[95,32]],b:[[111,32],[74,33]],pre:['太魯閣的峭壁，是大自然的傑作。','我的岩石精靈，和這片山壁一樣堅硬！'],lose:'連山壁都被你攻破了……',after:['太魯閣徽章，你當之無愧。','最後一站，台北！冠軍在那等你。']},
  taipei:{lead:'冠軍 阿龍',badge:'一〇一徽章',flag:'gym8',team:[[17,40],[164,40],[153,41],[156,41],[159,41],[20,41]],a:[[17,36],[164,37]],b:[[20,37],[162,38]],pre:['你終於來了。我就是這座城市的冠軍。','「暗潮」的陰謀，也是我一直在追查的事。','讓我看看，環島而來的你有多強！'],lose:'……我輸了。你是真正的冠軍。',after:['【全劇終】恭喜你環島成功，成為台灣的寶可夢冠軍！','暗潮的陰謀，因你而瓦解。','各地的精靈與居民，都在等你再次拜訪。','（更多精靈與劇情，將持續擴充）']}};
 const TS={miaoli:{n:'苗栗縣 苗栗市',tip:['桐花季的時候，滿山都是白色的花。','客家擂茶要自己磨，才夠味。'],ter:[['g',3,15,6,3]],gym:1},
  taichung:{n:'台中市 西區',tip:['太陽餅和珍珠奶茶，都是台中發明的喔！','歌劇院的曲線建築，真的很特別。'],ter:[['~',20,15,5,3]],gym:1},
@@ -1042,7 +1043,8 @@ const QB=[['台灣最高的山是？','玉山','阿里山','雪山','合歡山']
  ['一般屬性招式打幽靈屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['飛行屬性招式打格鬥屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['岩石屬性招式打飛行屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],['冰屬性招式打龍屬性精靈，效果如何？','效果絕佳','效果不好','沒有效果','一般'],
  ['地面屬性招式打飛行屬性精靈，效果如何？','沒有效果','效果絕佳','效果不好','一般'],['火球鼠是什麼屬性？','火','水','草','電'],['小鋸鱷是什麼屬性？','水','火','草','電'],['精靈的體力歸零時會怎樣？','昏厥','進化','逃跑','睡著'],
  ['要捕捉野生精靈，要使用什麼道具？','精靈球','傷藥','樹果','護符'],['傷藥的作用是？','回復體力','捕捉精靈','增加金錢','學會招式'],['本遊戲環島共有幾座道館？','8 座','6 座','10 座','12 座'],['本遊戲的旅程起點是哪個縣市？','新竹縣','台北市','高雄市','花蓮縣'],
- ['新竹市道館館主風子使用什麼屬性的精靈？','飛行','火','水','岩石'],['台北的冠軍館主叫什麼名字？','阿龍','風子','桐子','海嵐']];
+ ['新竹市道館館主風子使用什麼屬性的精靈？','飛行','火','水','岩石'],['台北的冠軍館主叫什麼名字？','阿龍','風子','桐子','海嵐'],
+ ['高雄道館的館主海嵐使用什麼屬性的精靈？','水','火','草','岩石'],['屏東道館的館主陽光使用什麼屬性的精靈？','火','水','冰','電'],['花蓮道館的館主岩壁使用什麼屬性的精靈？','岩石','飛行','草','水'],['苗栗道館的館主桐子使用什麼屬性的精靈？','草','火','電','岩石']];
 let QZ=null,qzTm=0,qzRaf=0,QZC=[];
 const QZOK=['答對了！夥伴們恢復體力了！','太棒了！繼續保持！','好厲害！夥伴們精神變好了！','答得好！再接再厲！','正確！你真聰明！'];
 function openQuiz(){const p=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>[...q]);QZ={p,i:0,ok:0,st:'q',ch:null,res:[],combo:0};S.dxo=1;E('qz').style.display='flex';qzBuild();cancelAnimationFrame(qzRaf);qzLoop();qzR()}
