@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 雲端存檔：每個帳號只能讀寫「自己的」存檔（文件 ID = 使用者 uid）
+    match /saves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'v', 't'])
+        && request.resource.data.keys().hasAll(['data', 't'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 800000
+        && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // 其餘一律禁止
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

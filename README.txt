@@ -109,3 +109,23 @@ assets.html                    素材進度頁：用本機伺服器開啟，可�
 遊戲名稱改為「寶可夢冒險大進擊」（搜尋 const TITLE=）。起始頁可套用 AI 生成動畫：把 title.mp4（或 title.webp / title.gif / title.png）放進 image 資料夾即可，AI 生成指令見 title-animation-prompts.md。
 
 【起始頁】已使用 image/title.jpg 當標題背景，並疊加程式特效：夕陽/城市/101 尖頂/燈塔光暈呼吸 + 螢火蟲向上飄升（搜尋「起始頁特效」可調整數量 PN、速度、顏色）。要換圖直接覆蓋 image/title.jpg（或放 title.mp4 / webp / gif，優先序：mp4 > webp > gif > jpg > png）。
+
+【更新：完整招式清單】
+能力→第 3 頁「全部招式」現在列出該精靈的完整招式：升級招式（不設等級上限，取各精靈「最新可用世代」的資料）＋招式機／教學／遺傳招式。藍＝目前招式、黑＝等級已到可學、灰＝等級未到、紫＝機/教/蛋（遊戲內尚不能學）、※＝該招式戰鬥效果尚未實作（如叫聲、守住）。
+資料快取升級為 pkd7：第一次開啟需要連網重新下載（每個招式會多抓一次明細，約數百筆請求，請稍等載入完成）。
+
+【版本與更新日誌】
+版本號＝日期＋英文字母（20261208a 為當日第一版、b 第二版…）。更新日誌在 index.html 搜尋 CHANGELOG：新版本加在陣列最上方，程式只保留最近 5 筆；若該版有資料包更新就加 d:1。
+開啟遊戲時，若本機資料包的版本比目前「最新的 d:1 版本」舊，會自動重新下載資料包（存檔不受影響；離線時沿用舊資料）；有更新時會自動彈出更新日誌，起始頁左下角也可隨時查看，並可手動「重新下載資料包」。
+
+【更新：戰鬥音樂】
+新增 music/boss.mp3、win.mp3、lose.mp3、levelup.mp3 的讀取（路徑設定在 index.html 的 ASSETS.bgm）。館主／冠軍戰（有徽章的訓練家）播 boss；最後一隻對手倒下播 win；全隊戰敗播 lose；升等插播 levelup。檔案不存在時不會出錯（boss 會退回 battle）。
+
+【更新：水晶版動圖】
+所有寶可夢正面圖改為水晶版動圖（PokeAPI sprites 的 crystal/animated，251 隻皆有；程式自行解碼 GIF 影格，各瀏覽器都能動）；背面維持水晶版背面靜態圖（水晶版沒有背面動圖）。動圖載入失敗時自動退回靜態圖。搜尋 ANI= 可更換來源網址。
+
+【更新：線上同樂】
+帳號密碼登入、雲端存檔、同圖玩家與聊天。設定與規則見 ONLINE_SETUP.md、database.rules.json（Realtime Database）、firestore.rules（Firestore）、firebase.json。index.html 搜尋 FB_CFG 填入 Firebase 設定；留空＝離線單機。
+
+【更新：帳號密碼登入】
+登入只需輸入帳號＋密碼；註冊需帳號、暱稱、密碼（兩次），不需 Email。後台需啟用 Authentication →「電子郵件/密碼」。詳見 ONLINE_SETUP.md。

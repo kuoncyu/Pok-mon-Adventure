@@ -399,11 +399,12 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261209a',t:['登入改為「帳號＋密碼」：登入只需輸入帳號與密碼；註冊需輸入帳號、暱稱、密碼（兩次）。不再需要 Email','Firebase 需啟用「電子郵件/密碼」登入方式（帳號會在內部自動轉成虛擬 Email，玩家完全看不到）；左上角選單新增「登出」']},
+ {v:'20261208k',t:['登入改為匿名登入：只要輸入暱稱即可，不需帳號／密碼／Email（Firebase 需啟用「匿名」登入方式）','進度綁定這台裝置的瀏覽器；左上角可立即雲端存檔、更改暱稱']},
  {v:'20261208j',t:['修正：進入隊伍選單會黑屏（隊伍清單與攜帶道具選單的程式遺失，已補回）']},
  {v:'20261208i',t:['線上同樂正式接上 Firebase 專案（pok-mon-adventure），可註冊登入、雲端存檔與同圖聊天']},
  {v:'20261208h',t:['新增線上同樂：帳號密碼登入、雲端存檔（換裝置也能繼續）、同地圖玩家即時顯示與聊天泡泡','提供 Firebase 設定教學與 Realtime Database／Firestore 安全規則（ONLINE_SETUP.md）；未設定 Firebase 時維持離線單機']},
- {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']},
- {v:'20261208f',t:['新增戰鬥音樂：道館館主／冠軍戰 boss.mp3、勝利 win.mp3、全隊戰敗 lose.mp3、升等 levelup.mp3（放在 music/ 資料夾）']}
+ {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']}
 ].slice(0,5),VER=CHANGELOG[0].v,DATAVER='20261208d';   // ← 只有「資料包內容有變」時才手動改成新版號
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
@@ -1120,14 +1121,14 @@ var TA={ok:0,el:null};
 // ===== 線上同樂：帳密登入（Firebase Auth）＋ 雲端存檔（Firestore）＋ 同圖玩家／聊天（Realtime Database）=====
 // 設定方式見 ONLINE_SETUP.md：把 Firebase 專案「網頁應用程式」的設定貼到下面 FB_CFG。apiKey 留空＝純離線單機模式（遊戲照常可玩）。
 const FB_CFG={apiKey:'AIzaSyDHWNtwPvLWTBbIU2abkyIICDclHdSAqmc',authDomain:'pok-mon-adventure.firebaseapp.com',databaseURL:'https://pok-mon-adventure-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'pok-mon-adventure',storageBucket:'pok-mon-adventure.firebasestorage.app',messagingSenderId:'895391625394',appId:'1:895391625394:web:81272209cf13b99d1dd9ab'};
-const FB_VER='10.12.2',ON_MAIL='@pokemon-adventure.game';
+const FB_VER='10.12.2',ON_MAIL='@pokemon-adventure.game';   // 玩家只輸入「帳號」，內部自動補上此網域當作 Firebase 的 Email（玩家看不到）
 var ON={enabled:!!FB_CFG.apiKey,ready:0,user:null,offline:0,synced:0,nick:'',others:{},bub:{},logs:[],srvOff:0,lgOpen:0,lastUp:null,map:null};
 ON.gate=()=>ON.enabled&&!ON.offline&&!(ON.ready&&ON.user&&ON.synced);
 const ONE=id=>document.getElementById(id);
 const onSDK=()=>window.firebase&&firebase.initializeApp?Promise.resolve():Promise.race([['app','auth','firestore','database'].map(k=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${k}-compat.js`).reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('sdk'));document.head.appendChild(e)})),Promise.resolve()),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
-const onErr=e=>{const c=(e&&e.code)||'';return({'auth/email-already-in-use':'這個帳號已經有人使用了','auth/invalid-email':'帳號格式不正確','auth/weak-password':'密碼太簡單（至少 6 碼）','auth/user-not-found':'帳號或密碼錯誤','auth/wrong-password':'帳號或密碼錯誤','auth/invalid-credential':'帳號或密碼錯誤','auth/invalid-login-credentials':'帳號或密碼錯誤','auth/too-many-requests':'嘗試次數過多，請稍後再試','auth/network-request-failed':'網路連線失敗','auth/operation-not-allowed':'尚未在 Firebase 啟用「電子郵件/密碼」登入','permission-denied':'沒有權限（請確認 Firebase 規則已發布）'})[c]||('發生錯誤：'+(c||(e&&e.message)||e))};
-const onMail=u=>{u=String(u||'').trim();return u.includes('@')?u:u.toLowerCase()+ON_MAIL};
-const onUserOk=u=>/^[a-zA-Z0-9_]{3,16}$/.test(u)||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u);
+const onErr=e=>{const c=(e&&e.code)||'';return({'auth/email-already-in-use':'這個帳號已經有人使用了','auth/invalid-email':'帳號格式不正確','auth/weak-password':'密碼太簡單（至少 6 碼）','auth/user-not-found':'帳號或密碼錯誤','auth/wrong-password':'帳號或密碼錯誤','auth/invalid-credential':'帳號或密碼錯誤','auth/invalid-login-credentials':'帳號或密碼錯誤','auth/too-many-requests':'嘗試次數過多，請稍後再試','auth/network-request-failed':'網路連線失敗','auth/operation-not-allowed':'尚未在 Firebase 啟用「電子郵件/密碼」登入','auth/admin-restricted-operation':'尚未在 Firebase 啟用「電子郵件/密碼」登入','auth/user-disabled':'這個帳號已被停用','permission-denied':'沒有權限（請確認 Firebase 規則已發布）'})[c]||('發生錯誤：'+(c||(e&&e.message)||e))};
+const onMail=u=>String(u||'').trim().toLowerCase()+ON_MAIL;
+const onUserOk=u=>/^[a-zA-Z0-9_]{3,16}$/.test(u);
 const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
 
 // ---------- 介面（登入視窗、帳號晶片、聊天） ----------
@@ -1161,43 +1162,47 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
  const lg=document.createElement('div');lg.id='lg';
  lg.innerHTML=`<div class="cd"><h3>寶可夢冒險大進擊</h3><div class="sub">登入後可雲端存檔、與其他玩家同圖同樂</div>
 <div id="lgw" class="sub" style="margin:18px 0">連線中…</div>
-<div id="lgf" style="display:none"><div class="tabs"><button id="lgt1" class="on">登入</button><button id="lgt2">註冊</button></div>
-<label>帳號（3～16 碼英數字／底線，或 Email）</label><input id="lgu" autocomplete="username" autocapitalize="off" maxlength="60">
-<div id="lgnw" style="display:none"><label>暱稱（遊戲中顯示，最多 12 字）</label><input id="lgn" maxlength="12"></div>
-<label>密碼（至少 6 碼）</label><input id="lgp" type="password" autocomplete="current-password" maxlength="60">
-<div id="lgpw" style="display:none"><label>再輸入一次密碼</label><input id="lgp2" type="password" autocomplete="new-password" maxlength="60"></div>
+<div id="lgf" style="display:none"><div class="tabs"><button id="lgt0" class="on" type="button">登入</button><button id="lgt1" type="button">註冊</button></div>
+<label>帳號（3～16 碼英數字／底線）</label><input id="lgu" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="例如：ash_123">
+<div id="lgnw" style="display:none"><label>暱稱（遊戲中顯示，最多 12 字）</label><input id="lgn" maxlength="12" autocomplete="nickname" placeholder="例如：小明"></div>
+<label>密碼（至少 6 碼）</label><input id="lgp" type="password" maxlength="64" autocomplete="current-password">
+<div id="lgp2w" style="display:none"><label>再輸入一次密碼</label><input id="lgp2" type="password" maxlength="64" autocomplete="new-password"></div>
 <div class="er" id="lge"></div><button class="go" id="lgg">登入</button><button class="off" id="lgo">離線遊玩（不登入、不存雲端）</button>
-<div class="hint">用英數帳號註冊時無法找回密碼，請牢記；若想日後能重設密碼，請改用 Email 當帳號。</div></div></div>`;
+<div class="hint">帳號不需要 Email。忘記密碼無法找回，請牢記帳號與密碼。</div></div></div>`;
  document.body.appendChild(lg);
  const ac=document.createElement('div');ac.id='ac';document.body.appendChild(ac);
  const acp=document.createElement('div');acp.id='acp';document.body.appendChild(acp);
  const cb=document.createElement('div');cb.id='cb';cb.innerHTML='<div class="lg" id="cbl"></div><div class="rw"><button id="cbb">💬</button><input id="cbi" maxlength="40" placeholder="輸入訊息，Enter 送出" autocomplete="off"></div>';document.body.appendChild(cb);
  [lg,ac,acp,cb].forEach(e=>{['pointerdown','click','touchstart'].forEach(t=>e.addEventListener(t,ev=>ev.stopPropagation()))});
  // 輸入框內的鍵盤事件不可傳給遊戲（避免打字時角色移動）
- [ONE('lgu'),ONE('lgn'),ONE('lgp'),ONE('lgp2'),ONE('cbi')].forEach(i=>{['keydown','keyup','keypress'].forEach(t=>i.addEventListener(t,e=>{e.stopPropagation();if(t=='keydown'&&e.key=='Enter'&&i.id!='cbi'){e.preventDefault();submit()}}))});
- let mode='login';
- const setMode=m=>{mode=m;ONE('lgt1').classList.toggle('on',m=='login');ONE('lgt2').classList.toggle('on',m!='login');ONE('lgnw').style.display=ONE('lgpw').style.display=m=='login'?'none':'block';ONE('lgg').textContent=m=='login'?'登入':'建立帳號';ONE('lge').textContent='';ONE('lgp').autocomplete=m=='login'?'current-password':'new-password'};
- ONE('lgt1').onclick=()=>setMode('login');ONE('lgt2').onclick=()=>setMode('reg');
+ ['lgu','lgn','lgp','lgp2','cbi'].map(ONE).forEach(i=>{['keydown','keyup','keypress'].forEach(t=>i.addEventListener(t,e=>{e.stopPropagation();if(t=='keydown'&&e.key=='Enter'&&i.id!='cbi'){e.preventDefault();submit()}}))});
  ONE('lgo').onclick=()=>{ON.offline=1;lgHide()};
- const submit=async()=>{const u=ONE('lgu').value.trim(),p=ONE('lgp').value,er=ONE('lge'),btn=ONE('lgg');er.textContent='';
-  if(!onUserOk(u))return er.textContent='帳號需為 3～16 碼英數字／底線，或有效的 Email';
-  if(p.length<6)return er.textContent='密碼至少 6 碼';
-  let nick='';if(mode!='login'){if(p!==ONE('lgp2').value)return er.textContent='兩次密碼不一致';nick=onClean(ONE('lgn').value);if(!nick)return er.textContent='請輸入暱稱'}
+ let mode=0;   // 0=登入 1=註冊
+ const setMode=m=>{mode=m;ONE('lgt0').classList.toggle('on',!m);ONE('lgt1').classList.toggle('on',!!m);
+  ONE('lgnw').style.display=m?'block':'none';ONE('lgp2w').style.display=m?'block':'none';
+  ONE('lgp').autocomplete=m?'new-password':'current-password';ONE('lgg').textContent=m?'建立帳號':'登入';ONE('lge').textContent=''};
+ ONE('lgt0').onclick=()=>setMode(0);ONE('lgt1').onclick=()=>setMode(1);
+ const submit=async()=>{const er=ONE('lge'),btn=ONE('lgg'),u=ONE('lgu').value.trim(),pw=ONE('lgp').value;er.textContent='';
+  if(!onUserOk(u))return er.textContent='帳號請輸入 3～16 碼的英文、數字或底線';
+  if(pw.length<6)return er.textContent='密碼至少 6 碼';
+  let nick='';
+  if(mode){nick=onClean(ONE('lgn').value).slice(0,12);if(!nick)return er.textContent='請輸入暱稱';if(pw!==ONE('lgp2').value)return er.textContent='兩次輸入的密碼不一致'}
   btn.disabled=true;
-  try{if(mode=='login')await ON.auth.signInWithEmailAndPassword(onMail(u),p);
-   else{ON.pendNick=nick;const c=await ON.auth.createUserWithEmailAndPassword(onMail(u),p);ON.nick=nick;await c.user.updateProfile({displayName:nick})}}
+  try{
+   if(mode){ON.pendNick=nick;const c=await ON.auth.createUserWithEmailAndPassword(onMail(u),pw);ON.nick=nick;await c.user.updateProfile({displayName:nick});onAfterLogin(c.user)}
+   else{ON.pendNick='';await ON.auth.signInWithEmailAndPassword(onMail(u),pw)}}
   catch(e){er.textContent=onErr(e);btn.disabled=false}};
  ONE('lgg').onclick=submit;
  window.lgShow=()=>{ON.lgOpen=1;S.dxo=1;lg.style.display='flex'};
- window.lgHide=()=>{ON.lgOpen=0;lg.style.display='none';S.dxo=0;ONE('lgg').disabled=false};
+ window.lgHide=()=>{ON.lgOpen=0;lg.style.display='none';S.dxo=0;ONE('lgg').disabled=false;ONE('lgp').value='';ONE('lgp2').value=''};
  window.lgUpdate=()=>{const ready=ON.ready;ONE('lgw').style.display=ready?'none':'block';ONE('lgf').style.display=ready?'block':'none'};
  // 帳號晶片
  const acRender=()=>{ac.textContent=ON.user?'👤 '+ON.nick+(ON.cnt?'　同圖 '+ON.cnt+' 人':''):'離線遊玩（點此登入）'};
  window.acRender=acRender;
  ac.onclick=()=>{if(acp.style.display=='flex'){acp.style.display='none';return}
   acp.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{acp.style.display='none';f()};acp.appendChild(b)};
-  if(ON.user){const n=document.createElement('div');n.className='nm';n.textContent=ON.user.email.replace(ON_MAIL,'');acp.appendChild(n);add('立即雲端存檔',()=>onUpload(true));add('登出',onLogout)}
-  else add('登入／註冊',()=>{ON.offline=0;location.reload()});
+  if(ON.user){const n=document.createElement('div');n.className='nm';n.textContent=ON.nick+'（'+String(ON.user.email||'').replace(ON_MAIL,'')+'）';acp.appendChild(n);add('立即雲端存檔',()=>onUpload(true));add('更改暱稱',onRename);add('登出',onLogout)}
+  else add('連線雲端（重新載入）',()=>{ON.offline=0;location.reload()});
   acp.style.display='flex'};
  // 聊天
  const inp=ONE('cbi');
@@ -1216,22 +1221,22 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
 
 // ---------- 登入後：雲端存檔同步 ----------
 async function onAfterLogin(u){
- if(ON.syncing||ON.synced&&ON.uid===u.uid)return;ON.syncing=1;ON.uid=u.uid;
+ if(ON.syncing||ON.synced&&ON.uid===u.uid)return;
+ const nm=u.displayName||ON.pendNick||String(u.email||'').replace(ON_MAIL,'');if(!nm)return;      // 註冊時暱稱存在 displayName；極少數沒有時改用帳號
+ ON.syncing=1;ON.uid=u.uid;ON.nick=nm;
  try{
-  ON.nick=u.displayName||ON.pendNick||(u.email||'').replace(ON_MAIL,'').split('@')[0]||'玩家';
-  const last=localStorage.getItem('pkuid'),local=localStorage.getItem('rpg2');
+  const last=localStorage.getItem('pkuid');
   if(last!==u.uid){
    const d=await ON.fs.collection('saves').doc(u.uid).get();
    if(d.exists&&d.data().data){localStorage.setItem('rpg2',d.data().data);localStorage.setItem('pkuid',u.uid);location.reload();return}
-   // 雲端沒有存檔
-   if(!last&&local){if(confirm('這台裝置已有單機存檔，要綁定到帳號「'+ON.nick+'」並上傳雲端嗎？\n（取消＝以這個帳號開始全新遊戲）')){localStorage.setItem('pkuid',u.uid);ON.lastUp=null}
-    else{localStorage.removeItem('rpg2');localStorage.setItem('pkuid',u.uid);location.reload();return}}
-   else{if(local){localStorage.removeItem('rpg2');localStorage.setItem('pkuid',u.uid);location.reload();return}localStorage.setItem('pkuid',u.uid)}
+   localStorage.setItem('pkuid',u.uid);ON.lastUp=null;      // 雲端沒有存檔：保留這台裝置的進度並上傳
   }
   ON.synced=1;ON.syncing=0;onUpload(false);onPresenceStart();
- }catch(e){ON.syncing=0;ON.syncErr=onErr(e);console.error(e);
-  // 同步失敗：改為離線遊玩，避免卡住
-  ON.offline=1;try{alert('雲端同步失敗，本次改為離線遊玩：'+ON.syncErr)}catch(_){}}
+ }catch(e){ON.syncing=0;ON.syncErr=onErr(e);console.error(e);ON.offline=1;try{alert('雲端同步失敗，本次改為離線遊玩：'+ON.syncErr)}catch(_){}}
+}
+async function onRename(){
+ const n=onClean(prompt('新的暱稱（最多 12 字）',ON.nick)||'').slice(0,12);if(!n||!ON.user)return;
+ try{await ON.user.updateProfile({displayName:n});ON.nick=n;if(ON.meRef){ON.lastS=''}}catch(e){alert(onErr(e))}
 }
 async function onUpload(force){
  if(!ON.user||!ON.synced||!ON.fs)return;
@@ -1301,7 +1306,8 @@ world=(f=>{const src=f.toString();const a=",{x:S.vx,y:S.vy,me:1}]",b="if(e.me){I
 // ---------- 啟動 ----------
 (async()=>{if(!ON.enabled){ON.ready=1;return}
  try{await onSDK();firebase.initializeApp(FB_CFG);ON.auth=firebase.auth();ON.fs=firebase.firestore();ON.rt=firebase.database();
-  ON.auth.onAuthStateChanged(u=>{ON.user=u;ON.ready=1;if(u)onAfterLogin(u)})}
+  ON.auth.onAuthStateChanged(u=>{if(u&&u.isAnonymous){ON.auth.signOut();return}   // 舊版匿名登入的連線：登出，改走帳密登入
+   ON.user=u;ON.ready=1;if(u)onAfterLogin(u)})}
  catch(e){console.warn('Firebase 無法載入，改為離線模式',e);ON.offline=1;ON.ready=1}})();
 
 </script>
