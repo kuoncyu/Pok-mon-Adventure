@@ -568,6 +568,7 @@ const CHANGELOG=[
  {v:'20261210i',t:['訓練家戰：對手訓練家「退場後派出寶可夢」與「戰敗後再次出現說台詞」的橫移速度加快為原本的 2 倍']},
   {v:'20261210h',t:['捕捉動畫：丟出精靈球 → 寶可夢被收進球 → 落地搖晃；掙脫時冒煙、寶可夢站回原地；成功時球停住並顯示「抓到了！」，第一次捕獲會跳出該寶可夢的圖鑑彈窗（按確認關閉）','對手（野生或訓練家）的寶可夢若你已擁有，名稱前面會顯示寶貝球圖示']},
   {v:'20261210g',t:['圖鑑詳情新增「分布地帶」：見過或已捕獲的寶可夢，可查看會在哪些道路／草叢出現與大約等級；未見過的寶可夢不顯示']},
+  {v:'20261210g',t:['修正：苗栗（桐花）等道館的館主與弟子無法對話、無法進入戰鬥——道館隊伍用到的精靈（如大葉蘿蔔、小拳石…）原本沒有下載資料，一開戰就出錯；現在會自動下載所有道館隊伍的精靈（含進化型態），資料包更新後首次進入需連網重新下載一次']},
   {v:'20261210f',t:['對話或被訓練家挑戰時，主角會自動轉向 NPC，面對面說話']},
   {v:'20261210e',t:['修正：NPC／訓練家的外觀改為依名稱指定（短褲小子＝男生、迷你裙＝女生、捕蟲少年＝草帽男孩…；館主、鳥使、小翔等皆有專屬造型），不再隨機出現性別或衣著與名稱不符的情況']},
   {v:'20261210d',t:['補齊第二階段進化型態：大竺葵、火爆獸、大力鱷、大比鳥、毽子棉、烈箭鷹、臭臭花、火爆猴、隆隆石 已加入遊戲，原本顯示「本遊戲尚未開放」的寶可夢現在可以正常進化（首次進入會重新下載一次精靈資料，需連網）']},
@@ -590,7 +591,7 @@ const CHANGELOG=[
  {v:'20261208i',t:['線上同樂正式接上 Firebase 專案（pok-mon-adventure），可註冊登入、雲端存檔與同圖聊天']},
  {v:'20261208h',t:['新增線上同樂：帳號密碼登入、雲端存檔（換裝置也能繼續）、同地圖玩家即時顯示與聊天泡泡','提供 Firebase 設定教學與 Realtime Database／Firestore 安全規則（ONLINE_SETUP.md）；未設定 Firebase 時維持離線單機']},
  {v:'20261208g',t:['所有寶可夢正面圖改為水晶版動圖（GIF），背面為水晶版背面圖；動圖載入失敗時自動退回靜態圖']}
-].slice(0,5),VER=CHANGELOG[0].v,DATAVER='20261210e';   // ← 只有「資料包內容有變」時才手動改成新版號
+].slice(0,5),VER=CHANGELOG[0].v,DATAVER='20261210g';   // ← 只有「資料包內容有變」時才手動改成新版號
 let READY=0,ERR=0,PG=0,UPD=0,UPDF=0;
 const PK={st:[152,155,158],pool:[16,19,161,163,187,10,21,43,56,74],ev:[153,156,159,17,20,162,164,188,11,12,154,157,160,18,189,22,44,57,75]},SPC=['fire','water','grass','electric','psychic','ice','dragon','dark'],
 TZ={normal:'一般',fire:'火',water:'水',grass:'草',electric:'電',ice:'冰',fighting:'格鬥',poison:'毒',ground:'地面',flying:'飛行',psychic:'超能力',bug:'蟲',rock:'岩石',ghost:'幽靈',dragon:'龍',dark:'惡',steel:'鋼'},
@@ -678,9 +679,9 @@ async function bootData(){ERR=0;PG=0;
  const ld=c=>{Object.assign(M,c.M);Object.assign(MV,c.MV);Object.assign(TY,c.TY);Object.assign(MN,c.MN||{})};
  if(OC&&OC.M&&OC.dv==DATAVER){ld(OC);READY=1;return}
  UPD=OC?1:0;
- try{const U='https://pokeapi.co/api/v2/',G=async p=>{const r=await fetch(U+p);if(!r.ok)throw 0;PG++;return r.json()},ids=[...PK.st,...PK.pool,...PK.ev],mv=new Set(['tackle']),pool=async(a,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))},gm=async k=>{for(let t=0;;t++){try{return await G('move/'+k)}catch(e){if(t>=2)throw e}}};
+ try{const U='https://pokeapi.co/api/v2/',G=async p=>{const r=await fetch(U+p);if(!r.ok)throw 0;PG++;return r.json()},ids=new Set([...PK.st,...PK.pool,...PK.ev,...gymIds()]),mv=new Set(['tackle']),pool=async(a,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))},gm=async k=>{for(let t=0;;t++){try{return await G('move/'+k)}catch(e){if(t>=2)throw e}}};
   await Promise.all([...'normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' ').map(async t=>{const r=(await G('type/'+t)).damage_relations,o=TY[t]={};r.double_damage_to.forEach(a=>o[a.name]=2);r.half_damage_to.forEach(a=>o[a.name]=.5);r.no_damage_to.forEach(a=>o[a.name]=0)}),
-  ...ids.map(async id=>{const[p,s]=await Promise.all([G('pokemon/'+id),G('pokemon-species/'+id)]),b=k=>p.stats.find(o=>o.stat.name==k).base_stat,g2=p.sprites.versions['generation-ii'],ls=[],all=[];
+  ...[...ids].map(async function F(id){const[p,s]=await Promise.all([G('pokemon/'+id),G('pokemon-species/'+id)]),b=k=>p.stats.find(o=>o.stat.name==k).base_stat,g2=p.sprites.versions['generation-ii'],ls=[],all=[];
    {const VG=['scarlet-violet','sword-shield','brilliant-diamond-and-shining-pearl','ultra-sun-ultra-moon','sun-moon','omega-ruby-alpha-sapphire','x-y','black-2-white-2','black-white','heartgold-soulsilver','platinum','diamond-pearl','emerald','firered-leafgreen','ruby-sapphire','crystal','gold-silver','yellow','red-blue'],lv={},oth={},pr={M:0,T:1,E:2};
     p.moves.forEach(m=>m.version_group_details.forEach(d=>{const g=d.version_group.name,me=d.move_learn_method.name,k=m.move.name;
      if(me=='level-up')(lv[g]=lv[g]||[]).push([d.level_learned_at,k]);
@@ -692,7 +693,8 @@ async function bootData(){ERR=0;PG=0;
    ls.sort((a,b)=>a[0]-b[0]);
    let ev=null;try{const C=await(await fetch(s.evolution_chain.url)).json(),fd=n=>n.species.name==p.species.name?n:n.evolves_to.map(fd).find(Boolean),nd=fd(C.chain),e1=nd&&nd.evolves_to[0],dt=e1&&e1.evolution_details[0];if(dt&&dt.min_level)ev={lv:dt.min_level,to:+e1.species.url.split('/').slice(-2)[0]}}catch(e){}
    M[id]={ev,n:nm0(s.names,'zh-Hant')||nm0(s.names,'zh-Hans')||p.name,t:p.types.map(o=>o.type.name),b:[b('hp'),b('attack'),b('defense'),b('speed'),b('special-attack'),b('special-defense')],x:p.base_experience||60,cr:s.capture_rate,ls,all,
-    sf:g2.gold.front_transparent||g2.gold.front_default,sb:g2.crystal?.back_transparent||g2.gold.back_default||g2.gold.front_default}})]);
+    sf:g2.gold.front_transparent||g2.gold.front_default,sb:g2.crystal?.back_transparent||g2.gold.back_default||g2.gold.front_default};
+    if(ev&&ev.to>251)M[id].ev=null;else if(ev&&!ids.has(ev.to)){ids.add(ev.to);await F(ev.to)}})]);
   await pool([...mv],10,async k=>{try{const j=await gm(k);const e=({paralysis:'par',poison:'psn',burn:'brn',sleep:'slp',freeze:'frz'})[j.meta?.ailment?.name],n=nm0(j.names,'zh-Hant')||nm0(j.names,'zh-Hans')||k;MN[k]={n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp};if(!j.power&&!(e&&j.target.name=='selected-pokemon'))return;MV[k]={e,c:j.meta?.ailment_chance||(j.power?0:100),n,t:j.type.name,p:j.power||0,a:j.accuracy,pp:j.pp}}catch(e){if(k=='tackle')throw e}});
   try{localStorage.setItem('pkd7',JSON.stringify({M,MV,TY,MN,dv:DATAVER}));localStorage.removeItem('pkd6')}catch(e){}UPD=0;READY=1}catch(e){if(OC&&OC.M){ld(OC);UPD=0;UPDF=1;READY=1}else ERR=1}}
 const SM={par:'麻痺',psn:'中毒',brn:'灼傷',slp:'睡眠',frz:'凍結'},SA={par:'麻痺了',psn:'中毒了',brn:'灼傷了',slp:'睡著了',frz:'被凍住了'},ppOf=(m,k)=>m.pp&&m.pp[k]!=null?m.pp[k]:MV[k].pp,heal=()=>S.party.forEach(m=>{m.hp=m.mhp;m.st=null;m.pp={}});
@@ -781,7 +783,8 @@ function cdxClose(){if(!cdxOn)return;cdxOn=0;document.getElementById('cdx').styl
 function wild(f){seen(f.id);const me=S.party.find(m=>m.hp>0)||S.party[0];S.battle={foe:f,me,last:me,lf:f,pf:-1,pq:-1,ec:0,go:1};bgm('battle');
  say(['野生的'+M[f.id].n+'出現了！'],()=>{S.battle.pq=0;say([`去吧，${M[me.id].n}！`],bmenu)})}
 // ===== 訓練家：視線驚嘆號 → 走近 → 對話 → 對戰 =====
-function duel(N){facePlayerTo(N);const T=N.tr,q=T.team.map(([id,lv])=>{const m=mk(id,lv);m.ai=.5;return m}),me=S.party.find(m=>m.hp>0)||S.party[0];
+function duel(N){facePlayerTo(N);const T=N.tr,q=T.team.map(([id,lv])=>{const m=mk(M[id]?id:16,lv);   // 資料包缺少該精靈時改用波波，避免對戰無法開始
+  m.ai=.5;return m}),me=S.party.find(m=>m.hp>0)||S.party[0];
  // 對戰前的專屬台詞在地圖上說完，進入對戰畫面後第一句才是「XXX向你發起挑戰！」；戰鬥畫面一開始是對方訓練家登場，接著才派出精靈
  say(trLines(N).pre,()=>{seen(q[0].id);
   S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1,ec:0};bgm(T.badge?'boss':'battle');S.intro={t:0};
@@ -1156,6 +1159,7 @@ const EB={hsx:0,hsc:0,miaoli:1,taichung:2,nantou:2,kinmen:3,changhua:3,yunlin:3,
  lvAt=b=>{const f=Math.floor(b),c=Math.min(8,f+1);return Math.round(LVB[f]+(LVB[c]-LVB[f])*(b-f))};
 const SIDES={};EG.forEach(([A,a,B,b])=>{(SIDES[A]=SIDES[A]||[]).push(a);(SIDES[B]=SIDES[B]||[]).push(b)});
 // 各縣市：名稱、民情對話、地形變化（ter）、可選道館（gym）
+const gymIds=()=>{const o=new Set();Object.values(GYM).forEach(g=>[g.team,g.a,g.b].forEach(t=>(t||[]).forEach(([i])=>o.add(i))));return[...o]};
 const GYM={miaoli:{lead:'桐子',badge:'桐花徽章',flag:'gym2',team:[[69,14],[187,15],[43,16]],a:[[69,12],[43,12]],b:[[187,12],[43,13]],pre:['歡迎來到苗栗道館！','我的草系精靈，像山城的桐花一樣堅韌！'],lose:'……桐花開得再美，也敵不過你的實力。',after:['桐花徽章要好好珍惜。','聽說有個叫「暗潮」的組織在各地搜集精靈……','下一站是台中，路上小心。']},
  taichung:{lead:'彩虹',badge:'歌劇徽章',flag:'gym3',team:[[20,19],[162,19],[19,20]],a:[[19,16],[161,16]],b:[[162,17],[20,17]],pre:['我是台中的彩虹館主！','普通的精靈，也能演出最華麗的戲碼！'],lose:'精采的演出……你贏了。',after:['「暗潮」的首領，似乎就在北方的台北。','集滿八枚徽章，你就能挑戰他們了。']},
  tainan:{lead:'老城',badge:'古都徽章',flag:'gym4',team:[[27,23],[231,24],[207,25]],a:[[50,20],[27,21]],b:[[231,21],[74,22]],pre:['台南是歷史最悠久的古都。','我的地面系精靈，像古城的基石一樣穩固！'],lose:'古城的城牆……被你攻破了。',after:['古都徽章是四百年歷史的見證。','往南邊的高雄吧，那裡有港口。']},
