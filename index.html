@@ -248,7 +248,7 @@ const stats=m=>{const b=M[m.id].b,f=v=>Math.floor(v*m.lv/25)+5;m.mhp=f(b[0])+m.l
 const mk=(id,lv,mul=1)=>{const m={id,lv,xp:0,mv:learn(id,lv)};stats(m);if(mul!=1)['mhp','a','d','s','sa','sd'].forEach(k=>m[k]=Math.round(m[k]*mul));m.hp=m.mhp;return m};
 let S={money:3000,beat:{},box:[],title:1,px:9,py:9,dir:0,party:[],dex:{},balls:0,starter:0,say:null,menu:null,battle:null};
 try{const v=JSON.parse(localStorage.getItem('rpg2'));if(v)S={...S,...v,say:null,menu:null,battle:null}}catch(e){}
-const save=()=>{if(window.NOSAVE)return;try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}))}catch(e){}};
+const save=()=>{if(window.NOSAVE)return;try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}));return 1}catch(e){return 0}};
 const say=(lines,cb)=>lines.length?(S.say={lines,i:0,n:0,cb},lineFx(lines[0])):cb&&cb();
 const menu=(it,xx,y,w,ok,back)=>S.menu={it,i:0,x:xx,y,w,ok,back};
 const seen=id=>S.dex[id]=S.dex[id]||1;
@@ -312,7 +312,7 @@ function run(){Math.random()<.8?say(['順利逃走了！'],end):say(['逃不掉�
 function press(k){
  if(cdxOn){if(k=='a'||k=='b')cdxClose();return}
  if(S.evo){if(k=='b')evoCancel();return}
- if(S.intro||S.dxo||entLock())return;
+ if(S.intro||S.dxo||S.saving||entLock())return;
  if(S.title){if(!READY){ERR&&boot();return}S.title=0;bgm('town');return}
  if(S.say){if(k=='a'||k=='b'){const s=S.say;if(s.n<s.lines[s.i].length){s.n=999;return}s.i++;if(s.i>=s.lines.length){S.say=null;s.cb&&s.cb()}else{s.n=0;lineFx(s.lines[s.i])}}return}
  if(S.menu){const m=S.menu,N=m.it.length;if(m.cols){const c=m.cols;if(k=='u'&&m.i>=c)m.i-=c;if(k=='d'&&m.i+c<N)m.i+=c;if(k=='l'&&m.i%c)m.i--;if(k=='r'&&m.i%c<c-1&&m.i+1<N)m.i++}else{if(k=='u')m.i=(m.i+N-1)%N;if(k=='d')m.i=(m.i+1)%N}
@@ -343,7 +343,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(S.say)return press('
   if(gx>=m.x&&gx<=m.x+m.w&&r>=0&&cl>=0&&cl<c&&i<m.it.length){m.i=i;press('a')}else press('b')}});
 const KD={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'},KA={z:'a',j:'a',' ':'a',x:'b',k:'b',Escape:'b',Backspace:'b',Enter:'s',m:'s',Tab:'s'},ks=[];
 const kn2=e=>e.key.length>1?e.key:e.key.toLowerCase();
-addEventListener('keydown',e=>{if(S.dxo){if(e.key=='Escape')dxClose();return}const k=kn2(e);if(KD[k]||KA[k])e.preventDefault();if(e.repeat)return;if(S.title)return press('a');
+addEventListener('keydown',e=>{if(S.saving){e.preventDefault();return}if(S.dxo){if(e.key=='Escape')dxClose();return}const k=kn2(e);if(KD[k]||KA[k])e.preventDefault();if(e.repeat)return;if(S.title)return press('a');
  if(KD[k]){ks.push(KD[k]);dirSrc.key=KD[k];upd()}else if(KA[k])press(KA[k]=='s'&&!idle()?'a':KA[k])});
 addEventListener('keyup',e=>{const d=KD[kn2(e)];if(d){const i=ks.lastIndexOf(d);if(i>-1)ks.splice(i,1);dirSrc.key=ks[ks.length-1]||null;upd()}});
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -557,6 +557,8 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261210p',t:['全台地圖大幅改版：更精細的台灣海岸線、山脈與河流、澎湖／金門／馬祖等離島、海域名稱、指北針與圖例；道路改為彎曲路線','離島航線改稱「水道」（例如 5號水道），隊伍中要有學會「衝浪」的寶可夢才能游過去；水道上會遇到野生的水系寶可夢','戰鬥結束後不再顯示「我方共獲得 X 點經驗值」，直接逐一列出各參戰寶可夢獲得的經驗']},
+ {v:'20261210o',t:['手動存檔：先顯示「存檔中，請稍後」，確認資料上傳雲端後才顯示「存檔成功」；上傳失敗或逾時會另外提示']},
  {v:'20261210n',t:['訓練家的視線距離改為每人各不相同（1~5 格）']},
  {v:'20261210m',t:['修正：對戰中對手訓練家往下移，雙腳站在草地上，不再像飄在半空']},
  {v:'20261210l',t:['修正：短褲小子改為穿短褲的造型（對戰畫面與地圖上一致）']},
@@ -726,7 +728,7 @@ function foeSend(B,cb){const old=M[B.foe.id].n,nx=B.q.shift();B.foe=nx;seen(nx.i
 const PART=new WeakMap(),SLX=21;   // PART：每隻對手有哪些我方寶可夢出場過；SLX：主角向左退場所需影格
 function win(){const B=S.battle,F=B.foe,segs=[],T=[`${B.tr?'對手的':'野生的'}${M[F.id].n}倒下了！`];const set=PART.get(F),L=S.party.filter(m=>m.hp>0&&(m==B.me||(set&&set.has(m))));   // 經驗：出場過且未瀕死者平分
  const sum=Math.round(M[F.id].x*F.lv/7*(B.tr?1.5:1)),each=L.length?Math.max(1,Math.floor(sum/L.length)):0;
- if(L.length){T.push(`我方共獲得 ${sum} 點經驗值！`);const got=L.map(m=>`${M[m.id].n}獲得了 ${each} 點經驗！`);for(let i=0;i<got.length;i+=2)T.push(got.slice(i,i+2).join('\n'))}
+ if(L.length){const got=L.map(m=>`${M[m.id].n}獲得了 ${each} 點經驗！`);for(let i=0;i<got.length;i+=2)T.push(got.slice(i,i+2).join('\n'))}
  for(const me of L){let evoQ=0;me.xp+=each;
  while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;const o=me.mhp;stats(me);me.hp+=me.mhp-o;T.push(`${M[me.id].n}升到了 Lv${me.lv}！`);
   {const nn=M[me.id].n,ws=[...new Set(M[me.id].ls.filter(([l,k])=>l==me.lv&&MV[k]&&!me.mv.includes(k)).map(o=>o[1]))];
@@ -806,7 +808,7 @@ function talk(n){const f=S.starter,N=NPC.find(o=>o.id==n);
 function startMenu(){menu(['隊伍','圖鑑','背包','徽章','全台地圖','儲存','設定','全螢幕','帳號','關閉'],92,4,62,i=>{
  if(i==0)S.party.length?pmenu(0,startMenu):say(['隊伍是空的。']);
  if(i==1)openDex();if(0){const r=Object.keys(M).map(id=>`${('00'+id).slice(-3)} `+(S.dex[id]?M[id].n+(S.dex[id]>1?' ●':' ○'):'？？？')),p=[`見過 ${Object.keys(S.dex).length}　捕獲 ${Object.values(S.dex).filter(v=>v>1).length}`];for(let j=0;j<r.length;j+=3)p.push(r.slice(j,j+3).join('\n'));say(p)}
- if(i==2)bagMenu();if(i==3)openBadges();if(i==4)wmOpen();if(i==5){save();ASV=performance.now();say(['已儲存。','（遊戲每 1 分鐘也會自動存檔）'])}if(i==6)openSet();if(i==7)fs();if(i==8)accMenu()},()=>{})}
+ if(i==2)bagMenu();if(i==3)openBadges();if(i==4)wmOpen();if(i==5)manualSave();if(i==6)openSet();if(i==7)fs();if(i==8)accMenu()},()=>{})}
 function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id],use=id=='pot'||id=='cure';
   say([I.d],()=>menu(use?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
@@ -1051,11 +1053,12 @@ function act(){const v=V[S.dir],dx=S.px+v[0],dy=S.py+v[1],f=(a,b)=>NPC.find(n=>n
 function facePlayerTo(N){const dx=N.x-S.px,dy=N.y-S.py;if(!dx&&!dy)return;S.dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?3:2):(dy>0?0:1)}   // 對話／挑戰時，主角轉向 NPC 面對面
 talk=function(id){const N=NPC.find(o=>o.id==id);if(!N)return;facePlayerTo(N);if(N.h)return N.h(N);if(N.tr)return S.beat[id]?say(N.tr.after):(N.d=[1,0,3,2][S.dir],duel(N))};
 step=function(k){if(lmHit(S.px,S.py))unstick();const d={u:[0,-1,1],d:[0,1,0],l:[-1,0,2],r:[1,0,3]}[k];S.dir=d[2];const nx=S.px+d[0],ny=S.py+d[1],t=MAP[ny]?.[nx];
- if(!t||BLOCK.includes(t)||lmHit(nx,ny)||NPC.some(n=>n.x==nx&&n.y==ny))return;
- const w=CM().w.find(a=>a.x==nx&&a.y==ny);if(w&&w.ok&&!w.ok())return say(w.msg);
+ if(!t||(BLOCK.includes(t)&&!(t=='~'&&canSwim()))||lmHit(nx,ny)||NPC.some(n=>n.x==nx&&n.y==ny))return;
+ const w=CM().w.find(a=>a.x==nx&&a.y==ny);if(w&&w.ok&&!w.ok())return say(typeof w.msg=='function'?w.msg():w.msg);
  if(w&&!w.to)return say(w.end);
  S.px=nx;S.py=ny;S.steps=(S.steps||0)+1;
  if(w)return loadMap(w.to,w.tx,w.ty);
+ if(t=='~'&&CM().sea&&S.starter&&Math.random()<.12){seaWild();return}
  const A=AREA[CUR];if(t=='g'&&A&&S.starter&&Math.random()<.1){const c=CURVE(A.a),f=mk(A.pool[Math.random()*A.pool.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
  spot()};
 AREA.route1={a:1,pool:[16,19,161,163,187,21,43,56,74]};
@@ -1218,14 +1221,19 @@ function genTown(k){const s=TS[k],id='t_'+k,sd=SIDES[k]||[],hs=HASH(k),G=GYM[k],
  MAPS[id+'_m']={rows:ROOM(9,8,[mat(4,6),['c',4,2,3,1],['b',1,1,2,1],['b',7,1,1,1]]),w:wps(4,6,1,1,id,11,9),np:()=>[Np(id+'_sh',5,1,{sp:['n',2],h:shopH})]};
  if(!s.gym)hn(1,18,9);hn(2,8,15);hn(3,20,15);if(s.gym)MAPS[id+'_g']=gymMaps(k,G)}
 // 道路：兩城鎮之間的蛇形道路（有草叢與訓練家，等級依進度）
-function genRoute(e,n){const [A,a,B,b,need]=e,id=`rt_${A}_${B}`,hs=HASH(id),Lr=lvAt((EB[A]+EB[B])/2+.4),ar=Math.pow(Math.max(.1,(2*Lr-6)/4.8),1/1.35),pool=PL[hs%3];
+function hasSurf(){return S.party.some(m=>m.mv&&m.mv.includes('surf'))}
+function canSwim(){const c=CM();return !!(c&&c.sea)&&(hasSurf()||MAP[S.py]?.[S.px]=='~')}
+const SURFMSG=['前方是一片海域。','隊伍中需要有學會「衝浪」的寶可夢，','才能游過去。'];
+function seaWild(){const A=AREA[CUR];if(!A)return;const c=CURVE(A.a),ids=Object.keys(M).map(Number).filter(i=>M[i]&&M[i].t&&M[i].t.includes('water')&&M[i].x<=120);if(!ids.length)return;const f=mk(ids[Math.random()*ids.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
+function genRoute(e,n){const [A,a,B,b,need]=e,id=`rt_${A}_${B}`,sea=['kinmen','penghu','lienchiang'].includes(B),hs=HASH(id),Lr=lvAt((EB[A]+EB[B])/2+.4),ar=Math.pow(Math.max(.1,(2*Lr-6)/4.8),1/1.35),pool=PL[hs%3];
  AREA[id]={a:ar,pool};const tr=(i,x0,y0,d,m)=>{const c=(hs+i)%6,t=[pool[(hs+i)%6],pool[(hs+i*3+1)%6],pool[(hs+i*5+2)%6]].slice(0,m);return Np(id+'_t'+i,x0,y0,{d,sp:['t',c%3],tr:TR(CL[c],16,t.map((p,j)=>[p,Lr+(j?1:0)]),{c1:CC[c],lose:'我輸了……',after:['路上小心喔！']})})};
- MAPS[id]={n:(n+2)+'號道路',rows:mkMap(16,26,[['.',4,0,6,9],['g',4,3,6,4],['.',4,9,10,5],['g',9,10,5,3],['.',8,14,6,6],['g',8,15,6,3],['.',3,20,8,6],['g',3,22,5,3]],[['E',6,0,2,1],['E',5,25,2,1]]),area:id,
+ MAPS[id]={n:(n+2)+(sea?'號水道':'號道路'),sea,rows:mkMap(16,26,sea?[['.',4,0,8,3],['~',3,3,10,20],['.',3,23,9,3],['.',5,8,2,2],['.',9,14,2,2],['.',6,18,2,1]]:[['.',4,0,6,9],['g',4,3,6,4],['.',4,9,10,5],['g',9,10,5,3],['.',8,14,6,6],['g',8,15,6,3],['.',3,20,8,6],['g',3,22,5,3]],[['E',6,0,2,1],['E',5,25,2,1]]),area:id,
   w:[{x:6,y:0,to:TID(A),tx:spOf(TID(A),a)[0][0],ty:spOf(TID(A),a)[0][1]},{x:7,y:0,to:TID(A),tx:spOf(TID(A),a)[1][0],ty:spOf(TID(A),a)[1][1]},{x:5,y:25,to:TID(B),tx:spOf(TID(B),b)[0][0],ty:spOf(TID(B),b)[0][1]},{x:6,y:25,to:TID(B),tx:spOf(TID(B),b)[1][0],ty:spOf(TID(B),b)[1][1]}],
-  np:()=>[tr(1,7,5,0,2),tr(2,11,12,2,2),tr(3,9,17,1,3)]};
+  np:()=>sea?[]:[tr(1,7,5,0,2),tr(2,11,12,2,2),tr(3,9,17,1,3)]};
  const link=(T,s,to,tx,ty,o)=>etOf(T,s).forEach((p,i)=>MAPS[T].w.push({x:p[0],y:p[1],to,tx:tx+Math.min(i,1),ty,...o}));
- link(TID(A),a,id,6,1,need?{ok:()=>S.badges.length>=need,msg:need==7&&A=='hualien'?['北邊的路尚未開放。','（集滿七枚徽章，才能前往台北挑戰冠軍。）']:['前方的道路被封鎖了。','（需要 '+need+' 枚以上的徽章才能通行）']}:{});
- link(TID(B),b,id,5,24,{})}
+ const bgate={ok:()=>S.badges.length>=need,msg:need==7&&A=='hualien'?['北邊的路尚未開放。','（集滿七枚徽章，才能前往台北挑戰冠軍。）']:['前方的道路被封鎖了。','（需要 '+need+' 枚以上的徽章才能通行）']};
+ link(TID(A),a,id,6,1,sea?{ok:()=>(!need||S.badges.length>=need)&&hasSurf(),msg:()=>(need&&S.badges.length<need)?bgate.msg:SURFMSG}:need?bgate:{});
+ link(TID(B),b,id,5,24,sea?{ok:()=>hasSurf(),msg:()=>SURFMSG}:{})}
 // 組裝：先改既有的兩座城鎮，再生成其餘 20 個縣市與 21 條道路
 MAPS.town.n='新竹縣 竹北市';MAPS.town2.n='新竹市 風城';MAPS.route1.n='1號道路';
 MAPS.town.rows=mkMap(28,22,[['.',3,6,22,13],['.',9,0,10,7],['.',12,19,4,3],['g',5,13,6,4],['~',17,13,5,3]],[['H',4,7,3,3],['D',5,9,1,1],['H',8,7,5,3],['D',10,9,1,1],['H',16,7,5,3],['D',18,9,1,1],['H',13,2,3,3],['D',14,4,1,1],['E',13,21,2,1],['E',9,0,2,1],['L',11,12,5,4]]);MAPS.town.b.push({x:11,y:12,w:5,h:4,k:'lm_hsx'});MAPS.town2.rows=mkMap(28,22,[['.',2,5,24,13],['.',10,0,6,6],['.',25,9,3,3],['~',10,13,5,3]],[['H',3,6,5,3],['D',5,8,1,1],['H',9,6,5,3],['D',11,8,1,1],['H',16,5,5,4],['D',18,8,1,1],['H',3,12,3,3],['D',4,14,1,1],['E',12,0,2,1],['E',27,9,1,3],['L',16,12,5,4]]);MAPS.town2.b.push({x:16,y:12,w:5,h:4,k:'lm_hsc'});MAPS.town2.b.forEach(b=>{if(b.k=='gym'){b.k='gym_hsc';b.f='gym'}});
@@ -1640,7 +1648,7 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
  window.acRender=acRender;
  ac.onclick=()=>{if(acp.style.display=='flex'){acp.style.display='none';return}
   acp.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{acp.style.display='none';f()};acp.appendChild(b)};
-  if(ON.user){const n=document.createElement('div');n.className='nm';n.textContent=ON.nick+'（'+String(ON.user.email||'').replace(ON_MAIL,'')+'）';acp.appendChild(n);add('立即雲端存檔',()=>onUpload(true));add('更改暱稱',onRename);add(S.note?'修改備註（'+S.note+'）':'設定備註',onNote);add('登出',onLogout)}
+  if(ON.user){const n=document.createElement('div');n.className='nm';n.textContent=ON.nick+'（'+String(ON.user.email||'').replace(ON_MAIL,'')+'）';acp.appendChild(n);add('立即雲端存檔',()=>manualSave());add('更改暱稱',onRename);add(S.note?'修改備註（'+S.note+'）':'設定備註',onNote);add('登出',onLogout)}
   acp.style.display='flex'};
  // 聊天
  const inp=ONE('cbi');
@@ -1685,6 +1693,21 @@ async function onUpload(force,quiet){
   await ON.fs.collection('saves').doc(ON.user.uid).set({data:cur,v:VER,t:firebase.firestore.FieldValue.serverTimestamp()});ON.lastUp=cur;
   if(force&&!quiet&&typeof say=='function'&&typeof idle=='function'&&idle())say(['已將進度存到雲端。'])}
  catch(e){console.warn('cloud save failed',e);if(force&&typeof say=='function')say(['雲端存檔失敗：'+onErr(e)])}
+}
+// 手動存檔：顯示「存檔中」並鎖住操作，等雲端回覆寫入完成才顯示「存檔成功」
+async function manualSave(){
+ if(S.saving)return; S.saving=1; S.menu=null; ASV=0; say(['存檔中，請稍後……']);
+ let msg=['存檔成功！'],timer;
+ try{
+  if(!save())throw new Error('local');
+  const cur=localStorage.getItem('rpg2');
+  if(!ON.user||!ON.synced||!ON.fs||!cur)throw new Error('offline');
+  await Promise.race([ON.fs.collection('saves').doc(ON.user.uid).set({data:cur,v:VER,t:firebase.firestore.FieldValue.serverTimestamp()}),
+   new Promise((_,no)=>timer=setTimeout(()=>no(new Error('timeout')),15000))]);
+  ON.lastUp=cur;
+ }catch(e){console.warn('manual save failed',e);
+  msg=e.message=='local'?['存檔失敗：','無法寫入這台裝置。']:e.message=='timeout'?['尚未確認上傳完成。','請檢查網路後再存一次。']:['雲端存檔失敗。','請檢查網路後再存一次。']}
+ clearTimeout(timer); S.saving=0; say(msg);
 }
 async function onLogout(){
  try{await onUpload(true);onPresenceStop()}catch(e){}
@@ -1888,14 +1911,17 @@ function npcTick(now){
 
 // ===== 全台地圖（功能表）：可拖曳／滾輪／雙指縮放；縮小＝城市＋道路連線，放大＝詳細資訊 =====
 const WM_EDGES=(()=>{const E1=[{id:'route1',A:'hsx',B:'hsc',nm:'1號道路',need:0,lv:lvAt(.4)}];
- EG.forEach((e,i)=>E1.push({id:`rt_${e[0]}_${e[2]}`,A:e[0],B:e[2],nm:`${i+2}號道路`,need:e[4]||0,lv:lvAt((EB[e[0]]+EB[e[2]])/2+.4),sea:['kinmen','penghu','lienchiang'].includes(e[2])}));return E1})();
+ EG.forEach((e,i)=>{const sea=['kinmen','penghu','lienchiang'].includes(e[2]);E1.push({id:`rt_${e[0]}_${e[2]}`,A:e[0],B:e[2],nm:`${i+2}號${sea?'水道':'道路'}`,need:e[4]||0,lv:lvAt((EB[e[0]]+EB[e[2]])/2+.4),sea,bow:sea?.05:((i*37)%5-2)*.022})});return E1})();
 // 城市位置（經緯度為示意，北部刻意拉開以免擠在一起）；s=標籤方向 l/r/t/b
 const WM_CITY={hsx:{p:[121.10,24.90],s:'l'},hsc:{p:[120.88,24.72],s:'l'},miaoli:{p:[120.78,24.50],s:'l'},taichung:{p:[120.70,24.18],s:'l'},nantou:{p:[121.02,23.93],s:'r'},kinmen:{p:[118.45,24.45],s:'t'},
  changhua:{p:[120.45,23.95],s:'l'},yunlin:{p:[120.42,23.68],s:'l'},chiayix:{p:[120.30,23.45],s:'l'},chiayic:{p:[120.62,23.25],s:'r'},penghu:{p:[119.60,23.55],s:'t'},tainan:{p:[120.25,22.98],s:'l'},
- kaohsiung:{p:[120.32,22.62],s:'l'},pingtung:{p:[120.72,22.10],s:'r'},taitung:{p:[121.12,22.78],s:'r'},hualien:{p:[121.50,23.98],s:'r'},yilan:{p:[121.68,24.72],s:'r'},keelung:{p:[121.82,25.14],s:'r'},
+ kaohsiung:{p:[120.32,22.62],s:'l'},pingtung:{p:[120.80,22.12],s:'r'},taitung:{p:[121.12,22.78],s:'r'},hualien:{p:[121.50,23.98],s:'r'},yilan:{p:[121.68,24.72],s:'r'},keelung:{p:[121.82,25.14],s:'r'},
  lienchiang:{p:[119.98,26.12],s:'t'},taipei:{p:[121.58,25.10],s:'t'},newtaipei:{p:[121.42,24.99],s:'b'},taoyuan:{p:[121.26,24.93],s:'t'}};
-const WM_COAST=[[121.54,25.30],[121.75,25.28],[122.00,25.00],[121.93,24.65],[121.85,24.45],[121.65,24.10],[121.62,23.80],[121.50,23.50],[121.40,23.10],[121.20,22.75],[120.90,22.35],[120.85,21.95],[120.75,21.90],[120.70,22.05],[120.65,22.35],[120.55,22.55],[120.28,22.55],[120.18,22.80],[120.10,23.10],[120.05,23.40],[120.12,23.65],[120.20,23.90],[120.35,24.10],[120.50,24.25],[120.62,24.45],[120.70,24.65],[120.85,24.85],[121.00,25.00],[121.25,25.10],[121.40,25.18]];
-const WM_ISL=[[119.58,23.55,.17,.1],[119.50,23.65,.1,.07],[118.38,24.45,.2,.09],[119.95,26.15,.1,.07],[119.99,26.20,.07,.05]];
+const WM_COAST=[[121.54,25.30],[121.75,25.27],[121.92,25.13],[122.00,25.00],[121.93,24.85],[121.87,24.60],[121.78,24.30],[121.70,24.15],[121.63,23.98],[121.55,23.65],[121.45,23.35],[121.38,23.10],[121.28,22.90],[121.17,22.75],[121.00,22.60],[120.90,22.35],[120.86,22.05],[120.85,21.90],[120.74,21.95],[120.70,22.20],[120.62,22.38],[120.50,22.47],[120.37,22.52],[120.28,22.56],[120.24,22.72],[120.17,22.92],[120.10,23.10],[120.08,23.25],[120.12,23.37],[120.14,23.55],[120.17,23.72],[120.20,23.85],[120.33,23.98],[120.42,24.12],[120.52,24.30],[120.60,24.43],[120.70,24.62],[120.82,24.76],[120.95,24.85],[121.05,25.00],[121.20,25.10],[121.38,25.14],[121.45,25.22]];
+const WM_ISL=[[118.38,24.45,.17,.07,-.15],[118.30,24.42,.06,.04,0],[118.24,24.40,.05,.04,0],[119.60,23.57,.10,.07,-.3],[119.52,23.66,.05,.04,0],[119.65,23.68,.05,.03,0],[119.50,23.55,.04,.03,0],[119.58,23.46,.04,.03,0],[119.68,23.50,.04,.03,0],[119.95,26.15,.07,.04,-.3],[120.00,26.20,.06,.04,0],[119.93,26.22,.03,.02,0],[120.05,26.16,.03,.02,0],[121.93,24.85,.03,.03,0],[121.50,22.66,.04,.03,0],[121.55,22.05,.05,.04,0],[120.37,22.34,.03,.03,0]];
+const WM_R1=[[121.55,24.5],[121.35,24.2],[121.15,23.8],[121.0,23.3],[120.95,22.8],[120.85,22.3]],WM_R2=[[121.25,24.75],[121.05,24.45],[120.95,24.1],[120.88,23.6],[120.82,23.3]];
+const WM_RIV=[[[121.05,23.85],[120.80,23.85],[120.5,23.85],[120.2,23.88]],[[120.85,23.2],[120.7,22.9],[120.55,22.6],[120.42,22.5]],[[121.35,24.8],[121.40,25.0],[121.42,25.17]],[[121.15,24.25],[120.85,24.25],[120.6,24.38]]];
+const WM_PEAK=[['玉山',120.96,23.47],['雪山',121.24,24.38],['阿里山',120.80,23.50]];
 const WM_CITYKEYS=Object.keys(WM_CITY),WM_CBADGE={hsc:0,miaoli:1,taichung:2,tainan:3,kaohsiung:4,pingtung:5,hualien:6,taipei:7};
 const wmProj=(lon,lat)=>[(lon-118)*91,(26.4-lat)*100];
 const wmName=k=>k=='hsx'?MAPS.town.n:k=='hsc'?MAPS.town2.n:TS[k].n,wmShort=k=>wmName(k).split(' ')[0],wmDist=k=>(wmName(k).split(' ')[1]||'');
@@ -1935,7 +1961,7 @@ function wmLoop(){if(!WM.open)return;wmDraw();requestAnimationFrame(wmLoop)}
 const wmXY=(lon,lat)=>{const[x,y]=wmProj(lon,lat),{w,h}=wmSize(),s=wmScale();return[w/2+(x-WM.cx)*s,h/2+(y-WM.cy)*s]};
 function wmTap(p){let best=null,bd=22;
  WM_CITYKEYS.forEach(k=>{const q=wmXY(...WM_CITY[k].p),d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<bd){bd=d;best={k}}});
- if(!best){bd=10;WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*t-p.x,a[1]+dy*t-p.y);if(d<bd){bd=d;best={e}}})}
+ if(!best){bd=10;WM_EDGES.forEach(e=>{const P=wmPath(e);for(let i=0;i<16;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*t-p.x,a[1]+dy*t-p.y);if(d<bd){bd=d;best={e}}}})}
  WM.sel=best}
 function wmInfo(){const el=E('wmi'),s=WM.sel;if(!s){el.style.display='none';return}
  const own=S.badges||[],nb=own.length;let h='';
@@ -1943,38 +1969,66 @@ function wmInfo(){const el=E('wmi'),s=WM.sel;if(!s){el.style.display='none';retu
   if(idx!=null){const g=BDG[idx],got=own.includes(g[0]);h+=`<br>道館：${k=='hsc'?'風子':GYM[k].lead} 館主　${g[0]}　${got?'✔ 已取得':'尚未取得'}`}
   const cn=WM_EDGES.filter(e=>e.A==k||e.B==k).map(e=>`${e.nm}→${wmShort(e.A==k?e.B:e.A)}`);h+=`<br>連接：${cn.join('、')||'無'}`;
   const tip=k=='hsx'?'這裡是環島旅程的起點。':TS[k]?.tip?.[0];if(tip)h+=`<br><span style="color:#777">${tip}</span>`}
- else{const e=s.e,lock=e.need&&nb<e.need,here=wmLoc()?.e==e;h=`<b>${e.nm}</b>${here?'　<span style="color:#d23a3a">● 你在這裡</span>':''}<br>${wmName(e.A)} ⇄ ${wmName(e.B)}<br>推薦等級 約 Lv${e.lv}${e.need?`　通行條件：${e.need} 枚徽章（${lock?'尚未達成，目前 '+nb+' 枚':'已達成'}）`:'　可自由通行'}${e.sea?'<br><span style="color:#777">（離島航線）</span>':''}`}
+ else{const e=s.e,lock=e.need&&nb<e.need,here=wmLoc()?.e==e;h=`<b>${e.nm}</b>${here?'　<span style="color:#d23a3a">● 你在這裡</span>':''}<br>${wmName(e.A)} ⇄ ${wmName(e.B)}<br>推薦等級 約 Lv${e.lv}${e.need?`　通行條件：${e.need} 枚徽章（${lock?'尚未達成，目前 '+nb+' 枚':'已達成'}）`:'　可自由通行'}${e.sea?'<br><span style="color:#2f6fa8">🌊 水道：隊伍中需要有學會「衝浪」的寶可夢才能游過去（'+(hasSurf()?'目前已具備':'目前尚未具備')+'）</span>':''}`}
  el.innerHTML=h;el.style.display='block'}
+function wmSm(g,P){const n=P.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s0=m(P[n-1],P[0]);g.moveTo(s0[0],s0[1]);for(let i=0;i<n;i++){const c=P[i],e=m(P[i],P[(i+1)%n]);g.quadraticCurveTo(c[0],c[1],e[0],e[1])}g.closePath()}
+function wmInPoly(lo,la,P){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>la)!=(b[1]>la)&&lo<(b[0]-a[0])*(la-a[1])/(b[1]-a[1])+a[0])r=!r}return r}
+function wmPath(e){const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,o=len*(e.bow||0),cx=(a[0]+b[0])/2-dy/len*o,cy=(a[1]+b[1])/2+dx/len*o,P=[];for(let i=0;i<=16;i++){const f=i/16,q=1-f;P.push([q*q*a[0]+2*q*f*cx+f*f*b[0],q*q*a[1]+2*q*f*cy+f*f*b[1]])}return P}
+function wmIsl(g,s){WM_ISL.forEach(([lo,la,rx,ry,rt])=>{const[x,y]=wmXY(lo,la);g.beginPath();g.ellipse(x,y,Math.max(6,rx*91*s),Math.max(4,ry*100*s),rt||0,0,7)})}
+function wmBase(g,w,h,s,Z,t){
+ const u=Z,sq=Math.sqrt(u),grd=g.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#cfe9f6');grd.addColorStop(1,'#a6d0e8');g.fillStyle=grd;g.fillRect(0,0,w,h);
+ const coast=WM_COAST.map(p=>wmXY(...p));
+ g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.font='10px sans-serif';g.fillStyle='rgba(60,90,120,.55)';g.textAlign='left';g.textBaseline='top';
+ for(let lo=118;lo<=123;lo++){const[x]=wmXY(lo,25);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();if(Z>=1.8)g.fillText(lo+'°E',x+2,2)}
+ for(let la=22;la<=26;la++){const[,y]=wmXY(120,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();if(Z>=1.8)g.fillText(la+'°N',2,y+2)}
+ // 海浪紋
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.2;g.lineCap='round';
+ for(let la=21.7;la<26.5;la+=.3)for(let lo=118+(Math.round(la*10)%2)*.2;lo<122.5;lo+=.4){const[x,y]=wmXY(lo,la);if(x<-10||x>w+10||y<-10||y>h+10||wmInPoly(lo,la,WM_COAST))continue;const k=Math.min(1.6,.8+.3*sq),o=Math.sin(t/700+lo*9)*1.2;g.beginPath();g.moveTo(x-5*k,y);g.quadraticCurveTo(x-2.5*k,y-2.5*k+o,x,y);g.quadraticCurveTo(x+2.5*k,y+2.5*k-o,x+5*k,y);g.stroke()}
+ g.lineCap='butt';
+ // 淺海光暈
+ [[18,.14],[11,.2],[5,.28]].forEach(([lw,al])=>{g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=lw*Math.min(2,sq);g.lineJoin='round';g.beginPath();wmSm(g,coast);g.stroke();wmIsl(g,s);g.stroke()});
+ // 陸地
+ g.fillStyle='#dfe8b2';g.beginPath();wmSm(g,coast);g.fill();wmIsl(g,s);g.fill();
+ g.save();g.beginPath();wmSm(g,coast);g.clip();
+ g.lineCap='round';g.lineJoin='round';
+ [[WM_R1,.26,.5],[WM_R2,.18,.38]].forEach(([R,wd,al])=>{g.strokeStyle=`rgba(176,152,96,${al})`;g.lineWidth=wd*91*s;g.beginPath();R.forEach((q,i)=>{const[x,y]=wmXY(...q);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+ g.lineCap='butt';g.strokeStyle='#8cc6e6';g.lineWidth=Math.max(1.2,1.1*sq);
+ WM_RIV.forEach(R=>{const Q=R.map(q=>wmXY(...q));g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length-1;i++){const m=[(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2];g.quadraticCurveTo(Q[i][0],Q[i][1],m[0],m[1])}g.lineTo(Q[Q.length-1][0],Q[Q.length-1][1]);g.stroke()});
+ {const[x,y]=wmXY(120.91,23.86);g.fillStyle='#8cc6e6';g.beginPath();g.ellipse(x,y,Math.max(2,.03*91*s),Math.max(1.5,.025*100*s),0,0,7);g.fill()}
+ const peak=(lo,la,sz)=>{const[x,y]=wmXY(lo,la);g.fillStyle='#a8905c';g.beginPath();g.moveTo(x-sz,y+sz*.55);g.lineTo(x,y-sz);g.lineTo(x+sz,y+sz*.55);g.closePath();g.fill();g.fillStyle='#cdb882';g.beginPath();g.moveTo(x,y-sz);g.lineTo(x+sz,y+sz*.55);g.lineTo(x+sz*.1,y+sz*.55);g.closePath();g.fill()};
+ [WM_R1,WM_R2].forEach((R,ri)=>{for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(len/.075));for(let k=0;k<=n;k++){const f=k/n,jx=Math.sin((i*7+k*3+ri)*12.9)*.035,jy=Math.cos((i*5+k*11+ri)*7.7)*.03;peak(a[0]+(b[0]-a[0])*f+jx,a[1]+(b[1]-a[1])*f+jy,Math.min(9,2.4+1.6*sq*(ri?.8:1)))}}});
+ g.restore();
+ g.strokeStyle='#8e8a58';g.lineWidth=1.8;g.beginPath();wmSm(g,coast);g.stroke();wmIsl(g,s);g.stroke();
+ if(Z>=2.2){g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='top';g.lineWidth=3;WM_PEAK.forEach(([n,lo,la])=>{const[x,y]=wmXY(lo,la);g.strokeStyle='#fff';g.strokeText('▲'+n,x,y+8);g.fillStyle='#6b5a30';g.fillText('▲'+n,x,y+8)})}
+ // 海域名稱
+ g.textBaseline='middle';g.textAlign='center';g.font=`italic bold ${Math.round(11+4*sq)}px sans-serif`;g.fillStyle='rgba(60,105,150,.55)';
+ [['台 灣 海 峽',119.25,24.55],['太 平 洋',122.0,23.5],['巴 士 海 峽',120.9,21.78],['東 海',121.4,25.75]].forEach(([n,lo,la])=>{const[x,y]=wmXY(lo,la);g.fillText(n,x,y)})}
+function wmCompass(g,x,y){g.save();g.translate(x,y);g.fillStyle='rgba(255,253,242,.92)';g.strokeStyle='#26283a';g.lineWidth=1.5;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.stroke();g.fillStyle='#d23a3a';g.beginPath();g.moveTo(0,-17);g.lineTo(5,0);g.lineTo(-5,0);g.closePath();g.fill();g.fillStyle='#26283a';g.beginPath();g.moveTo(0,17);g.lineTo(5,0);g.lineTo(-5,0);g.closePath();g.fill();g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('北',0,-28);g.restore()}
 function wmDraw(){const c=E('wmc'),dpr=devicePixelRatio||1,{w,h}=wmSize();if(c.width!=Math.round(w*dpr)||c.height!=Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const s=wmScale(),Z=WM.z,t=performance.now();
  E('wmt').textContent=Z<1.8?'縮小：城市與道路連線　（拖曳移動・滾輪／雙指縮放・點城市或道路看資訊）':Z<3.5?'中等：顯示道路名稱　（放大看詳細資訊）':'放大：詳細資訊';
- const grd=g.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#d6ecf7');grd.addColorStop(1,'#bcdcee');g.fillStyle=grd;g.fillRect(0,0,w,h);
- // 經緯線
- g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.font='10px sans-serif';g.fillStyle='rgba(60,90,120,.55)';g.textAlign='left';g.textBaseline='top';
- for(let lo=118;lo<=123;lo++){const[x]=wmXY(lo,25);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();if(Z>=1.8)g.fillText(lo+'°E',x+2,2)}
- for(let la=22;la<=26;la++){const[,y]=wmXY(120,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();if(Z>=1.8)g.fillText(la+'°N',2,y+2)}
- // 陸地
- g.lineJoin='round';g.fillStyle='#ece4c4';g.strokeStyle='#a89a64';g.lineWidth=1.5;g.beginPath();WM_COAST.forEach((p,i)=>{const[x,y]=wmXY(...p);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.stroke();
- WM_ISL.forEach(([lo,la,rx,ry])=>{const[x,y]=wmXY(lo,la);g.beginPath();g.ellipse(x,y,rx*91*s,ry*100*s,-.3,0,7);g.fill();g.stroke()});
- // 中央山脈（淡）
- g.strokeStyle='rgba(150,130,80,.35)';g.lineWidth=Math.max(3,9*s/Math.max(1,wmFitS()));g.lineCap='round';g.beginPath();[[121.3,24.9],[121.2,24.4],[121.05,23.9],[120.95,23.3],[120.9,22.7],[120.85,22.2]].forEach((p,i)=>{const[x,y]=wmXY(...p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineCap='butt';
+ wmBase(g,w,h,s,Z,t);
  const own=S.badges||[],nb=own.length,L=wmLoc();
  // 道路
- WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),lock=e.need&&nb<e.need,sel=WM.sel&&WM.sel.e==e,lw=Math.max(2.5,Math.min(9,2.2*Math.sqrt(Z)+1));
-  g.lineCap='round';g.setLineDash(e.sea?[lw*1.6,lw*1.4]:[]);
-  g.strokeStyle=sel?'#d23a3a':lock?'#7a6a6a':'#8a5a24';g.lineWidth=lw+2.4;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
-  g.strokeStyle=sel?'#ffd0d0':e.sea?'#bfe0ff':lock?'#c8bcbc':'#f6dca0';g.lineWidth=lw;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([]);g.lineCap='butt'});
+ const lw=Math.max(2.5,Math.min(9,2.2*Math.sqrt(Z)+1)),lockOf=e=>(e.need&&nb<e.need)||(e.sea&&!hasSurf());
+ WM_EDGES.forEach(e=>{const P=wmPath(e),lock=lockOf(e),sel=WM.sel&&WM.sel.e==e,tr=()=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
+  g.lineCap='round';g.lineJoin='round';
+  if(e.sea){g.setLineDash([lw*1.5,lw*1.2]);g.strokeStyle=sel?'#d23a3a':lock?'#6a7a8a':'#2f6fa8';g.lineWidth=lw+2;tr();g.stroke();g.strokeStyle=sel?'#ffd0d0':lock?'#c8d0d8':'#e4f5ff';g.lineWidth=lw-.4;tr();g.stroke();g.setLineDash([])}
+  else{g.strokeStyle=sel?'#d23a3a':lock?'#7a6a6a':'#8a5a24';g.lineWidth=lw+2.4;tr();g.stroke();g.strokeStyle=sel?'#ffd0d0':lock?'#c8bcbc':'#f6dca0';g.lineWidth=lw;tr();g.stroke();if(Z>=2.2){g.setLineDash([lw*.9,lw*1.1]);g.strokeStyle=lock?'#a89a9a':'#fff7d8';g.lineWidth=Math.max(1,lw*.16);tr();g.stroke();g.setLineDash([])}}
+  g.lineCap='butt'});
  // 道路標示
- WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(a[0]-b[0],a[1]-b[1]),lock=e.need&&nb<e.need,num=e.nm.replace('號道路','');
+ WM_EDGES.forEach(e=>{const P=wmPath(e),m=P[8],len=Math.hypot(P[0][0]-P[16][0],P[0][1]-P[16][1]),bl=e.need&&nb<e.need,sl=e.sea&&!hasSurf(),lock=bl||sl,num=e.nm.replace(/號(道路|水道)/,'');
   g.textAlign='center';g.textBaseline='middle';
-  if(Z<1.8){if(len<16)return;g.fillStyle=lock?'#8a7a7a':'#fff';g.strokeStyle=lock?'#6a5a5a':'#8a5a24';g.lineWidth=1.5;g.beginPath();g.arc(mx,my,6.5,0,7);g.fill();g.stroke();g.fillStyle=lock?'#fff':'#5a3a10';g.font='bold 8px sans-serif';g.fillText(num,mx,my+.5);return}
-  let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang>Math.PI/2||ang<-Math.PI/2)ang+=Math.PI;
-  const lab=Z>=3.5?`${e.nm}${lock?` 🔒${e.need}枚`:''}　推薦Lv${e.lv}`:e.nm;g.save();g.translate(mx,my);g.rotate(ang);g.font=`bold ${Z>=3.5?11:10}px sans-serif`;const tw=g.measureText(lab).width+10;
-  g.fillStyle=lock?'rgba(110,96,96,.92)':'rgba(255,248,224,.95)';g.strokeStyle=lock?'#4a3a3a':'#8a5a24';g.lineWidth=1;g.beginPath();g.roundRect(-tw/2,-8,tw,16,8);g.fill();g.stroke();g.fillStyle=lock?'#fff':'#5a3a10';g.fillText(lab,0,.5);g.restore()});
+  if(e.sea){g.font='13px sans-serif';g.fillStyle='#000';g.fillText('⛵',P[4][0],P[4][1]-4+Math.sin(t/400)*1.5)}
+  if(Z<1.8){if(len<16)return;g.fillStyle=lock?'#8a7a7a':e.sea?'#e4f5ff':'#fff';g.strokeStyle=lock?'#6a5a5a':e.sea?'#2f6fa8':'#8a5a24';g.lineWidth=1.5;g.beginPath();g.arc(m[0],m[1],6.5,0,7);g.fill();g.stroke();g.fillStyle=lock?'#fff':e.sea?'#1c4a78':'#5a3a10';g.font='bold 8px sans-serif';g.fillText(num,m[0],m[1]+.5);return}
+  let ang=Math.atan2(P[9][1]-P[7][1],P[9][0]-P[7][0]);if(ang>Math.PI/2||ang<-Math.PI/2)ang+=Math.PI;
+  const lab=Z>=3.5?`${e.nm}${bl?` 🔒${e.need}枚`:''}${e.sea?(sl?' 🔒需衝浪':' 🌊'):''}　推薦Lv${e.lv}`:e.nm;g.save();g.translate(m[0],m[1]);g.rotate(ang);g.font=`bold ${Z>=3.5?11:10}px sans-serif`;const tw=g.measureText(lab).width+10;
+  g.fillStyle=lock?'rgba(110,96,96,.92)':e.sea?'rgba(228,245,255,.95)':'rgba(255,248,224,.95)';g.strokeStyle=lock?'#4a3a3a':e.sea?'#2f6fa8':'#8a5a24';g.lineWidth=1;g.beginPath();g.roundRect(-tw/2,-8,tw,16,8);g.fill();g.stroke();g.fillStyle=lock?'#fff':e.sea?'#1c4a78':'#5a3a10';g.fillText(lab,0,.5);g.restore()});
  // 城市
  const R=Math.max(5,Math.min(12,4.5*Math.sqrt(Z)+2));
  WM_CITYKEYS.forEach(k=>{const[x,y]=wmXY(...WM_CITY[k].p),gi=WM_CBADGE[k],got=gi!=null&&own.includes(BDG[gi][0]),sel=WM.sel&&WM.sel.k==k;
   if(sel){g.strokeStyle='#d23a3a';g.lineWidth=3;g.beginPath();g.arc(x,y,R+5,0,7);g.stroke()}
+  g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.arc(x+1.5,y+2.5,R+1,0,7);g.fill();
   g.fillStyle='#fff';g.strokeStyle='#26283a';g.lineWidth=2;
   if(gi!=null){g.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.55:R*1.25,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle=got?'#ffd23a':'#fff';g.fill();g.stroke()}
   else{g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#e8603a';g.beginPath();g.arc(x,y,R*.45,0,7);g.fill()}
@@ -1987,12 +2041,19 @@ function wmDraw(){const c=E('wmc'),dpr=devicePixelRatio||1,{w,h}=wmSize();if(c.w
   g.fillStyle='rgba(255,255,255,.88)';g.strokeStyle='rgba(38,40,58,.55)';g.lineWidth=1;g.beginPath();g.roundRect(bx,by,bw,bh,5);g.fill();g.stroke();
   g.textAlign='center';lines.forEach((tx,i)=>{g.font=(i?`${fs-2}px`:`bold ${fs}px`)+' sans-serif';g.fillStyle=i==0?'#1a1d33':i==2?'#9a6a00':'#555';g.fillText(tx,bx+bw/2,by+2+lh*i+lh/2)})});
  // 玩家位置
- if(L){let p;if(L.k)p=wmXY(...WM_CITY[L.k].p);else{const a=wmXY(...WM_CITY[L.e.A].p),b=wmXY(...WM_CITY[L.e.B].p);p=[(a[0]+b[0])/2,(a[1]+b[1])/2]}
+ if(L){let p;if(L.k)p=wmXY(...WM_CITY[L.k].p);else{p=wmPath(L.e)[8]}
   const bob=Math.sin(t/260)*3;g.fillStyle='rgba(210,58,58,.25)';g.beginPath();g.arc(p[0],p[1],R+6+Math.sin(t/300)*3,0,7);g.fill();
   g.fillStyle='#d23a3a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(p[0],p[1]-R-3+bob);g.lineTo(p[0]-7,p[1]-R-17+bob);g.lineTo(p[0]+7,p[1]-R-17+bob);g.closePath();g.fill();g.stroke();
   if(Z>=1.8){g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle='#fff';g.strokeText('你在這裡',p[0],p[1]-R-19+bob);g.fillStyle='#d23a3a';g.fillText('你在這裡',p[0],p[1]-R-19+bob)}}
  // 圖例
- g.textAlign='left';g.textBaseline='top';g.font='10px sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.fillRect(6,6,232,15);g.fillStyle='#444';g.fillText('★ 道館城市（金色＝已取得徽章）　● 一般城市',9,9);
+ {const lx=8,ly=8;g.fillStyle='rgba(255,253,242,.92)';g.strokeStyle='#c9c3a6';g.lineWidth=1.5;g.beginPath();g.roundRect(lx,ly,184,68,8);g.fill();g.stroke();
+  g.font='11px sans-serif';g.textAlign='left';g.textBaseline='middle';
+  const row=(i,fn,tx)=>{const y=ly+11+i*15;fn(lx+14,y);g.fillStyle='#333';g.fillText(tx,lx+30,y)};
+  row(0,(x,y)=>{g.beginPath();for(let i=0;i<10;i++){const r=i%2?3:7,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle='#ffd23a';g.fill();g.strokeStyle='#26283a';g.lineWidth=1.2;g.stroke()},'道館城市（金色＝已得徽章）');
+  row(1,(x,y)=>{g.beginPath();g.arc(x,y,5,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#26283a';g.lineWidth=1.5;g.stroke();g.fillStyle='#e8603a';g.beginPath();g.arc(x,y,2.2,0,7);g.fill()},'一般城市');
+  row(2,(x,y)=>{g.lineCap='round';g.strokeStyle='#8a5a24';g.lineWidth=5;g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.stroke();g.strokeStyle='#f6dca0';g.lineWidth=3;g.stroke();g.lineCap='butt'},'道路');
+  row(3,(x,y)=>{g.setLineDash([4,3]);g.strokeStyle='#2f6fa8';g.lineWidth=4;g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.stroke();g.strokeStyle='#e4f5ff';g.lineWidth=2.4;g.stroke();g.setLineDash([])},'水道（需會衝浪的寶可夢）')}
+ wmCompass(g,w-34,46);g.strokeStyle='#26283a';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3);
  wmInfo()}
 
 </script>
