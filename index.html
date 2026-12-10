@@ -557,6 +557,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261210q',t:['存檔改為「先存本機、背景上傳雲端」：按存檔立即完成並顯示「存檔成功」，雲端上傳改在背景進行（左上角小提示顯示結果，失敗會自動重試）','主角位置存檔修正：換地圖立即存檔、走動停下 1.5 秒後自動存檔，不再只靠每分鐘一次，避免閃退或被系統關閉後位置回到舊處']},
  {v:'20261210p',t:['全台地圖大幅改版：更精細的台灣海岸線、山脈與河流、澎湖／金門／馬祖等離島、海域名稱、指北針與圖例；道路改為彎曲路線','離島航線改稱「水道」（例如 5號水道），隊伍中要有學會「衝浪」的寶可夢才能游過去；水道上會遇到野生的水系寶可夢','戰鬥結束後不再顯示「我方共獲得 X 點經驗值」，直接逐一列出各參戰寶可夢獲得的經驗']},
  {v:'20261210o',t:['手動存檔：先顯示「存檔中，請稍後」，確認資料上傳雲端後才顯示「存檔成功」；上傳失敗或逾時會另外提示']},
  {v:'20261210n',t:['訓練家的視線距離改為每人各不相同（1~5 格）']},
@@ -1366,7 +1367,13 @@ E('cc').addEventListener('input',e=>{const t=e.target;if(CRT&&t.type=='color'){C
 const _d7=draw;draw=function(){_d7();if(S.pl)OPDONE=0;if(!S.title&&!S.pl&&!S.dxo&&!S.battle&&!S.intro&&READY&&!CRT&&!(typeof ON!='undefined'&&ON.gate&&ON.gate())){OPDONE?openCreator(false):openingStart()}};
 // --- 本機存檔：換地圖/定時/離開頁面自動存；設定裡可匯出匯入 ---
 // 自動存檔：每 60 秒一次（戰鬥／進化動畫中不存）；也可在功能表按「儲存」手動存檔
-let ASV=0;const autoSave=()=>{try{if(!S.title&&!S.battle&&!S.evo&&S.pl){save();ASV=performance.now()}}catch(e){}};setInterval(autoSave,60000);
+let ASV=0,ASVT='已自動存檔',ASVD=2200;const toast=(t,d)=>{ASVT=t;ASVD=d||2200;ASV=performance.now()};
+const autoSave=()=>{try{if(!S.title&&!S.battle&&!S.evo&&S.pl){save();toast('已自動存檔')}}catch(e){}};setInterval(autoSave,60000);
+// 位置存檔：換地圖立即存；走動後停下 1.5 秒存（戰鬥／進化中等結束再存），避免閃退或被系統關閉時角色位置回到舊的地方
+let PD=0;const posDirty=()=>{PD=performance.now()||1};
+{const _st=step;step=function(k){const x0=S.px,y0=S.py,m0=S.map;_st(k);if(S.px!=x0||S.py!=y0||S.map!=m0)posDirty()}}
+{const _lm=loadMap;loadMap=function(...a){_lm(...a);if(!S.title&&S.pl){PD=0;if(!S.battle&&!S.evo){try{save()}catch(e){}}else posDirty()}}}
+setInterval(()=>{if(PD&&performance.now()-PD>1500&&!S.title&&!S.battle&&!S.evo&&S.pl){PD=0;try{save()}catch(e){}}},700);
 addEventListener('beforeunload',()=>{try{if(S.pl)save()}catch(e){}});document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&S.pl&&!S.battle)save()}catch(e){}});
 tap(E('s_exp'),()=>{try{save()}catch(e){}const b=new Blob([localStorage.getItem('rpg2')||'{}'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pokemon-save.json';document.body.appendChild(a);a.click();a.remove()});
 tap(E('s_imp'),()=>E('s_file').click());
@@ -1694,20 +1701,25 @@ async function onUpload(force,quiet){
   if(force&&!quiet&&typeof say=='function'&&typeof idle=='function'&&idle())say(['已將進度存到雲端。'])}
  catch(e){console.warn('cloud save failed',e);if(force&&typeof say=='function')say(['雲端存檔失敗：'+onErr(e)])}
 }
-// 手動存檔：顯示「存檔中」並鎖住操作，等雲端回覆寫入完成才顯示「存檔成功」
+// 手動存檔：先存到本機（立即完成），再於背景上傳雲端；上傳結果以左上角小提示顯示，失敗會每 15 秒自動重試
 async function manualSave(){
- if(S.saving)return; S.saving=1; S.menu=null; ASV=0; say(['存檔中，請稍後……']);
- let msg=['存檔成功！'],timer;
+ if(S.saving)return;S.menu=null;
+ if(!save()){say(['存檔失敗：','無法寫入這台裝置。']);return}
+ PD=0;const online=!!(ON.user&&ON.synced&&ON.fs);
+ say(online?['存檔成功！','（已存到本機，雲端在背景上傳中）']:['存檔成功！','（已存到本機）']);
+ if(online)cloudPush()
+}
+async function cloudPush(){
+ if(ON.pushing){ON.again=1;return}
+ const cur=localStorage.getItem('rpg2');if(!cur||!ON.user||!ON.synced||!ON.fs||window.NOSAVE)return;
+ ON.pushing=1;let timer;toast('雲端上傳中…',60000);
  try{
-  if(!save())throw new Error('local');
-  const cur=localStorage.getItem('rpg2');
-  if(!ON.user||!ON.synced||!ON.fs||!cur)throw new Error('offline');
   await Promise.race([ON.fs.collection('saves').doc(ON.user.uid).set({data:cur,v:VER,t:firebase.firestore.FieldValue.serverTimestamp()}),
-   new Promise((_,no)=>timer=setTimeout(()=>no(new Error('timeout')),15000))]);
-  ON.lastUp=cur;
- }catch(e){console.warn('manual save failed',e);
-  msg=e.message=='local'?['存檔失敗：','無法寫入這台裝置。']:e.message=='timeout'?['尚未確認上傳完成。','請檢查網路後再存一次。']:['雲端存檔失敗。','請檢查網路後再存一次。']}
- clearTimeout(timer); S.saving=0; say(msg);
+   new Promise((_,no)=>timer=setTimeout(()=>no(new Error('timeout')),20000))]);
+  ON.lastUp=cur;toast('雲端同步完成',2200)
+ }catch(e){console.warn('background cloud save failed',e);toast('雲端上傳失敗，稍後自動重試',3500)}
+ clearTimeout(timer);ON.pushing=0;
+ if(ON.again){ON.again=0;onUpload(false)}
 }
 async function onLogout(){
  try{await onUpload(true);onPresenceStop()}catch(e){}
@@ -1874,7 +1886,7 @@ function evoDraw(){const E=S.evo,t=performance.now()-E.t0;if(t>=EVO_MS){evoFinis
  tx(`${sec}`,W-10,109,'#888','7px '+FF,'right');
  return true}
 {const _dE=draw;draw=function(){try{npcTick(performance.now())}catch(e){console.error(e)}if(S.evo){x.clearRect(0,0,LW,144);if(evoDraw())return;}_dE();
- if(ASV&&!S.evo&&!S.title){const d=performance.now()-ASV;if(d<2200){x.save();x.globalAlpha=Math.min(1,(2200-d)/500);x.font='6px '+FF;x.textBaseline='top';const w=x.measureText('已自動存檔').width+8,X=3;x.fillStyle='rgba(20,24,40,.72)';x.beginPath();x.roundRect(X,3,w,10,3);x.fill();x.fillStyle='#bfe8ff';x.textAlign='center';x.fillText('已自動存檔',X+w/2,5.2);x.restore()}}}}
+ if(ASV&&!S.evo&&!S.title){const d=performance.now()-ASV;if(d<ASVD){x.save();x.globalAlpha=Math.min(1,(ASVD-d)/500);x.font='6px '+FF;x.textBaseline='top';const w=x.measureText(ASVT).width+8,X=3;x.fillStyle='rgba(20,24,40,.72)';x.beginPath();x.roundRect(X,3,w,10,3);x.fill();x.fillStyle='#bfe8ff';x.textAlign='center';x.fillText(ASVT,X+w/2,5.2);x.restore()}}}}
 
 
 // ===== NPC 行為：一般村民「直線來回／繞圈」巡邏（不會挑戰玩家）；訓練家「東張西望」（視線掃到玩家就挑戰）=====
