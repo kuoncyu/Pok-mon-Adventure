@@ -557,6 +557,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+  {v:'20261210q',t:['新增「拍照」：走到各縣市的特色建築前面對它按 A，會先聽到建築簡介，接著可以選擇拍照','拍照模式：視野會拉遠，可用搖桿自由走動、找角度跟建築合影；按 A 拍照、B 離開；拍完可預覽，選「收進相簿」或「重拍」','選單新增「相簿」：瀏覽、放大、下載、刪除照片，並顯示已拍過幾個地標（照片存在這台裝置的瀏覽器，不會跟著雲端存檔）']},
  {v:'20261210q',t:['存檔改為「先存本機、背景上傳雲端」：按存檔立即完成並顯示「存檔成功」，雲端上傳改在背景進行（左上角小提示顯示結果，失敗會自動重試）','主角位置存檔修正：換地圖立即存檔、走動停下 1.5 秒後自動存檔，不再只靠每分鐘一次，避免閃退或被系統關閉後位置回到舊處']},
  {v:'20261210p',t:['全台地圖大幅改版：更精細的台灣海岸線、山脈與河流、澎湖／金門／馬祖等離島、海域名稱、指北針與圖例；道路改為彎曲路線','離島航線改稱「水道」（例如 5號水道），隊伍中要有學會「衝浪」的寶可夢才能游過去；水道上會遇到野生的水系寶可夢','戰鬥結束後不再顯示「我方共獲得 X 點經驗值」，直接逐一列出各參戰寶可夢獲得的經驗']},
  {v:'20261210o',t:['手動存檔：先顯示「存檔中，請稍後」，確認資料上傳雲端後才顯示「存檔成功」；上傳失敗或逾時會另外提示']},
@@ -809,10 +810,10 @@ function talk(n){const f=S.starter,N=NPC.find(o=>o.id==n);
  if(n=='prof'){if(!f)say(STORY.profIntro,()=>menu(PK.st.map(i=>M[i].n),6,6,60,i=>{const id=PK.st[i];S.party.push(mk(id,5));S.dex[id]=2;S.starter=1;S.balls=5;S.pots=3;S.inv2={berry:2,charm:1};say([M[id].n+'成為了你的夥伴！','拿著精靈球和傷藥，去草叢捕捉精靈吧。'])}));
   else{heal();say(['來，讓夥伴們休息一下吧。','（體力全部恢復了！）',...STORY.profAfter])}}
  else say(f?STORY.girl1:STORY.girl0)}
-function startMenu(){menu(['隊伍','圖鑑','背包','徽章','全台地圖','儲存','設定','全螢幕','帳號','關閉'],92,4,62,i=>{
+function startMenu(){menu(['隊伍','圖鑑','背包','徽章','相簿','全台地圖','儲存','設定','全螢幕','帳號'],92,4,62,i=>{
  if(i==0)S.party.length?pmenu(0,startMenu):say(['隊伍是空的。']);
  if(i==1)openDex();if(0){const r=Object.keys(M).map(id=>`${('00'+id).slice(-3)} `+(S.dex[id]?M[id].n+(S.dex[id]>1?' ●':' ○'):'？？？')),p=[`見過 ${Object.keys(S.dex).length}　捕獲 ${Object.values(S.dex).filter(v=>v>1).length}`];for(let j=0;j<r.length;j+=3)p.push(r.slice(j,j+3).join('\n'));say(p)}
- if(i==2)bagMenu();if(i==3)openBadges();if(i==4)wmOpen();if(i==5)manualSave();if(i==6)openSet();if(i==7)fs();if(i==8)accMenu()},()=>{})}
+ if(i==2)bagMenu();if(i==3)openBadges();if(i==4)openAlbum();if(i==5)wmOpen();if(i==6)manualSave();if(i==7)openSet();if(i==8)fs();if(i==9)accMenu()},()=>{})}
 function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id],use=id=='pot'||id=='cure';
   say([I.d],()=>menu(use?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
@@ -1838,6 +1839,7 @@ world=(f=>{const src=f.toString();const a=",{x:S.vx,y:S.vy,me:1}]",b="if(e.me){I
  if(!src.includes(a)||!src.includes(b))return f;
  return (0,eval)('('+src.replace(a,",{x:S.vx,y:S.vy,me:1},...OTH.list()]").replace(b,"if(e.op){I=charSheet(e.op.plo)||imgs.player;k=e.d;n=4}else "+b)+')')})(world);
 // 玩家名稱與聊天泡泡（畫在 world() 之後）
+const WORLD0=world;   // 拍照模式要用：未加玩家名稱前的 world()
 (function(){const _wO=world;world=function(){_wO();if(!ON.user||!ON.synced)return;
  const W=MAP.reduce((a,r)=>Math.max(a,r.length),0),H=MAP.length,cx=W<=LW/16?-(LW/16-W)/2:Math.min(Math.max(S.vx-LW/32+.5,0),W-LW/16),cy=H<=9?-(9-H)/2:Math.min(Math.max(S.vy-4,0),H-9),t=performance.now();
  const lab=(px,py,name,uid,note)=>{x.save();x.textAlign='center';x.font='7px '+FF;x.lineJoin='round';
@@ -2071,6 +2073,154 @@ function wmDraw(){const c=E('wmc'),dpr=devicePixelRatio||1,{w,h}=wmSize();if(c.w
   row(3,(x,y)=>{g.setLineDash([4,3]);g.strokeStyle='#2f6fa8';g.lineWidth=4;g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.stroke();g.strokeStyle='#e4f5ff';g.lineWidth=2.4;g.stroke();g.setLineDash([])},'水道（需會衝浪的寶可夢）')}
  wmCompass(g,w-34,46);g.strokeStyle='#26283a';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3);
  wmInfo()}
+
+// ===== 拍照功能：地標介紹 → 詢問拍照 → 拍照模式（可走動、縮小視野）→ 預覽 → 收進相簿（選單 → 相簿）=====
+// 照片存在這台裝置的瀏覽器（IndexedDB），不會跟著雲端存檔走。要新增／修改地標介紹，改下面的 LMI 即可。
+(function(){
+const PZ=.6,PMAX=100,PM=8,$=i=>document.getElementById(i),FF2=FF+',sans-serif';
+// 地標資料：代號（與 image/landmark/代號.png 相同）→ [名稱, 所在縣市, [介紹句子（每句約 40 字內）]]
+const LMI={
+ hsx:['內灣車站','新竹縣',['內灣線的終點站，是一座木造的小車站。','從這裡可以去內灣老街，吃客家擂茶、野薑花粽。']],
+ hsc:['新竹車站','新竹市',['建於1913年，是台灣現存最古老的火車站之一。','外觀是華麗的巴洛克風格，已列為古蹟。','新竹又叫「風城」，冬天的東北季風特別強。']],
+ miaoli:['龍騰斷橋','苗栗縣',['原本是鐵道上的魚藤坪橋，日治時期所建。','1935年的大地震震毀了橋身，只剩紅磚橋墩。','現在是三義有名的景點，桐花季時特別美。']],
+ taichung:['台中公園湖心亭','台中市',['位在台中公園的湖面上，建於1908年。','當年是為了慶祝縱貫鐵路全線通車而興建。','優雅的亭子倒映在湖面，是台中的象徵之一。']],
+ nantou:['日月潭慈恩塔','南投縣',['位於日月潭畔，塔高約46公尺，共有九層。','1971年建成，是蔣中正為紀念母親而建。','登上塔頂，可以眺望整個日月潭的美景。']],
+ kinmen:['金門古厝','金門縣',['金門保存了許多閩南傳統建築，稱為古厝。','屋脊兩端翹起的「燕尾」，是最大的特色。','門口的風獅爺，是守護村落的神獸。']],
+ changhua:['八卦山大佛','彰化縣',['位於八卦山上，坐佛高約22公尺。','1961年落成，是彰化最有名的地標。','從山上可以俯瞰整個彰化市。']],
+ yunlin:['雲林布袋戲','雲林縣',['雲林是台灣布袋戲的重鎮。','布袋戲大師黃海岱，就出生在雲林的西螺。','精緻的戲偶與華麗的戲台，是傳統藝術的代表。']],
+ chiayix:['阿里山森林鐵路','嘉義縣',['阿里山森林鐵路從嘉義出發，一路通往阿里山。','短短幾十公里，海拔從不到百公尺爬到兩千多公尺。','沿線還有罕見的螺旋形與之字形爬坡路線。']],
+ chiayic:['嘉義射日塔','嘉義市',['嘉義公園裡的射日塔，外形像一把拉滿的弓。','靈感來自原住民「射日」的神話故事。','登上塔頂，可以眺望嘉義市區。']],
+ penghu:['七美雙心石滬','澎湖縣',['石滬是先民利用潮汐、堆石成牆來捕魚的陷阱。','七美的「雙心石滬」，因形狀像兩顆愛心而出名。','澎湖保存了數百口石滬，是珍貴的文化資產。']],
+ tainan:['赤崁樓','台南市',['位在台南中西區，原址是荷蘭人建的普羅民遮城。','1653年荷蘭人建城，後來鄭成功收復了這裡。','台南是台灣最早開發的城市，被稱為「古都」。']],
+ kaohsiung:['高雄85大樓','高雄市',['高雄85大樓共85層，高約378公尺。','1997年完工，是高雄天際線上的地標。','在高樓層可以眺望高雄港和整座城市。']],
+ pingtung:['鵝鑾鼻燈塔','屏東縣',['位於台灣最南端的海岬，建於1883年。','燈光能照得很遠，有「東亞之光」的美稱。','當年是為了保護來往的船隻，避免觸礁。']],
+ taitung:['鹿野高台熱氣球','台東縣',['台東鹿野高台，每年夏天都會舉辦熱氣球嘉年華。','色彩繽紛的熱氣球升空，是台東夏天的風景。','搭上繫留熱氣球，還能俯瞰整個花東縱谷。']],
+ hualien:['太魯閣牌樓','花蓮縣',['太魯閣國家公園的入口，紅柱綠瓦的牌樓很醒目。','這裡是中部橫貫公路的東邊起點。','峽谷的岩壁，主要是潔白堅硬的大理岩。']],
+ yilan:['礁溪溫泉','宜蘭縣',['礁溪是少見的平地溫泉區，交通很方便。','泉質是無色無味的碳酸氫鈉泉，俗稱「美人湯」。','泡完溫泉，別忘了嘗嘗宜蘭的牛舌餅。']],
+ keelung:['基隆廟口夜市','基隆市',['基隆廟口夜市，因為位在奠濟宮前而得名。','天婦羅、營養三明治、泡泡冰，都是有名的小吃。','基隆多雨，所以又有「雨港」之稱。']],
+ lienchiang:['芹壁聚落','連江縣',['芹壁村位在馬祖的北竿，是有名的石頭聚落。','閩東式的石屋，依山面海一棟接著一棟。','夕陽下的景色，有「馬祖地中海」的美譽。']],
+ taipei:['台北101','台北市',['台北101高約508公尺，2004年完工。','曾是世界第一高樓，外型像一節一節的竹子。','每年跨年夜，這裡都會施放盛大的煙火。']],
+ newtaipei:['九份老街','新北市',['九份位在新北瑞芳，山坡上階梯與紅燈籠錯落。','以前因為採金礦而繁榮，如今是熱門的山城老街。']],
+ taoyuan:['桃園國際機場','桃園市',['桃園國際機場，是台灣最繁忙的國際機場。','1979年啟用，當時叫「中正國際機場」。','許多旅客從這裡出發，飛向世界各地。']]
+};
+window.LMI=LMI;
+
+// ---------- 相簿儲存（IndexedDB；不支援時退回記憶體，關掉網頁就消失）----------
+let MEM=[],idbP=null;
+const idbOpen=()=>idbP||(idbP=new Promise((ok,no)=>{try{const r=indexedDB.open('pkphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const idbTx=(mode,f)=>idbOpen().then(d=>new Promise((ok,no)=>{const t=d.transaction('p',mode),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}));
+const phAll=()=>idbTx('readonly',s=>s.getAll()).catch(()=>MEM.slice()).then(a=>(a||[]).sort((p,q)=>q.t-p.t));
+const phPut=r=>idbTx('readwrite',s=>s.put(r)).catch(()=>{MEM.push(r)});
+const phDel=id=>idbTx('readwrite',s=>s.delete(id)).catch(()=>{MEM=MEM.filter(r=>r.id!=id)});
+const two=n=>String(n).padStart(2,'0'),fmt=t=>{const d=new Date(t);return`${d.getFullYear()}/${two(d.getMonth()+1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`};
+
+// ---------- 介面（預覽、相簿）----------
+const css=document.createElement('style');css.textContent=`
+#ph,#al,#alv{position:absolute;inset:0;display:none;z-index:9}
+#ph{align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(12,14,30,.92)}
+#phi,#alvi{max-width:94%;max-height:calc(100% - 76px);box-shadow:0 6px 24px rgba(0,0,0,.6);background:#fff}
+.pbtn{padding:0 20px;height:40px;border-radius:20px;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.18);color:#fff;font:600 15px sans-serif;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation;user-select:none}
+.pbtn.pri{background:#e8603a;border-color:#ffd0c0}.pbtn:active{filter:brightness(1.3)}
+.prow{display:flex;gap:12px}
+#al{flex-direction:column;background:#f4f0dc;color:#222;font-size:13px}
+#alh{display:flex;gap:10px;align-items:center;padding:6px 10px;background:#26283a;color:#ffd95a}
+#alh .pbtn{margin-left:auto;height:28px;padding:0 12px;font-size:13px}#alc{font-size:12px;color:#fff}
+#alb{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:10px;overflow:auto;touch-action:pan-y;align-content:start}
+.pc{background:#fff;padding:6px 6px 5px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.pc img{width:100%;height:auto;display:block;background:#ddd}
+.pc b{display:block;font-size:12px;margin-top:4px}.pc small{color:#888;font-size:11px}
+#alv{flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(12,14,30,.95);z-index:10}`;
+document.head.appendChild(css);
+const root=$('st'),mkEl=(id,html)=>{const d=document.createElement('div');d.id=id;d.innerHTML=html;root.appendChild(d);return d};
+mkEl('ph','<img id="phi" alt=""><div class="prow"><span class="pbtn" id="phr">重拍</span><span class="pbtn pri" id="phk">收進相簿</span></div>');
+mkEl('al','<div id="alh"><b>相簿</b><span id="alc"></span><span class="pbtn" id="alx">關閉</span></div><div id="alb"></div>');
+mkEl('alv','<img id="alvi" alt=""><div class="prow"><span class="pbtn" id="alvd">下載</span><span class="pbtn" id="alvx">刪除</span><span class="pbtn pri" id="alvb">返回</span></div>');
+
+let ALB=[],SEL=null,delArm=0;
+async function alRender(){const a=ALB=await phAll(),got=new Set(a.map(r=>r.k));
+ $('alc').textContent=`${a.length} 張　地標 ${got.size}/${Object.keys(LMI).length}`;
+ $('alb').innerHTML=a.length?a.map((r,i)=>`<div class="pc" data-i="${i}"><img src="${r.th||r.d}" alt=""><b>${r.name}</b><small>${r.place}　${fmt(r.t)}</small></div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:#888;padding:48px 0;line-height:1.8">還沒有照片。<br>走到各地的特色建築前按 A，就能拍照留念！</div>'}
+async function openAlbum(){S.dxo=1;$('al').style.display='flex';await alRender()}
+const alClose=()=>{$('alv').style.display='none';$('al').style.display='none';S.dxo=0};
+$('alx').addEventListener('click',alClose);
+$('alb').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;SEL=ALB[+c.dataset.i];if(!SEL)return;delArm=0;$('alvx').textContent='刪除';$('alvi').src=SEL.d;$('alv').style.display='flex'});
+$('alvb').addEventListener('click',()=>{$('alv').style.display='none'});
+$('alvd').addEventListener('click',()=>{if(!SEL)return;const a=document.createElement('a');a.href=SEL.d;a.download=`${SEL.name}-${fmt(SEL.t).replace(/[\/: ]/g,'')}.jpg`;document.body.appendChild(a);a.click();a.remove()});
+$('alvx').addEventListener('click',async()=>{if(!SEL)return;if(!delArm){delArm=1;$('alvx').textContent='再按一次刪除';return}await phDel(SEL.id);SEL=null;$('alv').style.display='none';alRender()});
+
+// ---------- 點地標 → 介紹 → 詢問拍照 ----------
+function lmAtTile(i,j){for(const b of CM().b||[]){if(!b.k||!b.k.startsWith('lm_'))continue;const I=bi(b);if(!I)continue;if(i<b.x||i>=b.x+b.w||j<b.y||j>=b.y+b.h)continue;
+ const ar=I.width/I.height,Hh=lmH(b,ar),Wd=Math.min(b.w*16,Hh*ar),l=b.x+(b.w*16-Wd)/32,r=l+Wd/16;if(i+1>l&&i<r)return b}return null}
+function lmTalk(b){const k=b.k.slice(3),I=LMI[k];if(!I)return say(['這是一棟很有特色的建築。']);
+ const[nm,pl,fx]=I;
+ say([`這裡是${pl}的「${nm}」。`,...fx],()=>say([`要不要在「${nm}」前，拍一張紀念照？`],()=>menu(['拍照','不用了'],100,60,54,i=>{if(i==0)photoIntro(k)},()=>{})))}
+async function photoIntro(k){const n=(await phAll()).length;
+ if(n>=PMAX)return say([`相簿已經滿了（${PMAX} 張）。`,'請先到選單的「相簿」刪除一些照片。']);
+ say(['進入拍照模式！','用搖桿（方向鍵）移動到喜歡的位置，','按 A 拍照，按 B 離開。'],()=>{S.photo={map:S.map,k,name:LMI[k][0],place:LMI[k][1]};BAN=null;FADE=0})}
+const _act=act;act=function(){const v=V[S.dir],dx=S.px+v[0],dy=S.py+v[1];
+ if(!S.photo&&!NPC.some(n=>n.x==dx&&n.y==dy)){const b=lmAtTile(dx,dy);if(b)return lmTalk(b)}
+ return _act()};
+
+// ---------- 拍照模式：按鍵 ----------
+const _press=press;press=function(k){const P=S.photo;
+ if(P&&!S.say&&!S.menu&&!S.dxo&&!S.title&&!S.battle&&!S.enc&&!S.pm&&!S.st&&!S.intro&&!S.saving&&!S.evo){
+  if(P.busy)return;
+  if(k=='a'){P.busy=1;P.snap=1;return}
+  if(k=='b'||k=='s'){S.photo=null;return}}
+ return _press(k)};
+const _sm=startMenu;startMenu=function(){if(S.photo){if(S.photo.busy)return;S.photo=null}return _sm()};
+
+// ---------- 拍照模式：縮小視野的場景（直接改寫目前 world() 的原始碼，讓視野放大 1/PZ 倍）----------
+window.__PZ=PZ;let PWF=null;
+function getPW(){if(PWF)return PWF;
+ try{let s=WORLD0.toString();
+  [["cx=W<=LW/16?-(LW/16-W)/2:Math.min(Math.max(S.vx-LW/32+.5,0),W-LW/16)","cx=W<=LW/__PZ/16?-(LW/__PZ/16-W)/2:Math.min(Math.max(S.vx-LW/__PZ/32+.5,0),W-LW/__PZ/16)"],
+   ["cy=H<=9?-(9-H)/2:Math.min(Math.max(S.vy-4,0),H-9)","cy=H<=9/__PZ?-(9/__PZ-H)/2:Math.min(Math.max(S.vy-(9/__PZ-1)/2,0),H-9/__PZ)"],
+   ["x.fillRect(0,0,LW,144);","x.fillRect(0,0,LW/__PZ,144/__PZ);"],
+   ["Math.floor(cy)+10","Math.floor(cy)+Math.ceil(9/__PZ)+1"],
+   ["Math.floor(cx+LW/16)+1","Math.floor(cx+LW/__PZ/16)+1"],
+   ["if(Mp.b||Mp.area){","if(0){"]].forEach(([p,q])=>{if(!s.includes(p))throw new Error('pattern '+p);s=s.replace(p,q)});
+  PWF=(0,eval)('('+s+')')}catch(e){console.warn('photo zoom off',e);PWF=WORLD0}
+ return PWF}
+function photoWorld(){const f=getPW();if(f===WORLD0)return f();x.save();x.scale(PZ,PZ);try{f()}finally{x.restore()}}
+
+// ---------- 拍照：截圖 → 拍立得風格（相框＋名稱＋日期）----------
+function capture(P){const k=cv.width/LW,sx=Math.round(PM*k),sy=Math.round(PM*k),sw=Math.round((LW-2*PM)*k),sh=Math.round((144-2*PM)*k),PW=Math.min(sw,820),PH=Math.round(PW*sh/sw),pad=Math.round(PW/36),cap=Math.round(PW/9);
+ const c=document.createElement('canvas');c.width=PW+pad*2;c.height=PH+pad+cap;const g=c.getContext('2d');
+ g.fillStyle='#fffdf5';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(cv,sx,sy,sw,sh,pad,pad,PW,PH);g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=2;g.strokeRect(pad,pad,PW,PH);
+ const f1=Math.round(PW/24),f2=Math.round(PW/42),y0=PH+pad;g.textBaseline='alphabetic';
+ g.fillStyle='#3a3226';g.font=`700 ${f1}px ${FF2}`;g.textAlign='left';g.fillText(`「${P.name}」合影留念`,pad,y0+f1*1.35);
+ g.fillStyle='#8a7f68';g.font=`${f2}px ${FF2}`;g.fillText(`${P.place}　${fmt(Date.now())}`,pad,y0+f1*1.35+f2*1.6);
+ g.textAlign='right';g.fillText(`攝影：${(S.pl&&S.pl.n)||'小訓練家'}`,c.width-pad,y0+f1*1.35+f2*1.6);
+ const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+ P.th=t.toDataURL('image/jpeg',.8);return c.toDataURL('image/jpeg',.88)}
+function showPreview(){const P=S.photo;if(!P||!P.shot)return;$('phi').src=P.shot;$('ph').style.display='flex';S.dxo=1}
+$('phr').addEventListener('click',()=>{$('ph').style.display='none';S.dxo=0;if(S.photo){S.photo.busy=0;S.photo.shot=null}});
+$('phk').addEventListener('click',async()=>{const P=S.photo;if(!P||!P.shot)return;
+ const r={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),t:Date.now(),k:P.k,name:P.name,place:P.place,d:P.shot,th:P.th};
+ await phPut(r);$('ph').style.display='none';S.dxo=0;S.photo=null;say(['照片已收進相簿！','在選單的「相簿」裡，可以隨時欣賞。'])});
+const _dcP=dxClose;dxClose=function(){_dcP();const p=$('ph');if(p.style.display=='flex'){p.style.display='none';if(S.photo){S.photo.busy=0;S.photo.shot=null}}$('alv').style.display='none';$('al').style.display='none'};
+
+// ---------- 拍照模式：畫面（取景框、提示）----------
+const _dPh=draw;draw=function(){const P=S.photo;if(!P)return _dPh();
+ if(S.title||S.battle||S.enc||S.evo||S.pm||S.st||S.intro||S.map!==P.map||!MAPS[S.map]){S.photo=null;if($('ph').style.display=='flex'){$('ph').style.display='none';S.dxo=0}return _dPh()}
+ const _w=world;world=photoWorld;try{_dPh()}finally{world=_w}
+ if(P.snap){P.snap=0;let u=null;try{u=capture(P)}catch(e){console.warn('capture',e)}
+  if(!u){P.busy=0;say(['拍照失敗了……再試一次吧。'])}else{P.shot=u;P.flash=performance.now();setTimeout(showPreview,420)}}
+ const w=LW,h=144,now=performance.now();x.save();
+ x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,0,w,PM);x.fillRect(0,h-PM,w,PM);x.fillRect(0,PM,PM,h-2*PM);x.fillRect(w-PM,PM,PM,h-2*PM);
+ x.strokeStyle='#fff';x.globalAlpha=.28;x.lineWidth=.5;x.beginPath();for(let i=1;i<3;i++){x.moveTo(PM+(w-2*PM)*i/3,PM);x.lineTo(PM+(w-2*PM)*i/3,h-PM);x.moveTo(PM,PM+(h-2*PM)*i/3);x.lineTo(w-PM,PM+(h-2*PM)*i/3)}x.stroke();
+ x.globalAlpha=1;x.lineWidth=1.6;x.beginPath();const L=12;
+ [[PM,PM,1,1],[w-PM,PM,-1,1],[PM,h-PM,1,-1],[w-PM,h-PM,-1,-1]].forEach(([a,b,sx,sy])=>{x.moveTo(a+sx*L,b);x.lineTo(a,b);x.lineTo(a,b+sy*L)});x.stroke();
+ if(!P.busy){x.font='7px '+FF;x.textAlign='center';x.textBaseline='top';x.lineJoin='round';x.lineWidth=2.4;x.strokeStyle='rgba(0,0,0,.75)';x.fillStyle='#fff';
+  const a=`拍照中：${P.name}`,b='A 拍照　　B 離開';x.strokeText(a,w/2,PM+3);x.fillText(a,w/2,PM+3);x.strokeText(b,w/2,h-PM-11);x.fillText(b,w/2,h-PM-11)}
+ if(P.flash){const a=1-(now-P.flash)/380;if(a>0){x.globalAlpha=a;x.fillStyle='#fff';x.fillRect(0,0,w,h)}}
+ x.restore()};
+
+// ---------- 功能表：相簿 ----------
+window.openAlbum=openAlbum;
+})();
 
 </script>
 </body></html>
