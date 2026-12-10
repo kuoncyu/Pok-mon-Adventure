@@ -2,7 +2,7 @@
 （起始頁動畫：把 AI 生成的 title.mp4（或 title.webp / title.gif / title.png）放進 image 資料夾即可自動套用；生成指令見 title-animation-prompts.md）
 
 【如何遊玩】
-直接用瀏覽器（Chrome / Edge / Safari）開啟 index.html 即可。
+需透過網站開啟（上傳到 GitHub Pages 等，或在本資料夾執行 python3 -m http.server 後開 http://localhost:8000）；不能直接雙擊 index.html。
 第一次進入需要網路（會從 PokeAPI 下載精靈資料與圖片，之後會存在瀏覽器裡）。
 若用雙擊開啟遇到音樂或圖片無法載入，可在此資料夾開終端機執行：  python3 -m http.server  再開 http://localhost:8000
 
@@ -129,3 +129,11 @@ assets.html                    素材進度頁：用本機伺服器開啟，可�
 
 【更新：帳號密碼登入】
 登入只需輸入帳號＋密碼；註冊需帳號、暱稱、密碼（兩次），不需 Email。後台需啟用 Authentication →「電子郵件/密碼」。詳見 ONLINE_SETUP.md。
+
+
+【圖片／音樂資料包（強制下載到本機）】
+- 玩家連線時，遊戲會抓 manifest.json，與本機資料包比對新增／變更／移除；有變動就必須全部下載完才能進入遊戲。檔案存在瀏覽器 Cache Storage，由 sw.js 提供給遊戲。
+- 每次「新增、刪除、替換」image/ 或 music/ 內的檔案後，請在遊戲資料夾執行：python3 make-manifest.py，並把 manifest.json 一起上傳。忘記執行的話，玩家不會收到更新。
+- 目前 music/ 內沒有 mp3，清單只包含圖片；放入音樂後請重新執行 make-manifest.py。
+- 起始頁左下角「重新下載資料包」會連同圖片／音樂一起清除重抓。
+- 已移除離線遊玩：必須登入並完成雲端同步才能進入遊戲。選單→帳號：離線（存檔後在同圖聊天窗顯示「XXX 已離線」並關閉遊戲）、登出、刪除帳號（需輸入密碼，會刪除雲端存檔與登入帳號）。

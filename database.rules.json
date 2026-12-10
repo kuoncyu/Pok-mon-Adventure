@@ -20,6 +20,9 @@
           "d": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
           },
+          "nt": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
           "pl": {
             ".validate": "newData.isString() && newData.val().length <= 300"
           },
