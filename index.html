@@ -557,6 +557,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261210j',t:['訓練家戰：對手訓練家「退場後派出寶可夢」與「戰敗後再次出現說台詞」的橫移速度再加快為 2 倍']},
  {v:'20261210i',t:['訓練家戰：對手訓練家「退場後派出寶可夢」與「戰敗後再次出現說台詞」的橫移速度加快為原本的 2 倍']},
   {v:'20261210h',t:['捕捉動畫：丟出精靈球 → 寶可夢被收進球 → 落地搖晃；掙脫時冒煙、寶可夢站回原地；成功時球停住並顯示「抓到了！」，第一次捕獲會跳出該寶可夢的圖鑑彈窗（按確認關閉）','對手（野生或訓練家）的寶可夢若你已擁有，名稱前面會顯示寶貝球圖示']},
   {v:'20261210g',t:['圖鑑詳情新增「分布地帶」：見過或已捕獲的寶可夢，可查看會在哪些道路／草叢出現與大約等級；未見過的寶可夢不顯示']},
@@ -780,7 +781,7 @@ function spot(){if(S.enc||S.battle||!S.starter)return;
   for(let t=1;t<=(N.tr.sight||4);t++){const a=N.x+vx*t,b=N.y+vy*t;if(BLOCK.includes(MAP[b]?.[a]||'#'))break;if(a==S.px&&b==S.py){S.enc={N,ph:0,f:0,gap:t-1};return}}}}
 const _step=step;step=function(k){_step(k);spot()};
 function tick(){const B=S.battle,E=S.enc;
- if(B){if(!S.intro&&(B.ec||0)<999)B.ec=(B.ec||0)+1;if(B.to!=null&&B.to<SLN){B.to=Math.min(SLN,B.to+2);if(B.to>=SLN&&B.after){const af=B.after;B.after=null;B.pf=0;af()}}if(B.go&&!S.intro){B.go=0;B.pf=0}if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq>=0&&B.pq<SLP)B.pq++;if(B.pf>=0&&B.pf<SLN)B.pf++}
+ if(B){if(!S.intro&&(B.ec||0)<999)B.ec=(B.ec||0)+1;if(B.to!=null&&B.to<SLN){B.to=Math.min(SLN,B.to+4);if(B.to>=SLN&&B.after){const af=B.after;B.after=null;B.pf=0;af()}}if(B.go&&!S.intro){B.go=0;B.pf=0}if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq>=0&&B.pq<SLP)B.pq++;if(B.pf>=0&&B.pf<SLN)B.pf++}
  if(E&&!B){const N=E.N;E.f++;
   if(E.ph==0){N.mk=1;if(E.f>40){N.mk=0;E.ph=1;E.f=0}}
   else if(E.ph==1){if(E.gap<=0){E.ph=2;E.f=0}else if(E.f>9){E.f=0;E.gap--;N.x+=V[N.d][0];N.y+=V[N.d][1]}}
@@ -810,7 +811,7 @@ function puff(cx,cy,f){if(f<0||f>26)return;const k=f/26;x.save();x.globalAlpha=1
 function balls(a,b,L){L.forEach((m,i)=>{const cx=a+i*8;x.fillStyle='#26283a';x.beginPath();x.arc(cx,b,3.6,0,7);x.fill();if(m.hp<=0){x.strokeStyle='#e44a4a';x.lineWidth=1.3;x.beginPath();x.moveTo(cx-2,b-2);x.lineTo(cx+2,b+2);x.moveTo(cx+2,b-2);x.lineTo(cx-2,b+2);x.stroke();return}
  x.fillStyle='#fff';x.beginPath();x.arc(cx,b,2.8,0,7);x.fill();x.fillStyle='#e44a4a';x.beginPath();x.arc(cx,b,2.8,Math.PI,0);x.fill();x.fillStyle='#26283a';x.fillRect(cx-2.8,b-.4,5.6,.8)})}
 function stg(a,b,m){if(!m.st)return;x.fillStyle={par:'#d8b020',psn:'#a050c0',brn:'#e06030',slp:'#8890a0',frz:'#50b0e0'}[m.st];x.beginPath();x.roundRect(a,b,12,7,2);x.fill();x.fillStyle='#fff';x.font='bold 5px '+FF;x.textBaseline='top';x.fillText(SM[m.st],a+1,b+1)}
-function fx(){const B=S.battle;if(!B||S.pm||S.st)return;const trR=LW-(106+RX)+4;if(B.tr&&(B.tw!=null||(B.to==null?B.pf<0:B.to<SLN))){const off=B.tw!=null?(1-slE(B.tw<SLN?(B.tw=Math.min(SLN,B.tw+2)):B.tw))*trR:B.to!=null?slE(B.to)*trR:-(1-slE(B.ec||0))*(106+RX+52);x.save();x.translate(off,0);   // 進場：由左；退場／戰後再現：往右／由右
+function fx(){const B=S.battle;if(!B||S.pm||S.st)return;const trR=LW-(106+RX)+4;if(B.tr&&(B.tw!=null||(B.to==null?B.pf<0:B.to<SLN))){const off=B.tw!=null?(1-slE(B.tw<SLN?(B.tw=Math.min(SLN,B.tw+4)):B.tw))*trR:B.to!=null?slE(B.to)*trR:-(1-slE(B.ec||0))*(106+RX+52);x.save();x.translate(off,0);   // 進場：由左；退場／戰後再現：往右／由右
   if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=slE(B.ec||0),I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]+(1-ez)*(LW-MP[0]+4);
   if(I&&I.ok)cell(I,I===imgs.player?1:3,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
  if(B.tr){if(B.pf>=PFN(B))balls(9,36,B.all);if(B.pq>=SLP&&!B.mhide)balls(86+RX,61.3,S.party)}if(B.pf>=PFN(B))stg(62,34,B.foe);if(B.pq>=SLP&&!B.mhide)stg(66+RX,67,B.me)}
