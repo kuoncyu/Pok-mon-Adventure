@@ -558,6 +558,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 const CHANGELOG=[
  {v:'20261210d',t:['補齊第二階段進化型態：大竺葵、火爆獸、大力鱷、大比鳥、毽子棉、烈箭鷹、臭臭花、火爆猴、隆隆石 已加入遊戲，原本顯示「本遊戲尚未開放」的寶可夢現在可以正常進化（首次進入會重新下載一次精靈資料，需連網）']},
  {v:'20261210c',t:['路上的 NPC 會規律走動：一般村民在一定範圍內「直線來回」或「繞圈」巡邏（不會挑戰玩家）；訓練家會「東張西望」，視線掃到你就會上前挑戰（館主與室內店員不會亂跑）','功能表新增「全台地圖」：可拖曳、滾輪或雙指縮放；縮小只顯示城市名稱與連線道路，放大會顯示道路名稱、推薦等級、道館與徽章等詳細資訊；點城市或道路可看說明，並標示你目前的位置','各條道路現在都有編號名稱（例如「3號道路」），進入時會顯示在畫面上']},
+ {v:'20261210c',t:['戰鬥畫面：我方主角不再是完整背面，改為朝向對手的側面，並套用開始遊戲時設定的髮色、衣著與膚色；對手訓練家改為套用和地圖上相同的外觀與配色']},
  {v:'20261210b',t:['自動存檔改為每 1 分鐘一次（存檔時左上角會顯示「已自動存檔」）；也可隨時在功能表按「儲存」手動存檔','隊伍管理 → 能力頁最下方，可看到該寶可夢的進化條件（需要升到幾級、會進化成誰）','寶可夢達到進化條件時，會進入約 10 秒的進化動畫；動畫期間按 B 鍵可取消進化（下次升級會再次進化），不按則自動進化成功']},
  {v:'20261210a',t:['戰鬥進場統一：敵方寶可夢／訓練家由左（畫面外）緩慢平移出現；我方一律是主角由右（畫面外）緩慢走到左下，再派出寶可夢（冒煙後原地出現，不再平移）','訓練家戰：訓練家出現後往右移出畫面，再冒煙派出寶可夢；戰鬥結束後訓練家由右（畫面外）走回原本站的位置','戰鬥音樂每次進入戰鬥都從頭播放，戰鬥結束立即切回城鎮音樂','圖片與音樂資料包強制下載到本機：每次連線都會檢查新版，有新增／變更／移除就必須下載完才能進入遊戲（清單由 make-manifest.py 產生）','移除離線遊玩；選單的「外觀」改為「帳號」（離線／登出／刪除帳號）','圖鑑的寶可夢全部改為動圖；出招與被擊中都有依屬性不同的音效；我方狀態欄的精靈球位置下移貼齊狀態列']},
  {v:'20261209j',t:['地圖上的角色名稱改顯示在角色下方，頭上改為顯示「角色備註」（可打暱稱、求PK、想換寶可夢等訊息）','左上角帳號選單新增「設定備註」；備註會隨存檔保存，同圖的其他玩家都看得到（需更新 Firebase 資料庫規則，見 database.rules.json）']},
@@ -775,7 +776,7 @@ function balls(a,b,L){L.forEach((m,i)=>{const cx=a+i*8;x.fillStyle='#26283a';x.b
 function stg(a,b,m){if(!m.st)return;x.fillStyle={par:'#d8b020',psn:'#a050c0',brn:'#e06030',slp:'#8890a0',frz:'#50b0e0'}[m.st];x.beginPath();x.roundRect(a,b,12,7,2);x.fill();x.fillStyle='#fff';x.font='bold 5px '+FF;x.textBaseline='top';x.fillText(SM[m.st],a+1,b+1)}
 function fx(){const B=S.battle;if(!B||S.pm||S.st)return;const trR=LW-(106+RX)+4;if(B.tr&&(B.tw!=null||(B.to==null?B.pf<0:B.to<SLN))){const off=B.tw!=null?(1-slE(B.tw<SLN?++B.tw:B.tw))*trR:B.to!=null?slE(B.to)*trR:-(1-slE(B.ec||0))*(106+RX+52);x.save();x.translate(off,0);   // 進場：由左；退場／戰後再現：往右／由右
   if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=slE(B.ec||0),I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]+(1-ez)*(LW-MP[0]+4);
-  if(I&&I.ok)cell(I,1,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
+  if(I&&I.ok)cell(I,I===imgs.player?1:3,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
  if(B.tr){if(B.pf>=PFN(B))balls(9,36,B.all);if(B.pq>=SLP&&!B.mhide)balls(86+RX,61.3,S.party)}if(B.pf>=PFN(B))stg(62,34,B.foe);if(B.pq>=SLP&&!B.mhide)stg(66+RX,67,B.me)}
 // 進場動畫進行中（平移、冒煙）時鎖住輸入，避免對話被提早跳過而和畫面不同步
 const PFN=B=>B.tr?SLP:SLN;   // 敵方寶可夢出場所需影格：訓練家的精靈＝冒煙、野生＝由左平移
@@ -998,7 +999,8 @@ step=function(k){if(lmHit(S.px,S.py))unstick();const d={u:[0,-1,1],d:[0,1,0],l:[
  const A=AREA[CUR];if(t=='g'&&A&&S.starter&&Math.random()<.1){const c=CURVE(A.a),f=mk(A.pool[Math.random()*A.pool.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
  spot()};
 AREA.route1={a:1,pool:[16,19,161,163,187,21,43,56,74]};
-function trB(B){const s=B.N&&B.N.sp,c=s&&s[0]=='t'?s[1]:TRC[B.N&&B.N.id],I=imgs.trainer;if(c!=null&&I&&I.ok){cell(I,c,3,106+RX,4,44,44);return 1}}
+function trB(B){const N=B.N;if(N&&typeof charSheet=='function'&&typeof npcLook=='function'&&(N.tr||(NPC_TURN&&N.sp&&!ROLE.test(N.id)))){const sh=charSheet(npcLook(N.id));if(sh&&sh.ok){cell(sh,0,4,106+RX,4,46,46);return 1}}   // 對手：套用和地圖上相同的外觀與配色，正面朝向玩家
+ const s=N&&N.sp,c=s&&s[0]=='t'?s[1]:TRC[N&&N.id],I=imgs.trainer;if(c!=null&&I&&I.ok){cell(I,c,3,106+RX,4,44,44);return 1}}
 const bi=b=>imgs[b.k]&&imgs[b.k].ok?imgs[b.k]:(b.f&&imgs[b.f]&&imgs[b.f].ok?imgs[b.f]:null),bOk2=b=>!!bi(b);
 // ===== 地標碰撞：地標圖片高度上限 6 格，且圖片覆蓋到的格子（含腳印上方）一律不可走，人物／NPC 不會再站到地標圖上 =====
 const lmH=(b,ar)=>Math.min(b.h*24,b.w*16/ar);
