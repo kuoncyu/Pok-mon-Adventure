@@ -302,7 +302,7 @@ function turn(mv){const B=S.battle,me=B.me,f=B.foe,sc=m=>MV[m][1]*(TY[MV[m][0]]?
   if(mu>1)T.push('效果絕佳！');if(mu<1)T.push('效果不太好……');
   if(d.hp>0&&d.item=='berry'&&d.hp<=d.mhp/2){d.hp=Math.min(d.mhp,d.hp+15);d.item=null;T.push(M[d.id].n+'吃下了樹果，恢復了體力！')}
   say(T,()=>d.hp>0?go(i+1):d==f?win():lose())};go(0)}
-function end(){S.battle=null;S.enc=null;bgm('town');save()}
+function end(){S.battle=null;S.enc=null;bgm('town')}
 function win(){const B=S.battle,me=B.me,T=[`野生的${M[B.foe.id].n}倒下了！`];me.xp+=Math.round(B.foe.lv*12*Math.min(1.5,Math.max(.4,B.foe.lv/me.lv)));
  const need=l=>Math.round(l**1.6*4);while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;stats(me);T.push(`${M[me.id].n}升到了 Lv${me.lv}！`)}say(T,end)}
 function lose(){const bm=S.battle.me,keep=(bm.xp||0)>>1,cut=(bm.xp||0)-keep,xm=cut>0?['損失了一半的經驗值……']:[];bm.xp=keep;const al=S.party.filter(m=>m.hp>0);if(al.length)return say([M[bm.id].n+'倒下了！',...xm],()=>pmenu(1));warpHome();jingle('lose');say([...xm,'你眼前一黑……','精靈們全都瀕死了……','你被送進了寶可夢中心。','必須通過「健康小測驗」，才能離開這裡！'],()=>{end();openQuiz()})}
@@ -310,6 +310,7 @@ function ball(){if(S.balls<=0)return say(['沒有精靈球了！'],bmenu);const 
  say(['丟出了精靈球！'],()=>{if(Math.random()<(1-f.hp/f.mhp)*.6+.3-Math.min(.2,f.lv*.005)){S.dex[f.id]=2;S.party.length<6&&S.party.push(f);say(['成功捕捉了'+M[f.id].n+'！'],end)}else say(['它掙脫了！'],()=>turn(null))})}
 function run(){Math.random()<.8?say(['順利逃走了！'],end):say(['逃不掉！'],()=>turn(null))}
 function press(k){
+ if(S.evo){if(k=='b')evoCancel();return}
  if(S.intro||S.dxo||entLock())return;
  if(S.title){if(!READY){ERR&&boot();return}S.title=0;bgm('town');return}
  if(S.say){if(k=='a'||k=='b'){const s=S.say;if(s.n<s.lines[s.i].length){s.n=999;return}s.i++;if(s.i>=s.lines.length){S.say=null;s.cb&&s.cb()}else{s.n=0;lineFx(s.lines[s.i])}}return}
@@ -320,7 +321,7 @@ function press(k){
  if(k=='a')return act();
  step(k)}
 // ===== 控制：搖桿 / AB / 功能鍵 / 鍵盤 =====
-const idle=()=>!S.title&&!S.dxo&&!S.say&&!S.menu&&!S.battle&&!S.pm&&!S.st;
+const idle=()=>!S.title&&!S.dxo&&!S.say&&!S.menu&&!S.battle&&!S.pm&&!S.st&&!S.evo;
 const toS=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 const fs=()=>{const d=document.documentElement;try{if(document.fullscreenElement)return document.exitFullscreen();d.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(_){}};
 let dirSrc={},cd=null,rep=null;
@@ -542,7 +543,7 @@ function stDraw(){if(S.st.page==2)return learnDraw();const s=S.st,m=S.party[s.i]
   [['攻擊',m.a,'#e8685a'],['防禦',m.d,'#e8a83a'],['特攻',m.sa,'#a06ae0'],['特防',m.sd,'#4cb0a0'],['速度',m.s,'#4aa0ff']].forEach(([l,v,c],i)=>{const X=8+(i%2)*76,Y=86+(i>>1)*13;
    tx(l,X,Y,'#555','7px '+FF);tx(String(v||0),X+68,Y,'#111','bold 7px '+FF,'right');
    x.fillStyle='#e6e0c4';x.beginPath();x.roundRect(X,Y+9,68,2.5,1.2);x.fill();x.fillStyle=c;x.beginPath();x.roundRect(X,Y+9,Math.max(1.5,68*Math.min(1,(v||0)/180)),2.5,1.2);x.fill()});
-  tx('攜帶',84,112,'#555','7px '+FF);tx(m.item?ITEMS[m.item].n:'無',152,112,m.item?'#d27a1a':'#999','bold 7px '+FF,'right')}
+  tx('攜帶',84,112,'#555','7px '+FF);tx(m.item?ITEMS[m.item].n:'無',152,112,m.item?'#d27a1a':'#999','bold 7px '+FF,'right');evoLine(m,8,124)}
  else m.mv.forEach((k,i)=>{const Y=86+i*10,v=MV[k],pp=ppOf(m,k);
   chip(TZ[v.t]||'一般',8,Y,22,tyc(v.t));tx(v.n,34,Y+.2,'#111','8px '+FF);
   tx(v.p?`威力 ${v.p}`:'威力 －',94,Y+1.5,'#555','7px '+FF);tx(`PP ${pp}/${v.pp}`,152,Y+1.8,pp<=0?'#d44':'#555','6.5px '+FF,'right')});
@@ -555,6 +556,8 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261210c',t:['路上的 NPC 會規律走動：一般村民在一定範圍內「直線來回」或「繞圈」巡邏（不會挑戰玩家）；訓練家會「東張西望」，視線掃到你就會上前挑戰（館主與室內店員不會亂跑）','功能表新增「全台地圖」：可拖曳、滾輪或雙指縮放；縮小只顯示城市名稱與連線道路，放大會顯示道路名稱、推薦等級、道館與徽章等詳細資訊；點城市或道路可看說明，並標示你目前的位置','各條道路現在都有編號名稱（例如「3號道路」），進入時會顯示在畫面上']},
+ {v:'20261210b',t:['自動存檔改為每 1 分鐘一次（存檔時左上角會顯示「已自動存檔」）；也可隨時在功能表按「儲存」手動存檔','隊伍管理 → 能力頁最下方，可看到該寶可夢的進化條件（需要升到幾級、會進化成誰）','寶可夢達到進化條件時，會進入約 10 秒的進化動畫；動畫期間按 B 鍵可取消進化（下次升級會再次進化），不按則自動進化成功']},
  {v:'20261210a',t:['戰鬥進場統一：敵方寶可夢／訓練家由左（畫面外）緩慢平移出現；我方一律是主角由右（畫面外）緩慢走到左下，再派出寶可夢（冒煙後原地出現，不再平移）','訓練家戰：訓練家出現後往右移出畫面，再冒煙派出寶可夢；戰鬥結束後訓練家由右（畫面外）走回原本站的位置','戰鬥音樂每次進入戰鬥都從頭播放，戰鬥結束立即切回城鎮音樂','圖片與音樂資料包強制下載到本機：每次連線都會檢查新版，有新增／變更／移除就必須下載完才能進入遊戲（清單由 make-manifest.py 產生）','移除離線遊玩；選單的「外觀」改為「帳號」（離線／登出／刪除帳號）','圖鑑的寶可夢全部改為動圖；出招與被擊中都有依屬性不同的音效；我方狀態欄的精靈球位置下移貼齊狀態列']},
  {v:'20261209j',t:['地圖上的角色名稱改顯示在角色下方，頭上改為顯示「角色備註」（可打暱稱、求PK、想換寶可夢等訊息）','左上角帳號選單新增「設定備註」；備註會隨存檔保存，同圖的其他玩家都看得到（需更新 Firebase 資料庫規則，見 database.rules.json）']},
  {v:'20261209i',t:['NPC 對戰：進入戰鬥畫面後，第一句話改為「XXX向你發起挑戰！」（對戰前的專屬台詞仍在地圖上先說完）','健康小測驗改版：上方是等待醫治的寶可夢動圖（小圖，不論帶幾隻大小都一樣），下方是題目與選項','測驗結束後直接套用回復效果，不再詢問是否領取（目前血量較高者維持不變）']},
@@ -707,11 +710,11 @@ function learnMove(me,nn,nk,done){
  say([`${nn}想要學習${nm}！`,`但是${nn}已經學會了四個招式。`],ask)}
 // 對方訓練家換上下一隻（倒下後或中途切換）：先旁白「將XXX收回，派出了YYY」，對方新寶可夢隨旁白出場
 function foeSend(B,cb){const old=M[B.foe.id].n,nx=B.q.shift();B.foe=nx;seen(nx.id);say([`${B.tr.n}將${old}收回，派出了${M[nx.id].n}！`],cb)}
-function win(){const B=S.battle,me=B.me,F=B.foe,segs=[],T=[`${B.tr?'對手的':'野生的'}${M[F.id].n}倒下了！`];me.xp+=Math.round(M[F.id].x*F.lv/7*(B.tr?1.5:1));
+function win(){const B=S.battle,me=B.me,F=B.foe,segs=[],T=[`${B.tr?'對手的':'野生的'}${M[F.id].n}倒下了！`];let evoQ=0;me.xp+=Math.round(M[F.id].x*F.lv/7*(B.tr?1.5:1));
  while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;const o=me.mhp;stats(me);me.hp+=me.mhp-o;T.push(`${M[me.id].n}升到了 Lv${me.lv}！`);
   {const nn=M[me.id].n,ws=[...new Set(M[me.id].ls.filter(([l,k])=>l==me.lv&&MV[k]&&!me.mv.includes(k)).map(o=>o[1]))];
    ws.forEach(k=>{if(me.mv.includes(k))return;if(me.mv.length<4){me.mv.push(k);T.push(`${nn}學會了${MV[k].n}！`)}else{segs.push({l:T.splice(0)});segs.push({f:d=>learnMove(me,nn,k,d)})}})}
-  const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]){const o2=M[me.id].n,o3=me.mhp;me.id=ev.to;stats(me);me.hp+=me.mhp-o3;S.dex[me.id]=2;B.pq=0;T.push(`咦？${o2}要進化了！`,`恭喜！${o2}進化成了${M[me.id].n}！`)}}
+  const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]&&!evoQ){evoQ=1;const o2=M[me.id].n,to=ev.to;T.push(`咦？${o2}好像有些不一樣了……`);segs.push({l:T.splice(0)});segs.push({f:d=>evoAnim(me,to,d)})}}
  if(!(B.q&&B.q.length))jingle('win');
  if(B.q&&B.q.length)return winSay(segs,T,()=>foeSend(B,bmenu));
  if(B.tr){const t=B.tr;S.beat[B.N.id]=1;const c=(t.m||16)*t.team[t.team.length-1][1];S.money+=c;
@@ -751,10 +754,10 @@ function talk(n){const f=S.starter,N=NPC.find(o=>o.id==n);
  if(n=='prof'){if(!f)say(STORY.profIntro,()=>menu(PK.st.map(i=>M[i].n),6,6,60,i=>{const id=PK.st[i];S.party.push(mk(id,5));S.dex[id]=2;S.starter=1;S.balls=5;S.pots=3;S.inv2={berry:2,charm:1};say([M[id].n+'成為了你的夥伴！','拿著精靈球和傷藥，去草叢捕捉精靈吧。'])}));
   else{heal();say(['來，讓夥伴們休息一下吧。','（體力全部恢復了！）',...STORY.profAfter])}}
  else say(f?STORY.girl1:STORY.girl0)}
-function startMenu(){menu(['隊伍','圖鑑','背包','徽章','儲存','設定','全螢幕','帳號','關閉'],92,4,62,i=>{
+function startMenu(){menu(['隊伍','圖鑑','背包','徽章','全台地圖','儲存','設定','全螢幕','帳號','關閉'],92,4,62,i=>{
  if(i==0)S.party.length?pmenu(0,startMenu):say(['隊伍是空的。']);
  if(i==1)openDex();if(0){const r=Object.keys(M).map(id=>`${('00'+id).slice(-3)} `+(S.dex[id]?M[id].n+(S.dex[id]>1?' ●':' ○'):'？？？')),p=[`見過 ${Object.keys(S.dex).length}　捕獲 ${Object.values(S.dex).filter(v=>v>1).length}`];for(let j=0;j<r.length;j+=3)p.push(r.slice(j,j+3).join('\n'));say(p)}
- if(i==2)bagMenu();if(i==3)openBadges();if(i==4){save();say(['已儲存。'])}if(i==5)openSet();if(i==6)fs();if(i==7)accMenu()},()=>{})}
+ if(i==2)bagMenu();if(i==3)openBadges();if(i==4)wmOpen();if(i==5){save();ASV=performance.now();say(['已儲存。','（遊戲每 1 分鐘也會自動存檔）'])}if(i==6)openSet();if(i==7)fs();if(i==8)accMenu()},()=>{})}
 function bagMenu(){const l=Object.keys(ITEMS).filter(id=>cnt(id)>0);if(!l.length)return say(['背包是空的。']);
  menu(l.map(id=>`${ITEMS[id].n} x${cnt(id)}`).concat('取消'),30,10,110,i=>{if(i>=l.length)return;const id=l[i],I=ITEMS[id],use=id=='pot'||id=='cure';
   say([I.d],()=>menu(use?['使用','取消']:I.h?['給予','取消']:['取消'],100,60,54,k=>{if(k||id=='ball')return bagMenu();
@@ -1154,7 +1157,7 @@ function genTown(k){const s=TS[k],id='t_'+k,sd=SIDES[k]||[],hs=HASH(k),G=GYM[k],
 // 道路：兩城鎮之間的蛇形道路（有草叢與訓練家，等級依進度）
 function genRoute(e,n){const [A,a,B,b,need]=e,id=`rt_${A}_${B}`,hs=HASH(id),Lr=lvAt((EB[A]+EB[B])/2+.4),ar=Math.pow(Math.max(.1,(2*Lr-6)/4.8),1/1.35),pool=PL[hs%3];
  AREA[id]={a:ar,pool};const tr=(i,x0,y0,d,m)=>{const c=(hs+i)%6,t=[pool[(hs+i)%6],pool[(hs+i*3+1)%6],pool[(hs+i*5+2)%6]].slice(0,m);return Np(id+'_t'+i,x0,y0,{d,sp:['t',c%3],tr:TR(CL[c],16,t.map((p,j)=>[p,Lr+(j?1:0)]),{c1:CC[c],lose:'我輸了……',after:['路上小心喔！']})})};
- MAPS[id]={n:'道路',rows:mkMap(16,26,[['.',4,0,6,9],['g',4,3,6,4],['.',4,9,10,5],['g',9,10,5,3],['.',8,14,6,6],['g',8,15,6,3],['.',3,20,8,6],['g',3,22,5,3]],[['E',6,0,2,1],['E',5,25,2,1]]),area:id,
+ MAPS[id]={n:(n+2)+'號道路',rows:mkMap(16,26,[['.',4,0,6,9],['g',4,3,6,4],['.',4,9,10,5],['g',9,10,5,3],['.',8,14,6,6],['g',8,15,6,3],['.',3,20,8,6],['g',3,22,5,3]],[['E',6,0,2,1],['E',5,25,2,1]]),area:id,
   w:[{x:6,y:0,to:TID(A),tx:spOf(TID(A),a)[0][0],ty:spOf(TID(A),a)[0][1]},{x:7,y:0,to:TID(A),tx:spOf(TID(A),a)[1][0],ty:spOf(TID(A),a)[1][1]},{x:5,y:25,to:TID(B),tx:spOf(TID(B),b)[0][0],ty:spOf(TID(B),b)[0][1]},{x:6,y:25,to:TID(B),tx:spOf(TID(B),b)[1][0],ty:spOf(TID(B),b)[1][1]}],
   np:()=>[tr(1,7,5,0,2),tr(2,11,12,2,2),tr(3,9,17,1,3)]};
  const link=(T,s,to,tx,ty,o)=>etOf(T,s).forEach((p,i)=>MAPS[T].w.push({x:p[0],y:p[1],to,tx:tx+Math.min(i,1),ty,...o}));
@@ -1282,8 +1285,8 @@ E('cc').addEventListener('click',e=>{const t=e.target;if(!CRT)return;
 E('cc').addEventListener('input',e=>{const t=e.target;if(CRT&&t.type=='color'){CRT[t.dataset.k]=t.value;ccMark();ccDraw()}});
 const _d7=draw;draw=function(){_d7();if(S.pl)OPDONE=0;if(!S.title&&!S.pl&&!S.dxo&&!S.battle&&!S.intro&&READY&&!CRT&&!(typeof ON!='undefined'&&ON.gate&&ON.gate())){OPDONE?openCreator(false):openingStart()}};
 // --- 本機存檔：換地圖/定時/離開頁面自動存；設定裡可匯出匯入 ---
-const _lm3=loadMap;loadMap=function(...a){_lm3(...a);try{if(S.pl)save()}catch(e){}};
-setInterval(()=>{try{if(!S.title&&!S.battle&&S.pl)save()}catch(e){}},20000);
+// 自動存檔：每 60 秒一次（戰鬥／進化動畫中不存）；也可在功能表按「儲存」手動存檔
+let ASV=0;const autoSave=()=>{try{if(!S.title&&!S.battle&&!S.evo&&S.pl){save();ASV=performance.now()}}catch(e){}};setInterval(autoSave,60000);
 addEventListener('beforeunload',()=>{try{if(S.pl)save()}catch(e){}});document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&S.pl&&!S.battle)save()}catch(e){}});
 tap(E('s_exp'),()=>{try{save()}catch(e){}const b=new Blob([localStorage.getItem('rpg2')||'{}'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pokemon-save.json';document.body.appendChild(a);a.click();a.remove()});
 tap(E('s_imp'),()=>E('s_file').click());
@@ -1739,6 +1742,186 @@ world=(f=>{const src=f.toString();const a=",{x:S.vx,y:S.vy,me:1}]",b="if(e.me){I
   ON.auth.onAuthStateChanged(u=>{if(u&&u.isAnonymous){ON.auth.signOut();return}   // 舊版匿名登入的連線：登出，改走帳密登入
    ON.user=u;ON.ready=1;if(u)onAfterLogin(u)})}
  catch(e){console.warn('Firebase 無法載入',e);ON.fail='無法連線到伺服器（Firebase 載入失敗）。\n請檢查網路後按「重新連線」。';ON.ready=1}})();
+
+// ===== 進化：條件顯示（能力頁）＋ 進化動畫（約 10 秒，可按 B 取消）=====
+function evoLine(m,X,Y){const e=(M[m.id]||{}).ev;let s,c='#8a8468';
+ if(!e)s='進化條件：已是最終型態，不會再進化';
+ else{const nm=dxName(e.to),open=!!M[e.to];s=`進化條件：升到 Lv${e.lv} → ${nm}`;
+  if(!open)s+='（本遊戲尚未開放）';else if(m.lv>=e.lv){s=`進化條件：Lv${e.lv} → ${nm}（下次升級時進化）`;c='#c07a10'}}
+ fitTx(s,X,Y,c,6.5,144)}
+const EVO_MS=10000,SIL={};
+function evoSil(id){const i=spr(id,'front');if(!i.ok)return null;const k=id+'_'+(i.c.width||0);if(SIL[k])return SIL[k];
+ const c=document.createElement('canvas');c.width=i.c.width;c.height=i.c.height;const q=c.getContext('2d');q.drawImage(i.c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);return SIL[k]=c}
+function evoAnim(m,to,done){spr(m.id,'front');spr(to,'front');S.menu=null;S.evo={m,from:m.id,to,t0:performance.now(),done}}
+function evoCancel(){const E=S.evo;if(!E)return;S.evo=null;say([`咦？${M[E.from].n}停止了進化！`,'（下次升級時會再次進化。）'],E.done)}
+function evoFinish(){const E=S.evo;if(!E)return;S.evo=null;const m=E.m,o2=M[E.from].n,o3=m.mhp;m.id=E.to;stats(m);m.hp+=m.mhp-o3;S.dex[m.id]=2;if(S.battle)S.battle.pq=0;
+ say([`恭喜！${o2}進化成了${M[m.id].n}！`],E.done)}
+function evoDraw(){const E=S.evo,t=performance.now()-E.t0;if(t>=EVO_MS){evoFinish();return false}
+ const W=LW,cx=W/2,cy=58,p=t/EVO_MS,g=Math.max(0,(t-1500)/7000);
+ x.fillStyle='#0a0c1e';x.fillRect(0,0,W,144);
+ const rg=x.createRadialGradient(cx,cy,4,cx,cy,90);rg.addColorStop(0,`rgba(120,170,255,${.15+.35*Math.min(1,g*1.6)})`);rg.addColorStop(1,'rgba(10,12,30,0)');x.fillStyle=rg;x.fillRect(0,0,W,144);
+ if(t>800){x.save();x.translate(cx,cy);x.rotate(t/1400);const a=Math.min(1,(t-800)/1500)*.22;for(let i=0;i<10;i++){x.rotate(Math.PI/5);x.fillStyle=`rgba(190,220,255,${a})`;x.beginPath();x.moveTo(0,0);x.lineTo(150,-9);x.lineTo(150,9);x.fill()}x.restore()}
+ if(t>1500&&t<9000)for(let i=0;i<3;i++){const k=((t/900)+i/3)%1;x.strokeStyle=`rgba(200,225,255,${(1-k)*.55})`;x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,12+k*52,0,7);x.stroke()}
+ const SZ=84,Y0=cy-SZ/2+4,bob=Math.sin(t/260)*1.2;
+ const draw1=(id,sil,al,sc)=>{const i=spr(id,'front');if(!i.ok)return;const src=sil?evoSil(id):i.c;if(!src)return;x.save();x.globalAlpha=al;x.translate(cx,Y0+SZ/2+bob);x.scale(sc,sc);x.drawImage(src,-SZ/2,-SZ/2,SZ,SZ);x.restore()};
+ if(t<1500)draw1(E.from,0,1,1);
+ else if(t<9000){const s=(t-1500)/1000,w=.5+.5*Math.sin(2*Math.PI*(.6*s+.09*s*s)),pulse=1+.05*Math.sin(t/90)*g;draw1(E.from,1,1-w,pulse);draw1(E.to,1,w,pulse)}
+ else if(t<9400)draw1(E.to,1,1,1.05);
+ else draw1(E.to,0,1,1);
+ let fl=0;if(t>=8200&&t<9000)fl=(t-8200)/800;else if(t>=9000&&t<9400)fl=1;else if(t>=9400)fl=1-(t-9400)/600;
+ if(fl>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,fl)})`;x.fillRect(0,0,W,144)}
+ for(let i=0;i<14;i++){const a=i*2.4+t/700,r=18+((t/16+i*37)%60),al=Math.min(1,g*2)*(1-r/80);if(al>0&&t>1500&&t<9400){x.fillStyle=`rgba(255,255,230,${al})`;x.fillRect(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.8,1.4,1.4)}}
+ wnd(2,104,W-4,36);
+ const sec=Math.max(0,Math.ceil((EVO_MS-t)/1000));
+ tx(t<9000?`咦？${M[E.from].n}的樣子……`:`${M[E.from].n}進化了！`,10,109,'#111','8px '+FF);
+ tx('按 B（X 鍵）可以取消進化',10,121,'#c03030','bold 7px '+FF);
+ x.fillStyle='#d8d2b4';x.fillRect(10,133,W-24,2.5);x.fillStyle='#4aa0ff';x.fillRect(10,133,(W-24)*p,2.5);
+ tx(`${sec}`,W-10,109,'#888','7px '+FF,'right');
+ return true}
+{const _dE=draw;draw=function(){try{npcTick(performance.now())}catch(e){console.error(e)}if(S.evo){x.clearRect(0,0,LW,144);if(evoDraw())return;}_dE();
+ if(ASV&&!S.evo&&!S.title){const d=performance.now()-ASV;if(d<2200){x.save();x.globalAlpha=Math.min(1,(2200-d)/500);x.font='6px '+FF;x.textBaseline='top';const w=x.measureText('已自動存檔').width+8,X=3;x.fillStyle='rgba(20,24,40,.72)';x.beginPath();x.roundRect(X,3,w,10,3);x.fill();x.fillStyle='#bfe8ff';x.textAlign='center';x.fillText('已自動存檔',X+w/2,5.2);x.restore()}}}}
+
+
+// ===== NPC 行為：一般村民「直線來回／繞圈」巡邏（不會挑戰玩家）；訓練家「東張西望」（視線掃到玩家就挑戰）=====
+// 想關掉：把 NPC_MOVE 改成 0。想調整速度：改 NPC_STEP（毫秒/步）。
+const NPC_MOVE=1,NPC_STEP=850,NPC_RANGE=3;
+function npcFree(i,j){const t=MAP[j]?.[i];return !!t&&!BLOCK.includes(t)&&t!='E'&&t!='g'&&!lmHit(i,j)&&!(CM().w||[]).some(w=>w.x==i&&w.y==j)}
+function npcPlan(N){
+ const rnd=HASH(N.id),outdoor=MAP.some(r=>r.includes('E'));
+ if(N.tr){N.ai=/^館主/.test(N.tr.n)?'still':'look';return}
+ if(!outdoor||ROLE.test(N.id)){N.ai='still';return}
+ const ox=N.ox,oy=N.oy,run=(dx,dy)=>{let a=0,b=0;while(a<NPC_RANGE&&npcFree(ox+dx*(a+1),oy+dy*(a+1)))a++;while(b<NPC_RANGE&&npcFree(ox-dx*(b+1),oy-dy*(b+1)))b++;return[a,b]};
+ const circle=()=>{const sizes=[[3,2],[2,2],[3,3],[2,3],[4,2]];
+  for(const[w,h]of sizes)for(const[sx,sy]of[[0,0],[-w,0],[0,-h],[-w,-h]]){const x0=ox+sx,y0=oy+sy,P=[];
+   for(let i=0;i<=w;i++)P.push([x0+i,y0]);for(let j=1;j<=h;j++)P.push([x0+w,y0+j]);for(let i=w-1;i>=0;i--)P.push([x0+i,y0+h]);for(let j=h-1;j>=1;j--)P.push([x0,y0+j]);
+   if(P.every(p=>npcFree(p[0],p[1]))&&P.some(p=>p[0]==ox&&p[1]==oy)){const k=P.findIndex(p=>p[0]==ox&&p[1]==oy);N.path=P.slice(k).concat(P.slice(0,k));N.ai='circle';N.pi=0;return 1}}return 0};
+ const line=()=>{const H=run(1,0),V=run(0,1),useH=(rnd&1)?H[0]+H[1]>=V[0]+V[1]:H[0]+H[1]>V[0]+V[1],[a,b]=useH?H:V,dx=useH?1:0,dy=useH?0:1;
+  if(a+b<1)return 0;const P=[];for(let k=-b;k<=a;k++)P.push([ox+dx*k,oy+dy*k]);N.path=P;N.ai='line';N.pi=b;N.dir=1;return 1};
+ if(rnd%3==0){if(circle()||line())return}else{if(line()||circle())return}
+ N.ai='look'}
+function npcTick(now){
+ if(!NPC_MOVE||S.title||S.battle||S.enc||S.say||S.menu||S.pm||S.st||S.dxo||S.intro||S.evo||FADE>0||!MAPS[S.map])return;
+ for(const N of NPC){
+  if(N.ai===undefined){npcPlan(N);N.nt=now+500+Math.random()*1500}
+  if(N.ai=='still'||now<N.nt)continue;
+  if(N.ai=='look'){const o=[0,1,2,3].filter(d=>d!=(N.d||0));N.d=o[Math.random()*o.length|0];N.nt=now+1100+Math.random()*1900;
+   if(!N.mk&&S.starter)spot();continue}
+  let ni=N.pi,L=N.path.length;
+  if(N.ai=='line'){ni=N.pi+N.dir;if(ni<0||ni>=L){N.dir=-N.dir;N.nt=now+900+Math.random()*1500;continue}}
+  else ni=(N.pi+1)%L;
+  const[tx,ty]=N.path[ni];
+  if((tx==S.px&&ty==S.py)||NPC.some(o=>o!==N&&((o.x==tx&&o.y==ty)||(o.tx==tx&&o.ty==ty)))||!npcFree(tx,ty)){N.nt=now+450;continue}
+  const dx=tx-N.x,dy=ty-N.y;N.d=dy>0?0:dy<0?1:dx<0?2:3;N.x=tx;N.y=ty;N.pi=ni;
+  N.nt=now+NPC_STEP*(.9+Math.random()*.3)+(N.ai=='line'&&(ni==0||ni==L-1)?600+Math.random()*1200:0)}}
+
+// ===== 全台地圖（功能表）：可拖曳／滾輪／雙指縮放；縮小＝城市＋道路連線，放大＝詳細資訊 =====
+const WM_EDGES=(()=>{const E1=[{id:'route1',A:'hsx',B:'hsc',nm:'1號道路',need:0,lv:lvAt(.4)}];
+ EG.forEach((e,i)=>E1.push({id:`rt_${e[0]}_${e[2]}`,A:e[0],B:e[2],nm:`${i+2}號道路`,need:e[4]||0,lv:lvAt((EB[e[0]]+EB[e[2]])/2+.4),sea:['kinmen','penghu','lienchiang'].includes(e[2])}));return E1})();
+// 城市位置（經緯度為示意，北部刻意拉開以免擠在一起）；s=標籤方向 l/r/t/b
+const WM_CITY={hsx:{p:[121.10,24.90],s:'l'},hsc:{p:[120.88,24.72],s:'l'},miaoli:{p:[120.78,24.50],s:'l'},taichung:{p:[120.70,24.18],s:'l'},nantou:{p:[121.02,23.93],s:'r'},kinmen:{p:[118.45,24.45],s:'t'},
+ changhua:{p:[120.45,23.95],s:'l'},yunlin:{p:[120.42,23.68],s:'l'},chiayix:{p:[120.30,23.45],s:'l'},chiayic:{p:[120.62,23.25],s:'r'},penghu:{p:[119.60,23.55],s:'t'},tainan:{p:[120.25,22.98],s:'l'},
+ kaohsiung:{p:[120.32,22.62],s:'l'},pingtung:{p:[120.72,22.10],s:'r'},taitung:{p:[121.12,22.78],s:'r'},hualien:{p:[121.50,23.98],s:'r'},yilan:{p:[121.68,24.72],s:'r'},keelung:{p:[121.82,25.14],s:'r'},
+ lienchiang:{p:[119.98,26.12],s:'t'},taipei:{p:[121.58,25.10],s:'t'},newtaipei:{p:[121.42,24.99],s:'b'},taoyuan:{p:[121.26,24.93],s:'t'}};
+const WM_COAST=[[121.54,25.30],[121.75,25.28],[122.00,25.00],[121.93,24.65],[121.85,24.45],[121.65,24.10],[121.62,23.80],[121.50,23.50],[121.40,23.10],[121.20,22.75],[120.90,22.35],[120.85,21.95],[120.75,21.90],[120.70,22.05],[120.65,22.35],[120.55,22.55],[120.28,22.55],[120.18,22.80],[120.10,23.10],[120.05,23.40],[120.12,23.65],[120.20,23.90],[120.35,24.10],[120.50,24.25],[120.62,24.45],[120.70,24.65],[120.85,24.85],[121.00,25.00],[121.25,25.10],[121.40,25.18]];
+const WM_ISL=[[119.58,23.55,.17,.1],[119.50,23.65,.1,.07],[118.38,24.45,.2,.09],[119.95,26.15,.1,.07],[119.99,26.20,.07,.05]];
+const WM_CITYKEYS=Object.keys(WM_CITY),WM_CBADGE={hsc:0,miaoli:1,taichung:2,tainan:3,kaohsiung:4,pingtung:5,hualien:6,taipei:7};
+const wmProj=(lon,lat)=>[(lon-118)*91,(26.4-lat)*100];
+const wmName=k=>k=='hsx'?MAPS.town.n:k=='hsc'?MAPS.town2.n:TS[k].n,wmShort=k=>wmName(k).split(' ')[0],wmDist=k=>(wmName(k).split(' ')[1]||'');
+const WM={z:1,cx:0,cy:0,sel:null,ptr:new Map(),el:null};
+function wmLoc(){const m=S.map||'';if(m=='town'||m=='home'||m=='lab'||/^(center1|mart1)$/.test(m))return{k:'hsx'};if(m=='town2'||/^(center2|mart2|home2|gym)$/.test(m))return{k:'hsc'};
+ if(m=='route1')return{e:WM_EDGES[0]};const r=WM_EDGES.find(e=>e.id==m);if(r)return{e:r};const t=/^t_([a-z]+)/.exec(m);return t&&WM_CITY[t[1]]?{k:t[1]}:null}
+function wmBuild(){if(WM.el)return;const st=E('bg').parentNode,d=document.createElement('div');d.id='wm';
+ d.innerHTML='<div id="wmh"><b>全台地圖</b><span id="wmt"></span><span class="k" id="wmm">－</span><span class="k" id="wmp">＋</span><span class="k" id="wmr">重設</span><span class="k" id="wmx">關閉</span></div><div id="wmw"><canvas id="wmc"></canvas><div id="wmi"></div></div>';
+ const css=document.createElement('style');css.textContent='#wm{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#cfe6f3;color:#222;font-size:13px}#wmh{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#26283a;color:#ffd95a}#wmh .k{height:28px;min-width:28px;padding:0 8px;color:#fff}#wmh #wmm{margin-left:auto}#wmt{font-size:11px;color:#cfd3ee;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#wmw{position:relative;flex:1;min-height:0}#wmc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#wmi{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,253,242,.95);border:2px solid #c9c3a6;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;display:none;pointer-events:none}';
+ document.head.appendChild(css);st.appendChild(d);WM.el=d;
+ const c=E('wmc');
+ const pt=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ let drag=null,pinch=0,moved=0;
+ c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);WM.ptr.set(e.pointerId,pt(e));moved=0;if(WM.ptr.size==1)drag={...pt(e),cx:WM.cx,cy:WM.cy};if(WM.ptr.size==2){const[a,b]=[...WM.ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);drag=null}});
+ c.addEventListener('pointermove',e=>{if(!WM.ptr.has(e.pointerId))return;const p=pt(e);WM.ptr.set(e.pointerId,p);
+  if(WM.ptr.size==2){const[a,b]=[...WM.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0)wmZoom(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d;moved=9;return}
+  if(drag){const s=wmScale();if(Math.hypot(p.x-drag.x,p.y-drag.y)>4)moved=9;WM.cx=drag.cx-(p.x-drag.x)/s;WM.cy=drag.cy-(p.y-drag.y)/s;wmClamp()}});
+ const up=e=>{const was=WM.ptr.has(e.pointerId);WM.ptr.delete(e.pointerId);if(WM.ptr.size<2)pinch=0;if(WM.ptr.size==1){const[p]=[...WM.ptr.values()];drag={...p,cx:WM.cx,cy:WM.cy}}else if(!WM.ptr.size){drag=null;if(was&&e.type=='pointerup'&&!moved)wmTap(pt(e))}};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);wmZoom(e.deltaY<0?1.25:.8,p.x,p.y)},{passive:false});
+ c.addEventListener('dblclick',e=>{const p=pt(e);wmZoom(2,p.x,p.y)});
+ tap(E('wmp'),()=>{const r=c.getBoundingClientRect();wmZoom(1.5,r.width/2,r.height/2)});tap(E('wmm'),()=>{const r=c.getBoundingClientRect();wmZoom(1/1.5,r.width/2,r.height/2)});
+ tap(E('wmr'),()=>{wmFit();WM.sel=null});tap(E('wmx'),()=>wmClose());
+ addEventListener('resize',()=>{if(WM.open)wmClamp()})}
+const WM_B=(()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;[...WM_CITYKEYS.map(k=>WM_CITY[k].p),...WM_COAST,...WM_ISL.map(i=>[i[0],i[1]])].forEach(([lo,la])=>{const[x,y]=wmProj(lo,la);a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)});return{x0:a-24,x1:b+24,y0:c-24,y1:d+24}})();
+const wmSize=()=>{const c=E('wmc');return{w:c.clientWidth||300,h:c.clientHeight||300}};
+const wmFitS=()=>{const{w,h}=wmSize();return Math.min(w/(WM_B.x1-WM_B.x0),h/(WM_B.y1-WM_B.y0))},wmScale=()=>wmFitS()*WM.z;
+function wmFit(){WM.z=1;WM.cx=(WM_B.x0+WM_B.x1)/2;WM.cy=(WM_B.y0+WM_B.y1)/2}
+function wmClamp(){WM.z=Math.min(14,Math.max(1,WM.z));const{w,h}=wmSize(),s=wmScale(),hw=w/2/s,hh=h/2/s,mx=(WM_B.x1-WM_B.x0)/2,my=(WM_B.y1-WM_B.y0)/2,mcx=(WM_B.x0+WM_B.x1)/2,mcy=(WM_B.y0+WM_B.y1)/2;
+ WM.cx=hw>=mx?mcx:Math.min(Math.max(WM.cx,WM_B.x0+hw),WM_B.x1-hw);WM.cy=hh>=my?mcy:Math.min(Math.max(WM.cy,WM_B.y0+hh),WM_B.y1-hh)}
+function wmZoom(f,px,py){const{w,h}=wmSize(),s0=wmScale(),wx=WM.cx+(px-w/2)/s0,wy=WM.cy+(py-h/2)/s0;WM.z=Math.min(14,Math.max(1,WM.z*f));const s1=wmScale();WM.cx=wx-(px-w/2)/s1;WM.cy=wy-(py-h/2)/s1;wmClamp()}
+function wmOpen(){wmBuild();WM.open=1;S.dxo=1;WM.el.style.display='flex';WM.sel=null;wmFit();const L=wmLoc();
+ requestAnimationFrame(()=>{wmFit();if(L){const p=L.k?wmProj(...WM_CITY[L.k].p):(a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2])([wmProj(...WM_CITY[L.e.A].p),wmProj(...WM_CITY[L.e.B].p)]);WM.cx=p[0];WM.cy=p[1];WM.z=2.2;wmClamp()}wmLoop()})}
+function wmClose(){WM.open=0;S.dxo=0;if(WM.el)WM.el.style.display='none'}
+const _dcW=dxClose;dxClose=function(){if(WM.open)wmClose();_dcW()};
+function wmLoop(){if(!WM.open)return;wmDraw();requestAnimationFrame(wmLoop)}
+const wmXY=(lon,lat)=>{const[x,y]=wmProj(lon,lat),{w,h}=wmSize(),s=wmScale();return[w/2+(x-WM.cx)*s,h/2+(y-WM.cy)*s]};
+function wmTap(p){let best=null,bd=22;
+ WM_CITYKEYS.forEach(k=>{const q=wmXY(...WM_CITY[k].p),d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<bd){bd=d;best={k}}});
+ if(!best){bd=10;WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*t-p.x,a[1]+dy*t-p.y);if(d<bd){bd=d;best={e}}})}
+ WM.sel=best}
+function wmInfo(){const el=E('wmi'),s=WM.sel;if(!s){el.style.display='none';return}
+ const own=S.badges||[],nb=own.length;let h='';
+ if(s.k){const k=s.k,idx=WM_CBADGE[k],here=wmLoc()?.k==k;h=`<b>${wmName(k)}</b>${here?'　<span style="color:#d23a3a">● 你在這裡</span>':''}`;
+  if(idx!=null){const g=BDG[idx],got=own.includes(g[0]);h+=`<br>道館：${k=='hsc'?'風子':GYM[k].lead} 館主　${g[0]}　${got?'✔ 已取得':'尚未取得'}`}
+  const cn=WM_EDGES.filter(e=>e.A==k||e.B==k).map(e=>`${e.nm}→${wmShort(e.A==k?e.B:e.A)}`);h+=`<br>連接：${cn.join('、')||'無'}`;
+  const tip=k=='hsx'?'這裡是環島旅程的起點。':TS[k]?.tip?.[0];if(tip)h+=`<br><span style="color:#777">${tip}</span>`}
+ else{const e=s.e,lock=e.need&&nb<e.need,here=wmLoc()?.e==e;h=`<b>${e.nm}</b>${here?'　<span style="color:#d23a3a">● 你在這裡</span>':''}<br>${wmName(e.A)} ⇄ ${wmName(e.B)}<br>推薦等級 約 Lv${e.lv}${e.need?`　通行條件：${e.need} 枚徽章（${lock?'尚未達成，目前 '+nb+' 枚':'已達成'}）`:'　可自由通行'}${e.sea?'<br><span style="color:#777">（離島航線）</span>':''}`}
+ el.innerHTML=h;el.style.display='block'}
+function wmDraw(){const c=E('wmc'),dpr=devicePixelRatio||1,{w,h}=wmSize();if(c.width!=Math.round(w*dpr)||c.height!=Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const s=wmScale(),Z=WM.z,t=performance.now();
+ E('wmt').textContent=Z<1.8?'縮小：城市與道路連線　（拖曳移動・滾輪／雙指縮放・點城市或道路看資訊）':Z<3.5?'中等：顯示道路名稱　（放大看詳細資訊）':'放大：詳細資訊';
+ const grd=g.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#d6ecf7');grd.addColorStop(1,'#bcdcee');g.fillStyle=grd;g.fillRect(0,0,w,h);
+ // 經緯線
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.font='10px sans-serif';g.fillStyle='rgba(60,90,120,.55)';g.textAlign='left';g.textBaseline='top';
+ for(let lo=118;lo<=123;lo++){const[x]=wmXY(lo,25);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();if(Z>=1.8)g.fillText(lo+'°E',x+2,2)}
+ for(let la=22;la<=26;la++){const[,y]=wmXY(120,la);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();if(Z>=1.8)g.fillText(la+'°N',2,y+2)}
+ // 陸地
+ g.lineJoin='round';g.fillStyle='#ece4c4';g.strokeStyle='#a89a64';g.lineWidth=1.5;g.beginPath();WM_COAST.forEach((p,i)=>{const[x,y]=wmXY(...p);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.stroke();
+ WM_ISL.forEach(([lo,la,rx,ry])=>{const[x,y]=wmXY(lo,la);g.beginPath();g.ellipse(x,y,rx*91*s,ry*100*s,-.3,0,7);g.fill();g.stroke()});
+ // 中央山脈（淡）
+ g.strokeStyle='rgba(150,130,80,.35)';g.lineWidth=Math.max(3,9*s/Math.max(1,wmFitS()));g.lineCap='round';g.beginPath();[[121.3,24.9],[121.2,24.4],[121.05,23.9],[120.95,23.3],[120.9,22.7],[120.85,22.2]].forEach((p,i)=>{const[x,y]=wmXY(...p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineCap='butt';
+ const own=S.badges||[],nb=own.length,L=wmLoc();
+ // 道路
+ WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),lock=e.need&&nb<e.need,sel=WM.sel&&WM.sel.e==e,lw=Math.max(2.5,Math.min(9,2.2*Math.sqrt(Z)+1));
+  g.lineCap='round';g.setLineDash(e.sea?[lw*1.6,lw*1.4]:[]);
+  g.strokeStyle=sel?'#d23a3a':lock?'#7a6a6a':'#8a5a24';g.lineWidth=lw+2.4;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+  g.strokeStyle=sel?'#ffd0d0':e.sea?'#bfe0ff':lock?'#c8bcbc':'#f6dca0';g.lineWidth=lw;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([]);g.lineCap='butt'});
+ // 道路標示
+ WM_EDGES.forEach(e=>{const a=wmXY(...WM_CITY[e.A].p),b=wmXY(...WM_CITY[e.B].p),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(a[0]-b[0],a[1]-b[1]),lock=e.need&&nb<e.need,num=e.nm.replace('號道路','');
+  g.textAlign='center';g.textBaseline='middle';
+  if(Z<1.8){if(len<16)return;g.fillStyle=lock?'#8a7a7a':'#fff';g.strokeStyle=lock?'#6a5a5a':'#8a5a24';g.lineWidth=1.5;g.beginPath();g.arc(mx,my,6.5,0,7);g.fill();g.stroke();g.fillStyle=lock?'#fff':'#5a3a10';g.font='bold 8px sans-serif';g.fillText(num,mx,my+.5);return}
+  let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang>Math.PI/2||ang<-Math.PI/2)ang+=Math.PI;
+  const lab=Z>=3.5?`${e.nm}${lock?` 🔒${e.need}枚`:''}　推薦Lv${e.lv}`:e.nm;g.save();g.translate(mx,my);g.rotate(ang);g.font=`bold ${Z>=3.5?11:10}px sans-serif`;const tw=g.measureText(lab).width+10;
+  g.fillStyle=lock?'rgba(110,96,96,.92)':'rgba(255,248,224,.95)';g.strokeStyle=lock?'#4a3a3a':'#8a5a24';g.lineWidth=1;g.beginPath();g.roundRect(-tw/2,-8,tw,16,8);g.fill();g.stroke();g.fillStyle=lock?'#fff':'#5a3a10';g.fillText(lab,0,.5);g.restore()});
+ // 城市
+ const R=Math.max(5,Math.min(12,4.5*Math.sqrt(Z)+2));
+ WM_CITYKEYS.forEach(k=>{const[x,y]=wmXY(...WM_CITY[k].p),gi=WM_CBADGE[k],got=gi!=null&&own.includes(BDG[gi][0]),sel=WM.sel&&WM.sel.k==k;
+  if(sel){g.strokeStyle='#d23a3a';g.lineWidth=3;g.beginPath();g.arc(x,y,R+5,0,7);g.stroke()}
+  g.fillStyle='#fff';g.strokeStyle='#26283a';g.lineWidth=2;
+  if(gi!=null){g.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.55:R*1.25,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle=got?'#ffd23a':'#fff';g.fill();g.stroke()}
+  else{g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#e8603a';g.beginPath();g.arc(x,y,R*.45,0,7);g.fill()}
+  // 標籤
+  const full=Z>=3.5,two=full?[wmShort(k),wmDist(k)]:[wmShort(k)],sd=WM_CITY[k].s,fs=Math.max(11,Math.min(15,10+Z*1.2));
+  g.font=`bold ${fs}px sans-serif`;g.textBaseline='middle';
+  const lines=[...two];if(full&&gi!=null)lines.push(`${k=='hsc'?'風子':GYM[k].lead}館主・${BDG[gi][0]}${got?' ✔':''}`);
+  const ws=lines.map((t,i)=>{g.font=(i?`${fs-2}px`:`bold ${fs}px`)+' sans-serif';return g.measureText(t).width}),bw=Math.max(...ws)+8,lh=fs+(full?1:3),bh=lines.length*lh+3;
+  let bx,by;if(sd=='l'){bx=x-R-6-bw;by=y-bh/2}else if(sd=='r'){bx=x+R+6;by=y-bh/2}else if(sd=='t'){bx=x-bw/2;by=y-R-6-bh}else{bx=x-bw/2;by=y+R+6}
+  g.fillStyle='rgba(255,255,255,.88)';g.strokeStyle='rgba(38,40,58,.55)';g.lineWidth=1;g.beginPath();g.roundRect(bx,by,bw,bh,5);g.fill();g.stroke();
+  g.textAlign='center';lines.forEach((tx,i)=>{g.font=(i?`${fs-2}px`:`bold ${fs}px`)+' sans-serif';g.fillStyle=i==0?'#1a1d33':i==2?'#9a6a00':'#555';g.fillText(tx,bx+bw/2,by+2+lh*i+lh/2)})});
+ // 玩家位置
+ if(L){let p;if(L.k)p=wmXY(...WM_CITY[L.k].p);else{const a=wmXY(...WM_CITY[L.e.A].p),b=wmXY(...WM_CITY[L.e.B].p);p=[(a[0]+b[0])/2,(a[1]+b[1])/2]}
+  const bob=Math.sin(t/260)*3;g.fillStyle='rgba(210,58,58,.25)';g.beginPath();g.arc(p[0],p[1],R+6+Math.sin(t/300)*3,0,7);g.fill();
+  g.fillStyle='#d23a3a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(p[0],p[1]-R-3+bob);g.lineTo(p[0]-7,p[1]-R-17+bob);g.lineTo(p[0]+7,p[1]-R-17+bob);g.closePath();g.fill();g.stroke();
+  if(Z>=1.8){g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle='#fff';g.strokeText('你在這裡',p[0],p[1]-R-19+bob);g.fillStyle='#d23a3a';g.fillText('你在這裡',p[0],p[1]-R-19+bob)}}
+ // 圖例
+ g.textAlign='left';g.textBaseline='top';g.font='10px sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.fillRect(6,6,232,15);g.fillStyle='#444';g.fillText('★ 道館城市（金色＝已取得徽章）　● 一般城市',9,9);
+ wmInfo()}
 
 </script>
 </body></html>
