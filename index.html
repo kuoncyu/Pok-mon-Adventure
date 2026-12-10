@@ -557,6 +557,10 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+ {v:'20261210n',t:['訓練家的視線距離改為每人各不相同（1~5 格）']},
+ {v:'20261210m',t:['修正：對戰中對手訓練家往下移，雙腳站在草地上，不再像飄在半空']},
+ {v:'20261210l',t:['修正：短褲小子改為穿短褲的造型（對戰畫面與地圖上一致）']},
+ {v:'20261210k',t:['打倒對手時先公告經驗值總數，由出場過且未瀕死的寶可夢平分，並逐一列出各自獲得的經驗','我方主角派出寶可夢時，會先向左橫移退場，再冒煙出現寶可夢']},
  {v:'20261210j',t:['訓練家戰：對手訓練家「退場後派出寶可夢」與「戰敗後再次出現說台詞」的橫移速度再加快為 2 倍']},
  {v:'20261210i',t:['訓練家戰：對手訓練家「退場後派出寶可夢」與「戰敗後再次出現說台詞」的橫移速度加快為原本的 2 倍']},
   {v:'20261210h',t:['捕捉動畫：丟出精靈球 → 寶可夢被收進球 → 落地搖晃；掙脫時冒煙、寶可夢站回原地；成功時球停住並顯示「抓到了！」，第一次捕獲會跳出該寶可夢的圖鑑彈窗（按確認關閉）','對手（野生或訓練家）的寶可夢若你已擁有，名稱前面會顯示寶貝球圖示']},
@@ -719,11 +723,15 @@ function learnMove(me,nn,nk,done){
  say([`${nn}想要學習${nm}！`,`但是${nn}已經學會了四個招式。`],ask)}
 // 對方訓練家換上下一隻（倒下後或中途切換）：先旁白「將XXX收回，派出了YYY」，對方新寶可夢隨旁白出場
 function foeSend(B,cb){const old=M[B.foe.id].n,nx=B.q.shift();B.foe=nx;seen(nx.id);say([`${B.tr.n}將${old}收回，派出了${M[nx.id].n}！`],cb)}
-function win(){const B=S.battle,me=B.me,F=B.foe,segs=[],T=[`${B.tr?'對手的':'野生的'}${M[F.id].n}倒下了！`];let evoQ=0;me.xp+=Math.round(M[F.id].x*F.lv/7*(B.tr?1.5:1));
+const PART=new WeakMap(),SLX=21;   // PART：每隻對手有哪些我方寶可夢出場過；SLX：主角向左退場所需影格
+function win(){const B=S.battle,F=B.foe,segs=[],T=[`${B.tr?'對手的':'野生的'}${M[F.id].n}倒下了！`];const set=PART.get(F),L=S.party.filter(m=>m.hp>0&&(m==B.me||(set&&set.has(m))));   // 經驗：出場過且未瀕死者平分
+ const sum=Math.round(M[F.id].x*F.lv/7*(B.tr?1.5:1)),each=L.length?Math.max(1,Math.floor(sum/L.length)):0;
+ if(L.length){T.push(`我方共獲得 ${sum} 點經驗值！`);const got=L.map(m=>`${M[m.id].n}獲得了 ${each} 點經驗！`);for(let i=0;i<got.length;i+=2)T.push(got.slice(i,i+2).join('\n'))}
+ for(const me of L){let evoQ=0;me.xp+=each;
  while(me.xp>=need(me.lv)){me.xp-=need(me.lv);me.lv++;const o=me.mhp;stats(me);me.hp+=me.mhp-o;T.push(`${M[me.id].n}升到了 Lv${me.lv}！`);
   {const nn=M[me.id].n,ws=[...new Set(M[me.id].ls.filter(([l,k])=>l==me.lv&&MV[k]&&!me.mv.includes(k)).map(o=>o[1]))];
    ws.forEach(k=>{if(me.mv.includes(k))return;if(me.mv.length<4){me.mv.push(k);T.push(`${nn}學會了${MV[k].n}！`)}else{segs.push({l:T.splice(0)});segs.push({f:d=>learnMove(me,nn,k,d)})}})}
-  const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]&&!evoQ){evoQ=1;const o2=M[me.id].n,to=ev.to;T.push(`咦？${o2}好像有些不一樣了……`);segs.push({l:T.splice(0)});segs.push({f:d=>evoAnim(me,to,d)})}}
+  const ev=M[me.id].ev;if(ev&&me.lv>=ev.lv&&M[ev.to]&&!evoQ){evoQ=1;const o2=M[me.id].n,to=ev.to;T.push(`咦？${o2}好像有些不一樣了……`);segs.push({l:T.splice(0)});segs.push({f:d=>evoAnim(me,to,d)})}}}
  if(!(B.q&&B.q.length))jingle('win');
  if(B.q&&B.q.length)return winSay(segs,T,()=>foeSend(B,bmenu));
  if(B.tr){const t=B.tr;S.beat[B.N.id]=1;const c=(t.m||16)*t.team[t.team.length-1][1];S.money+=c;
@@ -775,13 +783,15 @@ function duel(N){facePlayerTo(N);const T=N.tr,q=T.team.map(([id,lv])=>{const m=m
  say(trLines(N).pre,()=>{seen(q[0].id);
   S.battle={all:q,foe:q[0],q:q.slice(1),tr:T,N,me,last:me,lf:q[0],pf:-1,pq:-1,ec:0};bgm(T.badge?'boss':'battle');S.intro={t:0};
   say([`${T.n}向你發起挑戰！`],()=>{S.battle.to=0;S.battle.after=()=>say([`${T.n}派出了${M[q[0].id].n}！`],()=>{S.battle.pq=0;say([`去吧，${M[me.id].n}！`],bmenu)})})})}
+// 視線距離：每位訓練家固定 1~5 格（依地圖＋編號決定，重開遊戲也不變）；青梅竹馬是劇情戰，維持原設定
+const sightOf=N=>/青梅竹馬/.test(N.tr.n)?N.tr.sight:1+MIX(S.map+':'+N.id)%5;
 function spot(){if(S.enc||S.battle||!S.starter)return;
  for(const N of NPC){if(!N.tr||S.beat[N.id]||/^館主/.test(N.tr.n))continue;const[vx,vy]=V[N.d||0];   // 館主不會主動找人對戰：必須走過去按 A 對話才開打
 
-  for(let t=1;t<=(N.tr.sight||4);t++){const a=N.x+vx*t,b=N.y+vy*t;if(BLOCK.includes(MAP[b]?.[a]||'#'))break;if(a==S.px&&b==S.py){S.enc={N,ph:0,f:0,gap:t-1};return}}}}
+  for(let t=1;t<=sightOf(N);t++){const a=N.x+vx*t,b=N.y+vy*t;if(BLOCK.includes(MAP[b]?.[a]||'#'))break;if(a==S.px&&b==S.py){S.enc={N,ph:0,f:0,gap:t-1};return}}}}
 const _step=step;step=function(k){_step(k);spot()};
 function tick(){const B=S.battle,E=S.enc;
- if(B){if(!S.intro&&(B.ec||0)<999)B.ec=(B.ec||0)+1;if(B.to!=null&&B.to<SLN){B.to=Math.min(SLN,B.to+4);if(B.to>=SLN&&B.after){const af=B.after;B.after=null;B.pf=0;af()}}if(B.go&&!S.intro){B.go=0;B.pf=0}if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq>=0&&B.pq<SLP)B.pq++;if(B.pf>=0&&B.pf<SLN)B.pf++}
+ if(B){if(!S.intro&&(B.ec||0)<999)B.ec=(B.ec||0)+1;if(B.to!=null&&B.to<SLN){B.to=Math.min(SLN,B.to+4);if(B.to>=SLN&&B.after){const af=B.after;B.after=null;B.pf=0;af()}}if(B.go&&!S.intro){B.go=0;B.pf=0}if(B.last!==B.me){B.last=B.me;B.pq=0}if(B.lf!==B.foe){B.lf=B.foe;B.fh=null;B.pf=0}if(B.pq<0||B.mhide){B.tv=1;B.po=-1}else if(B.tv){B.tv=0;B.po=0}else if(B.po>=0&&B.po<SLX)B.po++;if(B.pq>=0&&!B.mhide&&B.me.hp>0){let p=PART.get(B.foe);if(!p)PART.set(B.foe,p=new Set());p.add(B.me)}if(B.pq>=0&&B.pq<SLP&&!(B.po>=0&&B.po<SLX))B.pq++;if(B.pf>=0&&B.pf<SLN)B.pf++}
  if(E&&!B){const N=E.N;E.f++;
   if(E.ph==0){N.mk=1;if(E.f>40){N.mk=0;E.ph=1;E.f=0}}
   else if(E.ph==1){if(E.gap<=0){E.ph=2;E.f=0}else if(E.f>9){E.f=0;E.gap--;N.x+=V[N.d][0];N.y+=V[N.d][1]}}
@@ -812,7 +822,7 @@ function balls(a,b,L){L.forEach((m,i)=>{const cx=a+i*8;x.fillStyle='#26283a';x.b
  x.fillStyle='#fff';x.beginPath();x.arc(cx,b,2.8,0,7);x.fill();x.fillStyle='#e44a4a';x.beginPath();x.arc(cx,b,2.8,Math.PI,0);x.fill();x.fillStyle='#26283a';x.fillRect(cx-2.8,b-.4,5.6,.8)})}
 function stg(a,b,m){if(!m.st)return;x.fillStyle={par:'#d8b020',psn:'#a050c0',brn:'#e06030',slp:'#8890a0',frz:'#50b0e0'}[m.st];x.beginPath();x.roundRect(a,b,12,7,2);x.fill();x.fillStyle='#fff';x.font='bold 5px '+FF;x.textBaseline='top';x.fillText(SM[m.st],a+1,b+1)}
 function fx(){const B=S.battle;if(!B||S.pm||S.st)return;const trR=LW-(106+RX)+4;if(B.tr&&(B.tw!=null||(B.to==null?B.pf<0:B.to<SLN))){const off=B.tw!=null?(1-slE(B.tw<SLN?(B.tw=Math.min(SLN,B.tw+4)):B.tw))*trR:B.to!=null?slE(B.to)*trR:-(1-slE(B.ec||0))*(106+RX+52);x.save();x.translate(off,0);   // 進場：由左；退場／戰後再現：往右／由右
-  if(!trB(B)){x.save();x.translate(104+RX,6);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}if(B.pq<0||B.mhide){const ez=slE(B.ec||0),I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=MP[0]+(1-ez)*(LW-MP[0]+4);
+  if(!trB(B)){x.save();x.translate(104+RX,16);x.scale(3,3);hero(0,0,0,0,B.tr.c1,B.tr.c2);x.restore()}x.restore()}const go=B.po>=0&&B.po<SLX;if(B.pq<0||B.mhide||go){const ez=slE(B.ec||0),I=(typeof charSheet=='function'&&charSheet(S.pl))||imgs.player,bx=go?MP[0]-(B.po/SLX)**2*(MP[0]+BZ.me+OX+4):MP[0]+(1-ez)*(LW-MP[0]+4);
   if(I&&I.ok)cell(I,I===imgs.player?1:3,4,bx,MP[1],BZ.me,BZ.me);else{x.save();x.translate(bx+8,MP[1]+4);x.scale(2.6,2.6);hero(0,0,1,0,'#d8483a','#4a2e1a');x.restore()}}
  if(B.tr){if(B.pf>=PFN(B))balls(9,36,B.all);if(B.pq>=SLP&&!B.mhide)balls(86+RX,61.3,S.party)}if(B.pf>=PFN(B))stg(62,34,B.foe);if(B.pq>=SLP&&!B.mhide)stg(66+RX,67,B.me)}
 // 進場動畫進行中（平移、冒煙）時鎖住輸入，避免對話被提早跳過而和畫面不同步
@@ -865,7 +875,7 @@ battle=function(B){const t=B.t=(B.t||0)+1,ez=1-(1-Math.min(1,t/56))**2,bob=Math.
   if(pop){const sc=Math.min(1,.4+pp/8*.6);x.save();x.globalAlpha=Math.min(1,pp/5);x.translate(fcx,fcy);x.scale(sc,sc);x.translate(-fcx,-fcy)}
   mon3x(B,f,FP[0]+RX-(tr?0:(1-slE(B.pf))*(FP[0]+RX+BZ.foe+4))+(fa?ao[0]:0),FP[1]+bob+(fa?ao[1]:0),'front',BZ.foe,ma&&bl);
   if(pop){x.restore();x.save();x.translate(fcx,FP[1]+BZ.foe*.55);x.scale(1.7,1.7);puff(0,0,pp);x.restore()}}
- {const pp=B.pq,pop=pp>=0&&pp<SLP,pcx=MP[0]+BZ.me/2,pcy=MP[1]+BZ.me;   // 我方寶可夢：主角派出後在原地「冒煙出現」（不再平移）
+ if(!(B.po>=0&&B.po<SLX)){const pp=B.pq,pop=pp>=0&&pp<SLP,pcx=MP[0]+BZ.me/2,pcy=MP[1]+BZ.me;   // 我方寶可夢：主角派出後在原地「冒煙出現」（不再平移）
   if(pop){const sc=Math.min(1,.4+pp/8*.6);x.save();x.globalAlpha=Math.min(1,pp/5);x.translate(pcx,pcy);x.scale(sc,sc);x.translate(-pcx,-pcy)}
   mon3(me,MP[0]+(ma?ao[0]:0),MP[1]-bob*.8+(ma?ao[1]:0),'back',BZ.me,fa&&bl);
   if(pop){x.restore();if(!B.mhide){x.save();x.translate(pcx,MP[1]+BZ.me*.55);x.scale(1.7,1.7);puff(0,0,pp);x.restore()}}}
@@ -1049,8 +1059,8 @@ step=function(k){if(lmHit(S.px,S.py))unstick();const d={u:[0,-1,1],d:[0,1,0],l:[
  const A=AREA[CUR];if(t=='g'&&A&&S.starter&&Math.random()<.1){const c=CURVE(A.a),f=mk(A.pool[Math.random()*A.pool.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
  spot()};
 AREA.route1={a:1,pool:[16,19,161,163,187,21,43,56,74]};
-function trB(B){const N=B.N;if(N&&typeof charSheet=='function'&&typeof npcLook=='function'&&(N.tr||(NPC_TURN&&N.sp&&!ROLE.test(N.id)))){const sh=charSheet(npcLook(N.id));if(sh&&sh.ok){cell(sh,0,4,106+RX,4,46,46);return 1}}   // 對手：套用和地圖上相同的外觀與配色，正面朝向玩家
- const s=N&&N.sp,c=s&&s[0]=='t'?s[1]:TRC[N&&N.id],I=imgs.trainer;if(c!=null&&I&&I.ok){cell(I,c,3,106+RX,4,44,44);return 1}}
+function trB(B){const N=B.N;if(N&&typeof charSheet=='function'&&typeof npcLook=='function'&&(N.tr||(NPC_TURN&&N.sp&&!ROLE.test(N.id)))){const sh=charSheet(npcLook(N.id));if(sh&&sh.ok){cell(sh,0,4,106+RX,14,46,46);return 1}}   // 對手：套用和地圖上相同的外觀與配色，正面朝向玩家
+ const s=N&&N.sp,c=s&&s[0]=='t'?s[1]:TRC[N&&N.id],I=imgs.trainer;if(c!=null&&I&&I.ok){cell(I,c,3,106+RX,15,44,44);return 1}}
 const bi=b=>imgs[b.k]&&imgs[b.k].ok?imgs[b.k]:(b.f&&imgs[b.f]&&imgs[b.f].ok?imgs[b.f]:null),bOk2=b=>!!bi(b);
 // ===== 地標碰撞：地標圖片高度上限 6 格，且圖片覆蓋到的格子（含腳印上方）一律不可走，人物／NPC 不會再站到地標圖上 =====
 const lmH=(b,ar)=>Math.min(b.h*24,b.w*16/ar);
@@ -1303,15 +1313,21 @@ const SKN=['#fde0c8','#f6d2b0','#e8b88c','#c98d5e','#8a5a3a','#5a3a28'],HRP=['#2
  PAL=['#d83a3a','#3a7ad8','#3aa04a','#e0a030','#8a4ab8','#e8508a','#3a3a46','#e8e8f0','#8a5a30','#3ac0c0'],SHP=['#4a3a30','#26262e','#e8e8f0','#d83a3a','#3a7ad8','#e0a030'],
  DEF={sk:SKN[1],hr:HRP[0],cp:PAL[0],tp:PAL[1],bt:PAL[1],sh:SHP[0]},CHC={};
 const normPl=p=>{p=p||{};if(typeof p.s=='number')p={...p,sk:SKN[Math.min(p.s,5)],cp:PAL[p.h%8],tp:PAL[p.c%8],bt:PAL[p.c%8]};return{b:'m',...DEF,...p}};   // 相容舊版存檔
-function charSheet(a){a=normPl(a);const b=bodyOk(a.b)?a.b:'m';if(!bodyOk(b))return null;const key=[b,a.sk,a.hr,a.cp,a.tp,a.bt,a.sh].join();if(CHC[key])return CHC[key];
+// 短褲：圖層素材是長褲，把每格褲子下半段改畫成膚色（保留原本明暗），露出小腿
+function bareLegs(u,W,H,sk){try{const d=u.getImageData(0,0,W,H),p=d.data,fw=W/4,c=[1,3,5].map(i=>parseInt(sk.slice(i,i+2),16));
+ for(let f=0;f<4;f++){const px=[];let y0=H,y1=0;for(let y=0;y<H;y++)for(let X=f*fw|0;X<(f+1)*fw;X++){const i=(y*W+X)*4;if(p[i+3]>40){px.push([i,y]);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  if(!px.length)continue;const cut=y0+Math.round((y1-y0+1)*.55),lum=i=>(p[i]+p[i+1]+p[i+2])/3,ref=px.map(q=>lum(q[0])).sort((m,n)=>m-n)[px.length*.7|0]||1;
+  for(const[i,y]of px)if(y>=cut){const k=Math.min(1.08,lum(i)/ref)*(y==cut?.55:1);for(let j=0;j<3;j++)p[i+j]=Math.min(255,c[j]*k)}}
+ u.putImageData(d,0,0)}catch(e){}}
+function charSheet(a){a=normPl(a);const b=bodyOk(a.b)?a.b:'m';if(!bodyOk(b))return null;const key=[b,a.sk,a.hr,a.cp,a.tp,a.bt,a.sh,a.shorts].join();if(CHC[key])return CHC[key];
  const L=CHL[b],W=L.base.width,H=L.base.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(L.base,0,0);
- [['skin',a.sk],['hair',a.hr],['cap',a.cp],['top',a.tp],['bottom',a.bt],['shoe',a.sh]].forEach(([n,col])=>{const t=document.createElement('canvas');t.width=W;t.height=H;const u=t.getContext('2d');u.drawImage(L[n],0,0);u.globalCompositeOperation='multiply';u.fillStyle=col;u.fillRect(0,0,W,H);u.globalCompositeOperation='destination-in';u.drawImage(L[n],0,0);g.drawImage(t,0,0)});
+ [['skin',a.sk],['hair',a.hr],['cap',a.cp],['top',a.tp],['bottom',a.bt],['shoe',a.sh]].forEach(([n,col])=>{const t=document.createElement('canvas');t.width=W;t.height=H;const u=t.getContext('2d');u.drawImage(L[n],0,0);u.globalCompositeOperation='multiply';u.fillStyle=col;u.fillRect(0,0,W,H);u.globalCompositeOperation='destination-in';u.drawImage(L[n],0,0);if(n=='bottom'&&a.shorts)bareLegs(u,W,H,a.sk);g.drawImage(t,0,0)});
  cv.ok=1;return CHC[key]=cv}
 const MIX=id=>{let x=HASH(id);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d);x^=x>>>12;x=Math.imul(x,0x297a2d39);x^=x>>>15;return x>>>0},
  npcLook=id=>{const sp=npcSpec(id);if(sp)return{...sp};const h=MIX(id),bs=BODIES.filter(bodyOk),p=normPl(S.pl),pk=(arr,sh,av)=>{let c=arr[(h>>>sh)%arr.length];if(c==av)c=arr[((h>>>sh)+3)%arr.length];return c};
   return{b:bs[h%(bs.length||1)]||'m',sk:SKN[(h>>>9)%SKN.length],hr:HRP[(h>>>12)%HRP.length],cp:pk(PAL,3,p.cp),tp:pk(PAL,6,p.tp),bt:PAL[(h>>>15)%PAL.length],sh:SHP[(h>>>18)%SHP.length]}};
 // 角色名稱對應外觀：確保「名稱／性別／衣著」一致（未列出的路人仍用隨機外觀）
-const NPCLOOK_N={"短褲小子":{"b":"m_short","sk":"#f6d2b0","hr":"#5a3a22","cp":"#3a7ad8","tp":"#3a7ad8","bt":"#c8a060","sh":"#e8e8f0"},"迷你裙":{"b":"f_long","sk":"#f6d2b0","hr":"#26262e","cp":"#e8508a","tp":"#e8508a","bt":"#e8508a","sh":"#4a3a30"},"捕蟲少年":{"b":"m_straw","sk":"#e8b88c","hr":"#5a3a22","cp":"#e0c060","tp":"#6cb04a","bt":"#8a5a30","sh":"#4a3a30"},"登山客":{"b":"m_beanie","sk":"#c98d5e","hr":"#5a3a22","cp":"#c8803a","tp":"#c8803a","bt":"#8a5a30","sh":"#4a3a30"},"釣客":{"b":"m_straw","sk":"#e8b88c","hr":"#8a5a30","cp":"#e8d8a0","tp":"#4a90b8","bt":"#3a3a46","sh":"#26262e"},"野餐女孩":{"b":"f_twin","sk":"#f6d2b0","hr":"#8a5a30","cp":"#e0a0c0","tp":"#e0a0c0","bt":"#e8e8f0","sh":"#e8e8f0"},"小翔":{"b":"m_bandana","sk":"#f6d2b0","hr":"#26262e","cp":"#d84a3a","tp":"#d84a3a","bt":"#3a3a46","sh":"#e8e8f0"},"風子":{"b":"f_long","sk":"#f6d2b0","hr":"#8a4ab8","cp":"#7a5ad8","tp":"#7a5ad8","bt":"#e8e8f0","sh":"#e8e8f0"},"桐子":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8e8f0","tp":"#e8e8f0","bt":"#3aa04a","sh":"#4a3a30"},"彩虹":{"b":"f_twin","sk":"#f6d2b0","hr":"#e87aa8","cp":"#e8508a","tp":"#8a4ab8","bt":"#3a7ad8","sh":"#e0a030"},"老城":{"b":"m_curly","sk":"#c98d5e","hr":"#d8d8e0","cp":"#8a5a30","tp":"#8a5a30","bt":"#3a3a46","sh":"#26262e"},"海嵐":{"b":"f_bandana","sk":"#e8b88c","hr":"#3a7ad8","cp":"#3ac0c0","tp":"#3ac0c0","bt":"#e8e8f0","sh":"#e8e8f0"},"陽光":{"b":"m_straw","sk":"#e8b88c","hr":"#e0c060","cp":"#e0a030","tp":"#e0a030","bt":"#d83a3a","sh":"#4a3a30"},"岩壁":{"b":"m_short","sk":"#c98d5e","hr":"#26262e","cp":"#8a5a30","tp":"#8a5a30","bt":"#3a3a46","sh":"#26262e"},"阿龍":{"b":"m_curly","sk":"#f6d2b0","hr":"#c83a3a","cp":"#d83a3a","tp":"#3a3a46","bt":"#3a3a46","sh":"#e0a030"},"小羽":{"b":"f_twin","sk":"#f6d2b0","hr":"#3aa04a","cp":"#6cb04a","tp":"#6cb04a","bt":"#e8e8f0","sh":"#4a3a30"},"阿翼":{"b":"m_short","sk":"#f6d2b0","hr":"#3a7ad8","cp":"#3a7ad8","tp":"#3a7ad8","bt":"#e8e8f0","sh":"#e8e8f0"},"小宇":{"b":"m_short","sk":"#e8b88c","hr":"#26262e","cp":"#6cb04a","tp":"#6cb04a","bt":"#3a3a46","sh":"#e8e8f0"},"小琳":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8508a","tp":"#e8508a","bt":"#e8508a","sh":"#4a3a30"}},NPCLOOK_I={"girl":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8508a","tp":"#e8508a","bt":"#3a7ad8","sh":"#4a3a30"},"tw":{"b":"f_long","sk":"#f6d2b0","hr":"#8a5a30","cp":"#e0a030","tp":"#e87aa8","bt":"#3a3a46","sh":"#4a3a30"},"guide":{"b":"f_long","sk":"#f6d2b0","hr":"#26262e","cp":"#3a7ad8","tp":"#3aa04a","bt":"#e8e8f0","sh":"#4a3a30"}};
+const NPCLOOK_N={"短褲小子":{"shorts":1,"b":"m_short","sk":"#f6d2b0","hr":"#5a3a22","cp":"#3a7ad8","tp":"#3a7ad8","bt":"#c8a060","sh":"#e8e8f0"},"迷你裙":{"b":"f_long","sk":"#f6d2b0","hr":"#26262e","cp":"#e8508a","tp":"#e8508a","bt":"#e8508a","sh":"#4a3a30"},"捕蟲少年":{"b":"m_straw","sk":"#e8b88c","hr":"#5a3a22","cp":"#e0c060","tp":"#6cb04a","bt":"#8a5a30","sh":"#4a3a30"},"登山客":{"b":"m_beanie","sk":"#c98d5e","hr":"#5a3a22","cp":"#c8803a","tp":"#c8803a","bt":"#8a5a30","sh":"#4a3a30"},"釣客":{"b":"m_straw","sk":"#e8b88c","hr":"#8a5a30","cp":"#e8d8a0","tp":"#4a90b8","bt":"#3a3a46","sh":"#26262e"},"野餐女孩":{"b":"f_twin","sk":"#f6d2b0","hr":"#8a5a30","cp":"#e0a0c0","tp":"#e0a0c0","bt":"#e8e8f0","sh":"#e8e8f0"},"小翔":{"b":"m_bandana","sk":"#f6d2b0","hr":"#26262e","cp":"#d84a3a","tp":"#d84a3a","bt":"#3a3a46","sh":"#e8e8f0"},"風子":{"b":"f_long","sk":"#f6d2b0","hr":"#8a4ab8","cp":"#7a5ad8","tp":"#7a5ad8","bt":"#e8e8f0","sh":"#e8e8f0"},"桐子":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8e8f0","tp":"#e8e8f0","bt":"#3aa04a","sh":"#4a3a30"},"彩虹":{"b":"f_twin","sk":"#f6d2b0","hr":"#e87aa8","cp":"#e8508a","tp":"#8a4ab8","bt":"#3a7ad8","sh":"#e0a030"},"老城":{"b":"m_curly","sk":"#c98d5e","hr":"#d8d8e0","cp":"#8a5a30","tp":"#8a5a30","bt":"#3a3a46","sh":"#26262e"},"海嵐":{"b":"f_bandana","sk":"#e8b88c","hr":"#3a7ad8","cp":"#3ac0c0","tp":"#3ac0c0","bt":"#e8e8f0","sh":"#e8e8f0"},"陽光":{"b":"m_straw","sk":"#e8b88c","hr":"#e0c060","cp":"#e0a030","tp":"#e0a030","bt":"#d83a3a","sh":"#4a3a30"},"岩壁":{"b":"m_short","sk":"#c98d5e","hr":"#26262e","cp":"#8a5a30","tp":"#8a5a30","bt":"#3a3a46","sh":"#26262e"},"阿龍":{"b":"m_curly","sk":"#f6d2b0","hr":"#c83a3a","cp":"#d83a3a","tp":"#3a3a46","bt":"#3a3a46","sh":"#e0a030"},"小羽":{"b":"f_twin","sk":"#f6d2b0","hr":"#3aa04a","cp":"#6cb04a","tp":"#6cb04a","bt":"#e8e8f0","sh":"#4a3a30"},"阿翼":{"b":"m_short","sk":"#f6d2b0","hr":"#3a7ad8","cp":"#3a7ad8","tp":"#3a7ad8","bt":"#e8e8f0","sh":"#e8e8f0"},"小宇":{"b":"m_short","sk":"#e8b88c","hr":"#26262e","cp":"#6cb04a","tp":"#6cb04a","bt":"#3a3a46","sh":"#e8e8f0"},"小琳":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8508a","tp":"#e8508a","bt":"#e8508a","sh":"#4a3a30"}},NPCLOOK_I={"girl":{"b":"f_bun","sk":"#f6d2b0","hr":"#5a3a22","cp":"#e8508a","tp":"#e8508a","bt":"#3a7ad8","sh":"#4a3a30"},"tw":{"b":"f_long","sk":"#f6d2b0","hr":"#8a5a30","cp":"#e0a030","tp":"#e87aa8","bt":"#3a3a46","sh":"#4a3a30"},"guide":{"b":"f_long","sk":"#f6d2b0","hr":"#26262e","cp":"#3a7ad8","tp":"#3aa04a","bt":"#e8e8f0","sh":"#4a3a30"}};
 function npcSpec(id){const e=typeof NPC!='undefined'&&NPC.find(q=>q.id===id),n=e&&e.tr&&e.tr.n;if(n)for(const k in NPCLOOK_N)if(n.includes(k))return NPCLOOK_N[k];return NPCLOOK_I[id]||null}
 // NPC_TURN=1：一般村民改用「有四個方向」的圖層角色（和玩家、訓練家同一套），才能在對話時轉向面對玩家；改成 0 則村民維持原本的正面立繪（不會轉向）
 const NPC_TURN=1;
@@ -1810,7 +1826,7 @@ function evoSil(id){const i=spr(id,'front');if(!i.ok)return null;const k=id+'_'+
  const c=document.createElement('canvas');c.width=i.c.width;c.height=i.c.height;const q=c.getContext('2d');q.drawImage(i.c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);return SIL[k]=c}
 function evoAnim(m,to,done){spr(m.id,'front');spr(to,'front');S.menu=null;S.evo={m,from:m.id,to,t0:performance.now(),done}}
 function evoCancel(){const E=S.evo;if(!E)return;S.evo=null;say([`咦？${M[E.from].n}停止了進化！`,'（下次升級時會再次進化。）'],E.done)}
-function evoFinish(){const E=S.evo;if(!E)return;S.evo=null;const m=E.m,o2=M[E.from].n,o3=m.mhp;m.id=E.to;stats(m);m.hp+=m.mhp-o3;S.dex[m.id]=2;if(S.battle)S.battle.pq=0;
+function evoFinish(){const E=S.evo;if(!E)return;S.evo=null;const m=E.m,o2=M[E.from].n,o3=m.mhp;m.id=E.to;stats(m);m.hp+=m.mhp-o3;S.dex[m.id]=2;if(S.battle&&S.battle.me==m)S.battle.pq=0;
  say([`恭喜！${o2}進化成了${M[m.id].n}！`],E.done)}
 function evoDraw(){const E=S.evo,t=performance.now()-E.t0;if(t>=EVO_MS){evoFinish();return false}
  const W=LW,cx=W/2,cy=58,p=t/EVO_MS,g=Math.max(0,(t-1500)/7000);
