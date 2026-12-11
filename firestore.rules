@@ -2,16 +2,51 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 雲端存檔：每個帳號只能讀寫「自己的」存檔（文件 ID = 使用者 uid）
+    function signedIn() { return request.auth != null; }
+    // 管理員：在 Firestore 建立文件 admins/{管理員的 uid}（內容隨意）即可；只能在 Firebase 主控台建立
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isBanned() { return exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+
+    // 雲端存檔：每個帳號只能讀寫「自己的」存檔（文件 ID = 使用者 uid）；管理員可讀取、刪除；被停權者不能寫入
     match /saves/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid && !isBanned()
         && request.resource.data.keys().hasOnly(['data', 'v', 't'])
         && request.resource.data.keys().hasAll(['data', 't'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 800000
         && request.resource.data.t == request.time;
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // 管理員名單：本人只能讀自己的；任何人都不能從程式寫入（請到主控台建立）
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // 帳號資料（遊戲登入時自動寫入，管理員後台列表用）
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['acc', 'nick', 'cr', 'last'])
+        && request.resource.data.acc is string && request.resource.data.acc.size() <= 16
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 12
+        && request.resource.data.cr is number
+        && request.resource.data.last == request.time);
+      allow delete: if isAdmin();
+    }
+
+    // 停權名單：本人可讀（登入時檢查），只有管理員能寫
+    match /bans/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // 設定（健康小測驗題庫 config/quiz）：已登入者可讀，只有管理員能寫
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
     }
 
     // 其餘一律禁止

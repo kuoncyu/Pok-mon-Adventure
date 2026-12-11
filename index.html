@@ -564,6 +564,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+  {v:'20261211b',t:['新增管理員後台 admin.html（與遊戲分開）：可管理玩家帳號（停權／解除、刪除雲端存檔）與健康小測驗題庫（線上編輯、Excel 匯入匯出、增加或取代）','健康小測驗改為登入後讀取雲端題庫；管理員沒發布題庫時沿用遊戲內建題庫','被管理員停權的帳號無法登入']},
   {v:'20261211a',t:['登入視窗新增「記住我」：勾選後會記住這台裝置的帳號密碼，下次開啟自動填好並自動登入（手動登出後不會自動登入）','「選單」「道具」移到畫面下方中間，旁邊新增特殊道具快捷鍵（🎣釣竿：面向水邊使用；🚲腳踏車：騎乘後移動變快）','背包改成四個分頁：藥品、招式機、特殊道具、寶貝球；新增「招式機」，商店有賣，可教寶可夢新招式','拍照模式可選放大倍率 1x／2x／4x／8x（畫面底部按鈕，鍵盤 ＋／－ 也可以）']},
   {v:'20261210s',t:['適應各種橫向螢幕：自動避開 iPhone 瀏海／圓角／底部 Home 條，轉向或網址列伸縮後會重新排版','改善 iPhone 偶爾按鍵沒反應：操作鍵離開底部手勢區、加大觸控範圍、防止連點縮放、失焦時自動清除卡住的方向','iPhone 不支援網頁全螢幕時，會隱藏全螢幕按鈕（建議用 Safari「加入主畫面」後開啟，就是全螢幕）']},
   {v:'20261210r',t:['左側搖桿改為「浮動搖桿」：手指按在畫面左半邊任何位置，搖桿就會出現在那裡；拖太遠時搖桿底座會跟著手指，放開後回到原位','人物移動改為等速、連續滑行：按住方向時不再「走一步停一下」，鏡頭與畫面也對齊裝置像素，移動更順','「全螢幕」按鈕移到左側聊天室按鈕旁，選單內的「全螢幕」已移除','帳號選單移除「更改暱稱」（暱稱在註冊時決定，之後不能更改）']},
@@ -1697,19 +1698,31 @@ const rmSave=(u,p)=>{const c=document.getElementById('lgr');c&&c.checked?rmSet(u
   cb.style.display=onMap?'flex':'none';
   const t=performance.now();if(t-chipT>800){chipT=t;acRender()}}})();
 
+// ---------- 題庫：預設用內建 QB；管理員在 admin.html 發布後，改用雲端題庫（Firestore config/quiz，快取在 localStorage pk_qb）----------
+const QB0=QB.map(q=>[...q]);
+function qbApply(s){try{const a=JSON.parse(s);if(!Array.isArray(a))return 0;const ok=a.filter(q=>Array.isArray(q)&&q.length>=3&&q.length<=5&&q.every(x=>typeof x=='string'&&x.trim())).map(q=>q.map(x=>x.trim()));if(ok.length<10)return 0;QB.length=0;ok.forEach(q=>QB.push(q));return ok.length}catch(e){return 0}}
+try{const c=JSON.parse(localStorage.getItem('pk_qb')||'null');if(c&&c.s)qbApply(c.s)}catch(e){}
+async function onQuizLoad(){try{const d=await ON.fs.collection('config').doc('quiz').get();
+ if(!d.exists){localStorage.removeItem('pk_qb');QB.length=0;QB0.forEach(q=>QB.push([...q]));return}
+ const x=d.data()||{};if(qbApply(x.items))localStorage.setItem('pk_qb',JSON.stringify({v:x.v||0,s:x.items}))}catch(e){console.warn('quiz bank',e)}}
+// 帳號資料（給管理員後台列表用）
+async function onProfile(u){try{await ON.fs.collection('users').doc(u.uid).set({acc:String(u.email||'').replace(ON_MAIL,''),nick:String(ON.nick||'').slice(0,12),cr:Date.parse(u.metadata&&u.metadata.creationTime)||0,last:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('profile',e)}}
+
 // ---------- 登入後：雲端存檔同步 ----------
 async function onAfterLogin(u){
  if(ON.syncing||ON.synced&&ON.uid===u.uid)return;
  const nm=u.displayName||ON.pendNick||String(u.email||'').replace(ON_MAIL,'');if(!nm)return;      // 註冊時暱稱存在 displayName；極少數沒有時改用帳號
  ON.syncing=1;ON.uid=u.uid;ON.nick=nm;
  try{
+  const bn=await ON.fs.collection('bans').doc(u.uid).get();      // 被管理員停權的帳號：不可進入遊戲
+  if(bn.exists){const r=(bn.data()||{}).r;ON.syncing=0;ON.uid=null;try{alert('此帳號已被管理員停權'+(r?'：'+r:'')+'。')}catch(_){}try{await ON.auth.signOut()}catch(_){}return}
   const last=localStorage.getItem('pkuid');
   if(last!==u.uid){
    const d=await ON.fs.collection('saves').doc(u.uid).get();
    if(d.exists&&d.data().data){localStorage.setItem('rpg2',d.data().data);localStorage.setItem('pkuid',u.uid);location.reload();return}
    localStorage.setItem('pkuid',u.uid);ON.lastUp=null;      // 雲端沒有存檔：保留這台裝置的進度並上傳
   }
-  ON.synced=1;ON.syncing=0;onUpload(false);onPresenceStart();
+  ON.synced=1;ON.syncing=0;onUpload(false);onPresenceStart();onProfile(u);onQuizLoad();
  }catch(e){ON.syncing=0;ON.syncErr=onErr(e);console.error(e);try{alert('雲端同步失敗：'+ON.syncErr+'\n請檢查網路後重新登入。')}catch(_){}try{await ON.auth.signOut()}catch(_){}}
 }
 function onNote(){   // 角色備註：顯示在頭上（名稱在腳色下方），可寫暱稱、求PK、交換寶可夢…等訊息
