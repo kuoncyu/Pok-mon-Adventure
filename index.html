@@ -254,7 +254,7 @@ const stats=m=>{const b=M[m.id].b,f=v=>Math.floor(v*m.lv/25)+5;m.mhp=f(b[0])+m.l
 const mk=(id,lv,mul=1)=>{const m={id,lv,xp:0,mv:learn(id,lv)};stats(m);if(mul!=1)['mhp','a','d','s','sa','sd'].forEach(k=>m[k]=Math.round(m[k]*mul));m.hp=m.mhp;return m};
 let S={money:3000,beat:{},box:[],title:1,px:9,py:9,dir:0,party:[],dex:{},balls:0,starter:0,say:null,menu:null,battle:null};
 try{const v=JSON.parse(localStorage.getItem('rpg2'));if(v)S={...S,...v,say:null,menu:null,battle:null}}catch(e){}
-const save=()=>{if(window.NOSAVE)return;try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal}));return 1}catch(e){return 0}};
+const save=()=>{if(window.NOSAVE)return;try{const{px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal,qk,kf}=S;localStorage.setItem('rpg2',JSON.stringify({px,py,party,dex,balls,starter,pots,steps,inv2,beat,box,money,map,badges,fl,home,pl,mustHeal,qk,kf}));return 1}catch(e){return 0}};
 const say=(lines,cb)=>lines.length?(S.say={lines,i:0,n:0,cb},lineFx(lines[0])):cb&&cb();
 const menu=(it,xx,y,w,ok,back)=>S.menu={it,i:0,x:xx,y,w,ok,back};
 const seen=id=>S.dex[id]=S.dex[id]||1;
@@ -564,6 +564,7 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+  {v:'20261211c',t:['釣竿、腳踏車不再一開始就送：必須透過任務取得（任務之後會加），先前自動發放的已一併收回','特殊道具改成「設為快捷」才會生效：到背包 → 特殊道具，選釣竿或腳踏車按「設為快捷」；一次只能設定一個，再按一次可取消','畫面下方只會顯示已設定的那一個快捷按鈕；沒設定就不顯示']},
   {v:'20261211b',t:['新增管理員後台 admin.html（與遊戲分開）：可管理玩家帳號（停權／解除、刪除雲端存檔）與健康小測驗題庫（線上編輯、Excel 匯入匯出、增加或取代）','健康小測驗改為登入後讀取雲端題庫；管理員沒發布題庫時沿用遊戲內建題庫','被管理員停權的帳號無法登入']},
   {v:'20261211a',t:['登入視窗新增「記住我」：勾選後會記住這台裝置的帳號密碼，下次開啟自動填好並自動登入（手動登出後不會自動登入）','「選單」「道具」移到畫面下方中間，旁邊新增特殊道具快捷鍵（🎣釣竿：面向水邊使用；🚲腳踏車：騎乘後移動變快）','背包改成四個分頁：藥品、招式機、特殊道具、寶貝球；新增「招式機」，商店有賣，可教寶可夢新招式','拍照模式可選放大倍率 1x／2x／4x／8x（畫面底部按鈕，鍵盤 ＋／－ 也可以）']},
   {v:'20261210s',t:['適應各種橫向螢幕：自動避開 iPhone 瀏海／圓角／底部 Home 條，轉向或網址列伸縮後會重新排版','改善 iPhone 偶爾按鍵沒反應：操作鍵離開底部手勢區、加大觸控範圍、防止連點縮放、失焦時自動清除卡住的方向','iPhone 不支援網頁全螢幕時，會隱藏全螢幕按鈕（建議用 Safari「加入主畫面」後開啟，就是全螢幕）']},
@@ -2322,11 +2323,15 @@ function useRod(){
  if(!S.party.some(m=>m.hp>0))return say(['隊伍裡沒有能戰鬥的精靈，','先去治療吧。']);
  S.bike=false;
  say(['垂下了釣竿……','……','……'],()=>{if(Math.random()<.7)say(['！！有東西上鉤了！'],fishWild);else say(['……什麼也沒釣到。','（再試一次吧）'])})}
-ITEMS.rod={n:'釣竿',ic:'🎣',c:'key',d:'面向水邊使用，可以釣到水系的野生寶可夢。',u:useRod};
-ITEMS.bike={n:'腳踏車',ic:'🚲',c:'key',d:'騎上去移動速度變快，再使用一次就會下車。',u:useBike};
+ITEMS.rod={n:'釣竿',ic:'🎣',c:'key',d:'面向水邊使用，可以釣到水系的野生寶可夢。（在背包「設為快捷」後，畫面下方才會出現按鈕）',u:useRod};
+ITEMS.bike={n:'腳踏車',ic:'🚲',c:'key',d:'騎上去移動速度變快，再按一次就會下車。（在背包「設為快捷」後，畫面下方才會出現按鈕）',u:useBike};
 const KEYS=['rod','bike'];
-// 特殊道具一律送給已經選好夥伴的玩家（舊存檔也會補發）
-function grantKeys(){if(!S.starter)return;S.inv2=S.inv2||{};let ch=0;KEYS.forEach(k=>{if(S.inv2[k]==null){S.inv2[k]=1;ch=1}});if(ch){try{save()}catch(e){}}}
+// 釣竿、腳踏車必須透過任務取得（任務之後再加）：任務完成時呼叫 giveKey('rod') 或 giveKey('bike')
+window.giveKey=id=>{if(!KEYS.includes(id))return;if(cnt(id)<=0){addI(id,1);try{toast('獲得了 '+ITEMS[id].ic+ITEMS[id].n+'！到背包「特殊道具」設為快捷就能使用',3200)}catch(e){}try{save()}catch(e){}}};
+// 一次性：收回舊版自動發放的釣竿／腳踏車（S.kf＝已處理過）
+function keyFix(){if(S.kf)return;S.kf=1;if(S.inv2){delete S.inv2.rod;delete S.inv2.bike}S.bike=false;S.qk=null;try{save()}catch(e){}}
+// 快捷：S.qk＝目前設定的特殊道具（一次只能一個），沒有該道具或沒設定就不會生效
+function qkSync(){if(S.qk&&(!KEYS.includes(S.qk)||cnt(S.qk)<=0))S.qk=null;if(S.qk!='bike')S.bike=false}
 
 // ---------- 背包介面 ----------
 const css=document.createElement('style');css.textContent=`
@@ -2366,6 +2371,7 @@ const bagOpen=()=>bag.style.display=='flex';
 function bagShow(){S.dxo=1;bag.style.display='flex';sel=null;pk=null;msg('');render()}
 function bagHide(){bag.style.display='none';$('bgvp').style.display='none';pk=null;S.dxo=0}
 function actions(id){const I=ITEMS[id],a=[];
+ if(KEYS.includes(id))return `<button class="bgb" data-a="qk">${S.qk==id?'取消快捷':'設為快捷'}</button><span>一次只能設定一個；設定後才有作用</span>`;
  if(I.u)a.push(['use','使用']);
  else if(id=='pot'||id=='cure')a.push(['med','使用']);
  else if(I.mv)a.push(['tm','使用']);
@@ -2378,11 +2384,12 @@ function render(){
  const rows=L.filter(id=>catOf(id)==tab);
  if(sel&&!rows.includes(sel))sel=null;
  $('bgvl').innerHTML=rows.length?rows.map(id=>{const I=ITEMS[id],on=sel==id;
-  return `<div class="bgi${on?' on':''}" data-id="${id}"><div style="flex:1"><b>${I.ic?I.ic+' ':''}${I.bn||I.n}</b><small>${I.d||''}</small></div><i>×${cnt(id)}</i></div>`+(on?`<div class="bga">${actions(id)}</div>`:'')}).join(''):`<div class="bge">${EMPTY[tab]}</div>`}
+  return `<div class="bgi${on?' on':''}" data-id="${id}"><div style="flex:1"><b>${I.ic?I.ic+' ':''}${I.bn||I.n}${S.qk==id?' <span style="color:#2e8b3d;font-size:12px">【快捷中】</span>':''}</b><small>${I.d||''}</small></div><i>×${cnt(id)}</i></div>`+(on?`<div class="bga">${actions(id)}</div>`:'')}).join(''):`<div class="bge">${EMPTY[tab]}</div>`}
 $('bgvt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.c;sel=null;msg('');render()});
 $('bgvl').addEventListener('click',e=>{
  const bt=e.target.closest('.bgb');
  if(bt){const id=sel,a=bt.dataset.a;if(!id)return;
+  if(a=='qk'){S.qk=S.qk==id?null:id;qkSync();try{save()}catch(e){}msg(S.qk?(ITEMS[id].n+'已設為快捷，畫面下方會出現按鈕。'+(KEYS.filter(k=>k!=id&&cnt(k)>0).length?'（其他特殊道具已取消快捷）':'')):ITEMS[id].n+'已取消快捷。');render();return}
   if(a=='use'){bagHide();ITEMS[id].u();return}
   return openPick(id,a)}
  const r=e.target.closest('.bgi');if(!r)return;sel=sel==r.dataset.id?null:r.dataset.id;msg('');render()});
@@ -2432,13 +2439,13 @@ function barSync(){
   if(!(P.busy||S.say||S.menu||S.dxo)&&window.PZ_API)btns=PZ_API.levels.map((z,i)=>({t:z+'x',on:i==PZ_API.cur,f:()=>{if(S.photo&&!S.photo.busy)PZ_API.set(i)}}));
  }else if(idle()&&!S.enc&&!S.intro&&!S.saving){
   btns=[{t:'選單',f:()=>{if(idle())startMenu()}},{t:'道具',f:()=>{if(idle())bagMenu()}}];
-  KEYS.forEach(id=>{const I=ITEMS[id];if(!I||cnt(id)<=0)return;
+  KEYS.forEach(id=>{const I=ITEMS[id];if(!I||cnt(id)<=0||S.qk!=id)return;
    btns.push({t:I.ic+' '+(id=='bike'&&S.bike?'下車':I.n),on:id=='bike'&&!!S.bike,f:()=>{if(idle())I.u()}})})}
  const s=btns.map(b=>b.t+(b.on?'*':'')).join('|');
  if(s===sig)return;sig=s;
  fn.innerHTML='';fn.style.visibility=btns.length?'visible':'hidden';
  btns.forEach(b=>{const d=document.createElement('div');d.className='k'+(b.on?' on':'');d.textContent=b.t;tap(d,b.f);fn.appendChild(d)})}
-{const _dBar=draw;draw=function(){_dBar();try{grantKeys();VTT=150/SPEED/(S.bike?2:1);barSync()}catch(e){console.warn('bar',e)}}}
+{const _dBar=draw;draw=function(){_dBar();try{keyFix();qkSync();VTT=150/SPEED/(S.bike?2:1);barSync()}catch(e){console.warn('bar',e)}}}
 })();
 
 </script>
