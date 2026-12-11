@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>寶可夢冒險大進擊</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>寶可夢冒險大進擊</title>
 <style>
 :root{--bg:#15151a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000}}
@@ -23,6 +23,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 #bb{background:radial-gradient(circle at 35% 30%,rgba(255,225,120,.75),rgba(210,150,30,.4))}
 #ab>b{font-size:20px}
 .k:active,#ab>b:active{filter:brightness(1.4);transform:scale(.94)}
+.k,#ab>b{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.k{position:relative}.k::after,#ab>b::after{content:'';position:absolute;inset:-7px}
 #set{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,420px);max-height:90%;overflow:auto;background:rgba(20,20,28,.82);color:#fff;border:2px solid #888;border-radius:12px;padding:10px 16px;display:none;box-sizing:border-box;font-size:14px;z-index:5}
 #set label{display:flex;align-items:center;gap:8px;margin:5px 0}#set label span{width:88px}#set input{flex:1}#set .k{display:inline-flex;align-items:center;height:34px;margin:6px 6px 0 0}
 #dx{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;background:#f4f0dc;color:#222;font-size:13px;-webkit-user-select:text;user-select:text}
@@ -114,7 +115,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 #cc .cr>b{width:40px}#ccr2{gap:5px}#ccb{padding:6px 14px}
 #ccv{image-rendering:pixelated}#ccb{align-items:center;justify-content:center;overflow:hidden;position:relative}#ccw{display:flex;gap:28px;align-items:center;width:max-content;flex:none;transform-origin:center center}#ccr2{flex:none}#ccl{flex:none}
 </style></head><body>
-<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"><div class="k" data-f="5">選單</div><div class="k" data-f="2">道具</div></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_exp">匯出存檔</span><span class="k" id="s_imp">匯入存檔</span><input type="file" id="s_file" accept=".json" style="display:none"><span class="k" id="s_new" style="color:#ffb4a8">重新開始遊戲</span><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="cc"><div id="cch">建立你的角色</div><div id="ccb"><div id="ccw"><div id="ccl"><canvas id="ccv" width="96" height="96"></canvas><span id="ccr">轉身</span><div class="cr" style="justify-content:center"><b id="ccbn" style="width:auto"></b></div></div><div id="ccr2"><div class="cr"><b>性別</b><span class="cs" data-g="m">男生</span><span class="cs" data-g="f">女生</span></div><div class="cr" id="ccstyrow" style="display:none"><b>造型</b><span id="ccsty"></span></div><div id="ccrows"></div><div class="cr"><b>名字</b><input id="ccn" maxlength="6" placeholder="輸入名字"></div><div id="ccgo">開始冒險</div></div></div></div></div><div id="qz"><div id="qzbg"><i></i><i></i><u></u><u></u></div><div id="qzh"><b class="qzlogo"><i></i>寶可夢健康小測驗</b><span id="qzd"></span><span id="qzc"></span></div><div id="qzb"><div id="qzp"></div><div id="qzm"></div></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
+<div id="st"><canvas id="c"></canvas><div id="joy"><i class="a" style="top:4px;left:calc(50% - 6px)">▲</i><i class="a" style="bottom:4px;left:calc(50% - 6px)">▼</i><i class="a" style="left:5px;top:calc(50% - 8px)">◀</i><i class="a" style="right:5px;top:calc(50% - 8px)">▶</i><i id="kn"></i></div><div id="ab"><b id="bb">B</b><b id="ba">A</b></div><div id="fn"></div><div id="set"><b>操作設定</b><label><span>搖桿大小</span><input type="range" id="s_js" min="50" max="160"></label><label><span>搖桿左右</span><input type="range" id="s_jx" min="0" max="400"></label><label><span>搖桿上下</span><input type="range" id="s_jy" min="0" max="250"></label><label><span>AB大小</span><input type="range" id="s_as" min="50" max="160"></label><label><span>AB左右</span><input type="range" id="s_ax" min="0" max="400"></label><label><span>AB上下</span><input type="range" id="s_ay" min="0" max="250"></label><span class="k" id="s_exp">匯出存檔</span><span class="k" id="s_imp">匯入存檔</span><input type="file" id="s_file" accept=".json" style="display:none"><span class="k" id="s_new" style="color:#ffb4a8">重新開始遊戲</span><span class="k" id="s_reset">重設</span><span class="k" id="s_ok">完成</span></div><div id="bg"><div id="bgh"><b>徽章盒</b><span id="bgc"></span><span class="k" id="bgx">關閉</span></div><div id="bgb"></div></div><div id="cc"><div id="cch">建立你的角色</div><div id="ccb"><div id="ccw"><div id="ccl"><canvas id="ccv" width="96" height="96"></canvas><span id="ccr">轉身</span><div class="cr" style="justify-content:center"><b id="ccbn" style="width:auto"></b></div></div><div id="ccr2"><div class="cr"><b>性別</b><span class="cs" data-g="m">男生</span><span class="cs" data-g="f">女生</span></div><div class="cr" id="ccstyrow" style="display:none"><b>造型</b><span id="ccsty"></span></div><div id="ccrows"></div><div class="cr"><b>名字</b><input id="ccn" maxlength="6" placeholder="輸入名字"></div><div id="ccgo">開始冒險</div></div></div></div></div><div id="qz"><div id="qzbg"><i></i><i></i><u></u><u></u></div><div id="qzh"><b class="qzlogo"><i></i>寶可夢健康小測驗</b><span id="qzd"></span><span id="qzc"></span></div><div id="qzb"><div id="qzp"></div><div id="qzm"></div></div></div><div id="dx"><div id="dxh"><b>圖鑑</b><span id="dxc"></span><span class="k" id="dxx">關閉</span></div><div id="dxf"><select id="dxg"></select><select id="dxt"></select><input id="dxq" placeholder="輸入編號或名稱"></div><div id="dxb"><div id="dxl"></div><div id="dxd"></div></div></div></div>
 <div id="rot">請將裝置轉為橫向遊玩<br><small>（建議開啟自動旋轉）</small></div>
 <script>
 // ===== 素材槽：把你的檔案放進這些路徑即可自動取代預留圖形 =====
@@ -143,15 +144,20 @@ const SPEED=.5,gnow=()=>performance.now()*SPEED,SLN=84,SLP=26;   // SPEED：整�
 let LR={x:0,y:0,s:1},LW=160,OX=0,RX=0,SW=0,SH=0,ROT=false,JC={x:0,y:0,R:60},CFG={js:1,jx:24,jy:16,as:1,ax:24,ay:16};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('rpgcfg')))}catch(e){}
 // 強制橫屏：直立時把整個舞台旋轉 90°（並嘗試鎖定螢幕方向）
-function fit(){const vw=innerWidth,vh=innerHeight;ROT=false;SW=vw;SH=vh;st.style.width=SW+'px';st.style.height=SH+'px';st.style.transform='none';
+let SAI={t:0,r:0,b:0,l:0};
+function saRead(){let p=document.getElementById('sa');if(!p){p=document.createElement('div');p.id='sa';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const c=getComputedStyle(p),n=k=>parseFloat(c[k])||0;return{t:n('paddingTop'),r:n('paddingRight'),b:n('paddingBottom'),l:n('paddingLeft')}}
+const BO=()=>SAI.b+8;   // 底部操作鍵與螢幕底緣的額外距離（避開 iPhone 的 Home 手勢區，這區的觸控常被系統延遲／吃掉）
+function fit(){SAI=saRead();const vw0=innerWidth,vh=innerHeight,vw=Math.max(240,vw0-SAI.l-SAI.r);ROT=false;SW=vw;SH=vh;st.style.left=SAI.l+'px';st.style.width=SW+'px';st.style.height=SH+'px';st.style.transform='none';
  const d=devicePixelRatio||1,s=SH/144;LW=Math.min(400,Math.ceil(SW/s));if(LW<160)LW=160;if((LW-160)%2)LW++;OX=(LW-160)/2;RX=LW-160;
  const cw=LW*s,ch=144*s;LR={x:(SW-cw)/2,y:0,s};
  Object.assign(cv.style,{left:LR.x+'px',top:'0px',width:cw+'px',height:ch+'px'});cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);x.setTransform(s*d,0,0,s*d,0,0);x.imageSmoothingEnabled=false;
- const R=Math.min(70,SH*.18)*CFG.js,D=Math.min(72,SH*.19)*CFG.as;JC={x:CFG.jx+R,y:SH-CFG.jy-R,R};
- joy.style.cssText=`left:${CFG.jx}px;bottom:${CFG.jy}px;width:${2*R}px;height:${2*R}px`;kn.style.cssText=`left:${R/2}px;top:${R/2}px;width:${R}px;height:${R}px`;
- ba.style.cssText=`width:${D}px;height:${D}px;right:${CFG.ax}px;bottom:${CFG.ay+D*.4}px`;bb.style.cssText=`width:${D}px;height:${D}px;right:${CFG.ax+D+12}px;bottom:${CFG.ay}px`;
- fn.style.cssText='top:6px;right:8px;left:auto;transform:none;height:30px';document.getElementById('rot').style.display=vh>vw?'flex':'none'}
+ const R=Math.min(70,SH*.18)*CFG.js,D=Math.min(72,SH*.19)*CFG.as;JC={x:CFG.jx+R,y:SH-CFG.jy-BO()-R,R};
+ joy.style.cssText=`left:${CFG.jx}px;bottom:${CFG.jy+BO()}px;width:${2*R}px;height:${2*R}px`;kn.style.cssText=`left:${R/2}px;top:${R/2}px;width:${R}px;height:${R}px`;
+ ba.style.cssText=`width:${D}px;height:${D}px;right:${CFG.ax}px;bottom:${CFG.ay+BO()+D*.4}px`;bb.style.cssText=`width:${D}px;height:${D}px;right:${CFG.ax+D+12}px;bottom:${CFG.ay+BO()}px`;
+ fn.style.cssText=`left:50%;transform:translateX(-50%);top:auto;right:auto;bottom:${CFG.ay+BO()}px;height:34px;max-width:${Math.max(120,SW-(CFG.jx+2*R)-(CFG.ax+2*D+12)-16)}px`;document.getElementById('rot').style.display=vh>vw0?'flex':'none'}
 addEventListener('resize',fit);fit();
+// iPhone 轉向/網址列伸縮時，innerWidth/innerHeight 會晚一點才更新，所以多補幾次重新排版
+{const refit=()=>{fit();[100,350,800].forEach(t=>setTimeout(fit,t))};addEventListener('orientationchange',refit);addEventListener('pageshow',refit);if(window.visualViewport)visualViewport.addEventListener('resize',()=>fit());document.addEventListener('gesturestart',e=>e.preventDefault())}
 const imgs={};const L=(k,s)=>{const i=new Image();i.onload=()=>i.ok=1;i.src=s;imgs[k]=i;return i};
 Object.entries(ASSETS.img).forEach(([k,s])=>L(k,s));
 const key=i=>{const w=i.width,h=i.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,w,h),p=d.data,bg=new Uint8Array(w*h),st=[],isB=n=>p[n*4+3]<128||(p[n*4]>240&&p[n*4+1]>240&&p[n*4+2]>240);
@@ -323,7 +329,7 @@ function press(k){
  step(k)}
 // ===== 控制：搖桿 / AB / 功能鍵 / 鍵盤 =====
 const idle=()=>!S.title&&!S.dxo&&!S.say&&!S.menu&&!S.battle&&!S.pm&&!S.st&&!S.evo;
-const toS=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+const toS=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX-SAI.l,y:e.clientY};
 const fs=()=>{const d=document.documentElement;try{if(document.fullscreenElement)return document.exitFullscreen();d.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(_){}};
 let dirSrc={},cd=null,rep=null;
 function upd(){const d=dirSrc.key||dirSrc.joy||null;if(d!==cd){cd=d;if(d)press(d)}
@@ -345,6 +351,7 @@ const KD={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'
 const kn2=e=>e.key.length>1?e.key:e.key.toLowerCase();
 addEventListener('keydown',e=>{if(S.saving){e.preventDefault();return}if(S.dxo){if(e.key=='Escape')dxClose();return}const k=kn2(e);if(KD[k]||KA[k])e.preventDefault();if(e.repeat)return;if(S.title)return press('a');
  if(KD[k]){ks.push(KD[k]);dirSrc.key=KD[k];upd()}else if(KA[k])press(KA[k]=='s'&&!idle()?'a':KA[k])});
+{const clr=()=>{dirSrc.key=dirSrc.joy=null;ks.length=0;kn.style.transform='';upd()};addEventListener('blur',clr);document.addEventListener('visibilitychange',()=>{if(document.hidden)clr()})}
 addEventListener('keyup',e=>{const d=KD[kn2(e)];if(d){const i=ks.lastIndexOf(d);if(i>-1)ks.splice(i,1);dirSrc.key=ks[ks.length-1]||null;upd()}});
 addEventListener('contextmenu',e=>e.preventDefault());
 // ===== 操作設定（搖桿/AB 的大小與位置，自動儲存） =====
@@ -557,6 +564,8 @@ function draw(){x.clearRect(0,0,160,144);if(S.title)return title();if(S.st)stDra
 // ===== 寶可夢 API 版：資料層（PokeAPI，載入後快取於 localStorage）=====
 // ===== 版本與更新日誌（最多保留 5 筆；新增版本請加在最上方，版號＝日期＋英文字母 a,b,c…；d:1＝該版有資料包更新）=====
 const CHANGELOG=[
+  {v:'20261211a',t:['登入視窗新增「記住我」：勾選後會記住這台裝置的帳號密碼，下次開啟自動填好並自動登入（手動登出後不會自動登入）','「選單」「道具」移到畫面下方中間，旁邊新增特殊道具快捷鍵（🎣釣竿：面向水邊使用；🚲腳踏車：騎乘後移動變快）','背包改成四個分頁：藥品、招式機、特殊道具、寶貝球；新增「招式機」，商店有賣，可教寶可夢新招式','拍照模式可選放大倍率 1x／2x／4x／8x（畫面底部按鈕，鍵盤 ＋／－ 也可以）']},
+  {v:'20261210s',t:['適應各種橫向螢幕：自動避開 iPhone 瀏海／圓角／底部 Home 條，轉向或網址列伸縮後會重新排版','改善 iPhone 偶爾按鍵沒反應：操作鍵離開底部手勢區、加大觸控範圍、防止連點縮放、失焦時自動清除卡住的方向','iPhone 不支援網頁全螢幕時，會隱藏全螢幕按鈕（建議用 Safari「加入主畫面」後開啟，就是全螢幕）']},
   {v:'20261210r',t:['左側搖桿改為「浮動搖桿」：手指按在畫面左半邊任何位置，搖桿就會出現在那裡；拖太遠時搖桿底座會跟著手指，放開後回到原位','人物移動改為等速、連續滑行：按住方向時不再「走一步停一下」，鏡頭與畫面也對齊裝置像素，移動更順','「全螢幕」按鈕移到左側聊天室按鈕旁，選單內的「全螢幕」已移除','帳號選單移除「更改暱稱」（暱稱在註冊時決定，之後不能更改）']},
   {v:'20261210q',t:['新增「拍照」：走到各縣市的特色建築前面對它按 A，會先聽到建築簡介，接著可以選擇拍照','拍照模式：視野會拉遠，可用搖桿自由走動、找角度跟建築合影；按 A 拍照、B 離開；拍完可預覽，選「收進相簿」或「重拍」','選單新增「相簿」：瀏覽、放大、下載、刪除照片，並顯示已拍過幾個地標（照片存在這台裝置的瀏覽器，不會跟著雲端存檔）']},
  {v:'20261210q',t:['存檔改為「先存本機、背景上傳雲端」：按存檔立即完成並顯示「存檔成功」，雲端上傳改在背景進行（左上角小提示顯示結果，失敗會自動重試）','主角位置存檔修正：換地圖立即存檔、走動停下 1.5 秒後自動存檔，不再只靠每分鐘一次，避免閃退或被系統關閉後位置回到舊處']},
@@ -1589,6 +1598,12 @@ const onErr=e=>{const c=(e&&e.code)||'';return({'auth/email-already-in-use':'這
 const onMail=u=>String(u||'').trim().toLowerCase()+ON_MAIL;
 const onUserOk=u=>/^[a-zA-Z0-9_]{3,16}$/.test(u);
 const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
+// 記住我：帳號密碼存在這台裝置的 localStorage（pk_remember）；手動登出後不會自動登入（pk_noauto），但下次開啟仍會自動填好帳密
+const RMK='pk_remember';
+const rmGet=()=>{try{const o=JSON.parse(localStorage.getItem(RMK)||'null');if(o&&o.u&&o.p)return{u:String(o.u),p:decodeURIComponent(escape(atob(o.p))),na:localStorage.getItem('pk_noauto')=='1'}}catch(e){}return null};
+const rmSet=(u,p)=>{try{localStorage.setItem(RMK,JSON.stringify({u,p:btoa(unescape(encodeURIComponent(p)))}));localStorage.removeItem('pk_noauto')}catch(e){}};
+const rmClear=()=>{try{localStorage.removeItem(RMK)}catch(e){}};
+const rmSave=(u,p)=>{const c=document.getElementById('lgr');c&&c.checked?rmSet(u,p):rmClear()};
 
 // ---------- 介面（登入視窗、帳號晶片、聊天） ----------
 (function(){
@@ -1607,11 +1622,12 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
 #lg .go:disabled{opacity:.6}
 #lg .off{width:100%;margin-top:8px;padding:8px;border-radius:8px;border:2px solid #c9c3a6;background:#e6e0c4;font-size:13px;cursor:pointer;color:#26283a}
 #lg .hint{font-size:11px;color:#888;margin-top:8px;line-height:1.5}
-#ac{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;max-width:60vw;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;border:1px solid rgba(255,255,255,.4);display:none;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acp{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 36px);z-index:61;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(10,14,36,.92);border:1px solid rgba(255,255,255,.35);font:13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}
+#lg label.rm{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#444;cursor:pointer}#lg label.rm input{width:18px;height:18px;padding:0;margin:0;flex:none}
+#ac{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;max-width:60vw;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;border:1px solid rgba(255,255,255,.4);display:none;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acp{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 36px);z-index:61;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(10,14,36,.92);border:1px solid rgba(255,255,255,.35);font:13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}
 #acp button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:13px;cursor:pointer;text-align:left}
 #acp .nm{font-size:12px;color:#f6c47a}
-#cb{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 36px);z-index:60;display:none;flex-direction:column-reverse;gap:4px;max-width:min(62vw,360px);font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#cb{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 36px);z-index:60;display:none;flex-direction:column-reverse;gap:4px;max-width:min(62vw,360px);font:12px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #cb .lg{display:flex;flex-direction:column;gap:2px;pointer-events:none}
 #cb .lg div{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:2px 8px;word-break:break-all;transition:opacity 1s}
 #cb .rw{display:flex;gap:4px}
@@ -1627,8 +1643,9 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
 <div id="lgnw" style="display:none"><label>暱稱（遊戲中顯示，最多 12 字）</label><input id="lgn" maxlength="12" autocomplete="nickname" placeholder="例如：小明"></div>
 <label>密碼（至少 6 碼）</label><input id="lgp" type="password" maxlength="64" autocomplete="current-password">
 <div id="lgp2w" style="display:none"><label>再輸入一次密碼</label><input id="lgp2" type="password" maxlength="64" autocomplete="new-password"></div>
+<label class="rm"><input type="checkbox" id="lgr"><span>記住我（這台裝置自動記住帳號密碼）</span></label>
 <div class="er" id="lge"></div><button class="go" id="lgg">登入</button>
-<div class="hint">帳號不需要 Email。忘記密碼無法找回，請牢記帳號與密碼。</div></div></div>`;
+<div class="hint">帳號不需要 Email。忘記密碼無法找回，請牢記帳號與密碼。<br>勾選「記住我」會把帳號密碼存在這台裝置的瀏覽器裡，公用電腦請不要勾選。</div></div></div>`;
  document.body.appendChild(lg);
  const ac=document.createElement('div');ac.id='ac';document.body.appendChild(ac);
  const acp=document.createElement('div');acp.id='acp';document.body.appendChild(acp);
@@ -1640,7 +1657,8 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
  let mode=0;   // 0=登入 1=註冊
  const setMode=m=>{mode=m;ONE('lgt0').classList.toggle('on',!m);ONE('lgt1').classList.toggle('on',!!m);
   ONE('lgnw').style.display=m?'block':'none';ONE('lgp2w').style.display=m?'block':'none';
-  ONE('lgp').autocomplete=m?'new-password':'current-password';ONE('lgg').textContent=m?'建立帳號':'登入';ONE('lge').textContent=''};
+  ONE('lgp').autocomplete=m?'new-password':'current-password';ONE('lgg').textContent=m?'建立帳號':'登入';ONE('lge').textContent='';
+  const r=rmGet();if(r){if(m){if(ONE('lgu').value==r.u&&ONE('lgp').value==r.p){ONE('lgu').value='';ONE('lgp').value=''}}else if(!ONE('lgu').value&&!ONE('lgp').value){ONE('lgu').value=r.u;ONE('lgp').value=r.p}}};
  ONE('lgt0').onclick=()=>setMode(0);ONE('lgt1').onclick=()=>setMode(1);
  const submit=async()=>{const er=ONE('lge'),btn=ONE('lgg'),u=ONE('lgu').value.trim(),pw=ONE('lgp').value;er.textContent='';
   if(!onUserOk(u))return er.textContent='帳號請輸入 3～16 碼的英文、數字或底線';
@@ -1649,11 +1667,11 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
   if(mode){nick=onClean(ONE('lgn').value).slice(0,12);if(!nick)return er.textContent='請輸入暱稱';if(pw!==ONE('lgp2').value)return er.textContent='兩次輸入的密碼不一致'}
   btn.disabled=true;
   try{
-   if(mode){ON.pendNick=nick;const c=await ON.auth.createUserWithEmailAndPassword(onMail(u),pw);ON.nick=nick;await c.user.updateProfile({displayName:nick});onAfterLogin(c.user)}
-   else{ON.pendNick='';await ON.auth.signInWithEmailAndPassword(onMail(u),pw)}}
+   if(mode){ON.pendNick=nick;const c=await ON.auth.createUserWithEmailAndPassword(onMail(u),pw);ON.nick=nick;await c.user.updateProfile({displayName:nick});rmSave(u,pw);onAfterLogin(c.user)}
+   else{ON.pendNick='';await ON.auth.signInWithEmailAndPassword(onMail(u),pw);rmSave(u,pw)}}
   catch(e){er.textContent=onErr(e);btn.disabled=false}};
  ONE('lgg').onclick=submit;
- window.lgShow=()=>{ON.lgOpen=1;S.dxo=1;lg.style.display='flex'};
+ window.lgShow=()=>{ON.lgOpen=1;S.dxo=1;lg.style.display='flex';const r=rmGet();if(r&&mode==0){ONE('lgu').value=r.u;ONE('lgp').value=r.p}ONE('lgr').checked=!!r;ONE('lge').textContent=ON.autoErr||'';ON.autoErr=''};
  window.lgHide=()=>{ON.lgOpen=0;lg.style.display='none';S.dxo=0;ONE('lgg').disabled=false;ONE('lgp').value='';ONE('lgp2').value=''};
  window.lgUpdate=()=>{const ready=ON.ready,bad=ready&&ON.fail;ONE('lgw').style.display=ready?'none':'block';ONE('lgf').style.display=ready&&!bad?'block':'none';ONE('lgx').style.display=bad?'block':'none';if(bad)ONE('lgxm').textContent=ON.fail};
  // 帳號晶片
@@ -1665,7 +1683,7 @@ const onClean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim();
   acp.style.display='flex'};
  // 聊天
  const inp=ONE('cbi');
- ONE('cbf').onclick=()=>fs();
+ {const f=ONE('cbf');if(document.documentElement.requestFullscreen)f.onclick=()=>fs();else f.style.display='none'}
   ONE('cbb').onclick=()=>{inp.style.display=inp.style.display=='block'?'none':'block';if(inp.style.display=='block')inp.focus()};
  inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();const m=onClean(inp.value).slice(0,40);inp.value='';if(m)onChatSend(m)}if(e.key=='Escape'){inp.style.display='none';inp.blur()}});
  window.onLog=(n,m)=>{const box=ONE('cbl'),d=document.createElement('div');d.textContent=n+'：'+m;box.appendChild(d);while(box.children.length>5)box.removeChild(box.firstChild);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),1000)},12000)};
@@ -1730,6 +1748,7 @@ async function cloudPush(){
 }
 async function onLogout(){
  try{await onUpload(true);onPresenceStop()}catch(e){}
+ try{localStorage.setItem('pk_noauto','1')}catch(e){}   // 手動登出：下次開啟不要自動登入（帳密仍會自動填好）
  try{await ON.auth.signOut()}catch(e){}
  location.reload();
 }
@@ -1770,6 +1789,7 @@ async function onLogout(){
    ON.leaving=1;onPresenceStop();
    await ON.fs.collection('saves').doc(u.uid).delete();     // 刪除雲端存檔
    await u.delete();                                          // 刪除登入帳號
+    rmClear();
   }catch(e){ON.leaving=0;er.textContent='刪除失敗：'+onErr(e);go.disabled=false;return}
   window.NOSAVE=1;try{['rpg2','pkuid','pkver'].forEach(k=>localStorage.removeItem(k))}catch(e){}
   alert('帳號已刪除。');location.reload()};
@@ -1842,7 +1862,7 @@ world=(f=>{const src=f.toString();const a=",{x:S.vx,y:S.vy,me:1}]",b="if(e.me){I
  return (0,eval)('('+src.replace(a,",{x:S.vx,y:S.vy,me:1},...OTH.list()]").replace(b,"if(e.op){I=charSheet(e.op.plo)||imgs.player;k=e.d;n=4}else "+b)+')')})(world);
 // 玩家名稱與聊天泡泡（畫在 world() 之後）
 // ===== 流暢移動：視覺位置改成「等速滑行」＋畫面座標對齊裝置像素；按住方向時，快走到下一格就先排下一步，不再走一步停一下 =====
-let VDT=33;const VTT=150/SPEED;
+let VDT=33,VTT=150/SPEED;   // VTT：每格移動所需時間（騎腳踏車時會縮短）
 function MVT(a,b){const d=b-a,ad=Math.abs(d),m=VDT/VTT*Math.max(1,ad);return ad<=m?b:a+Math.sign(d)*m}
 const SNP=v=>{const K=LR.s*(devicePixelRatio||1);return Math.round(v*K)/K};
 world=(f=>{let s=f.toString();
@@ -1867,6 +1887,8 @@ const WORLD0=world;   // 拍照模式要用：未加玩家名稱前的 world()
 (async()=>{if(!ON.enabled){ON.fail='尚未設定 Firebase（請在 index.html 填入 FB_CFG），目前無法進入遊戲。';ON.ready=1;return}
  try{await onSDK();firebase.initializeApp(FB_CFG);ON.auth=firebase.auth();ON.fs=firebase.firestore();ON.rt=firebase.database();
   ON.auth.onAuthStateChanged(u=>{if(u&&u.isAnonymous){ON.auth.signOut();return}   // 舊版匿名登入的連線：登出，改走帳密登入
+   if(!u&&!ON.autoTried){const r=rmGet();if(r&&!r.na){ON.autoTried=1;ON.user=null;   // 有勾選「記住我」且不是手動登出：自動登入
+    ON.auth.signInWithEmailAndPassword(onMail(r.u),r.p).catch(e=>{if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test((e&&e.code)||''))rmClear();ON.autoErr=onErr(e);ON.ready=1});return}}
    ON.user=u;ON.ready=1;if(u)onAfterLogin(u)})}
  catch(e){console.warn('Firebase 無法載入',e);ON.fail='無法連線到伺服器（Firebase 載入失敗）。\n請檢查網路後按「重新連線」。';ON.ready=1}})();
 
@@ -2091,7 +2113,7 @@ function wmDraw(){const c=E('wmc'),dpr=devicePixelRatio||1,{w,h}=wmSize();if(c.w
 // ===== 拍照功能：地標介紹 → 詢問拍照 → 拍照模式（可走動、縮小視野）→ 預覽 → 收進相簿（選單 → 相簿）=====
 // 照片存在這台裝置的瀏覽器（IndexedDB），不會跟著雲端存檔走。要新增／修改地標介紹，改下面的 LMI 即可。
 (function(){
-const PZ=.6,PMAX=100,PM=8,$=i=>document.getElementById(i),FF2=FF+',sans-serif';
+let PZ=.6,PZL=0;const PZB=.6,ZS=[1,2,4,8],PMAX=100,PM=8,$=i=>document.getElementById(i),FF2=FF+',sans-serif';
 // 地標資料：代號（與 image/landmark/代號.png 相同）→ [名稱, 所在縣市, [介紹句子（每句約 40 字內）]]
 const LMI={
  hsx:['內灣車站','新竹縣',['內灣線的終點站，是一座木造的小車站。','從這裡可以去內灣老街，吃客家擂茶、野薑花粽。']],
@@ -2170,7 +2192,7 @@ function lmTalk(b){const k=b.k.slice(3),I=LMI[k];if(!I)return say(['這是一棟
  say([`這裡是${pl}的「${nm}」。`,...fx],()=>say([`要不要在「${nm}」前，拍一張紀念照？`],()=>menu(['拍照','不用了'],100,60,54,i=>{if(i==0)photoIntro(k)},()=>{})))}
 async function photoIntro(k){const n=(await phAll()).length;
  if(n>=PMAX)return say([`相簿已經滿了（${PMAX} 張）。`,'請先到選單的「相簿」刪除一些照片。']);
- say(['進入拍照模式！','用搖桿（方向鍵）移動到喜歡的位置，','按 A 拍照，按 B 離開。'],()=>{S.photo={map:S.map,k,name:LMI[k][0],place:LMI[k][1]};BAN=null;FADE=0})}
+ say(['進入拍照模式！','用搖桿（方向鍵）移動到喜歡的位置，','按 A 拍照，按 B 離開。'],()=>{setZoom(0);S.photo={map:S.map,k,name:LMI[k][0],place:LMI[k][1]};BAN=null;FADE=0})}
 const _act=act;act=function(){const v=V[S.dir],dx=S.px+v[0],dy=S.py+v[1];
  if(!S.photo&&!NPC.some(n=>n.x==dx&&n.y==dy)){const b=lmAtTile(dx,dy);if(b)return lmTalk(b)}
  return _act()};
@@ -2186,6 +2208,10 @@ const _sm=startMenu;startMenu=function(){if(S.photo){if(S.photo.busy)return;S.ph
 
 // ---------- 拍照模式：縮小視野的場景（直接改寫目前 world() 的原始碼，讓視野放大 1/PZ 倍）----------
 window.__PZ=PZ;let PWF=null;
+// 放大倍率：1x＝原本的拍照視野（PZB），2x／4x／8x 依序再拉近；按鈕在畫面底部中央，鍵盤可用 ＋／－
+const setZoom=i=>{PZL=Math.max(0,Math.min(ZS.length-1,i));PZ=PZB*ZS[PZL];window.__PZ=PZ};
+window.PZ_API={levels:ZS,get cur(){return PZL},set:setZoom};
+addEventListener('keydown',e=>{const P=S.photo;if(!P||P.busy||S.say||S.menu||S.dxo||e.repeat)return;if(e.key=='+'||e.key=='=')setZoom(PZL+1);else if(e.key=='-'||e.key=='_')setZoom(PZL-1)});
 function getPW(){if(PWF)return PWF;
  try{let s=WORLD0.toString();
   [["cx=W<=LW/16?-(LW/16-W)/2:Math.min(Math.max(S.vx-LW/32+.5,0),W-LW/16)","cx=W<=LW/__PZ/16?-(LW/__PZ/16-W)/2:Math.min(Math.max(S.vx-LW/__PZ/32+.5,0),W-LW/__PZ/16)"],
@@ -2228,7 +2254,7 @@ const _dPh=draw;draw=function(){const P=S.photo;if(!P)return _dPh();
  x.globalAlpha=1;x.lineWidth=1.6;x.beginPath();const L=12;
  [[PM,PM,1,1],[w-PM,PM,-1,1],[PM,h-PM,1,-1],[w-PM,h-PM,-1,-1]].forEach(([a,b,sx,sy])=>{x.moveTo(a+sx*L,b);x.lineTo(a,b);x.lineTo(a,b+sy*L)});x.stroke();
  if(!P.busy){x.font='7px '+FF;x.textAlign='center';x.textBaseline='top';x.lineJoin='round';x.lineWidth=2.4;x.strokeStyle='rgba(0,0,0,.75)';x.fillStyle='#fff';
-  const a=`拍照中：${P.name}`,b='A 拍照　　B 離開';x.strokeText(a,w/2,PM+3);x.fillText(a,w/2,PM+3);x.strokeText(b,w/2,h-PM-11);x.fillText(b,w/2,h-PM-11)}
+  const a=`拍照中：${P.name}　${ZS[PZL]}x`,b='A 拍照　　B 離開';x.strokeText(a,w/2,PM+3);x.fillText(a,w/2,PM+3);x.strokeText(b,w/2,h-PM-11);x.fillText(b,w/2,h-PM-11)}
  if(P.flash){const a=1-(now-P.flash)/380;if(a>0){x.globalAlpha=a;x.fillStyle='#fff';x.fillRect(0,0,w,h)}}
  x.restore()};
 
@@ -2239,14 +2265,167 @@ window.openAlbum=openAlbum;
 {const cs=document.createElement('style');cs.textContent='#joy{pointer-events:none}#joy.on{opacity:.8!important}#st canvas{touch-action:none}';document.head.appendChild(cs);
  let jid=null;const FR=.55;
  const place=()=>{const R=JC.R;joy.style.cssText=`left:${JC.x-R}px;top:${JC.y-R}px;width:${2*R}px;height:${2*R}px`};
- const home=()=>{const R=JC.R;JC={x:CFG.jx+R,y:SH-CFG.jy-R,R};joy.style.cssText=`left:${CFG.jx}px;bottom:${CFG.jy}px;width:${2*R}px;height:${2*R}px`;joy.classList.remove('on')};
+ const home=()=>{const R=JC.R;JC={x:CFG.jx+R,y:SH-CFG.jy-BO()-R,R};joy.style.cssText=`left:${CFG.jx}px;bottom:${CFG.jy+BO()}px;width:${2*R}px;height:${2*R}px`;joy.classList.remove('on')};
  const end=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.transform='';dirSrc.joy=null;upd();home()};
  cv.addEventListener('pointerdown',e=>{if(jid!==null||!idle())return;const p=toS(e);if(p.x>SW*FR)return;jid=e.pointerId;try{cv.setPointerCapture(jid)}catch(_){}
-  const R=JC.R;JC={x:Math.max(R+6,Math.min(p.x,SW*FR)),y:Math.max(R+6,Math.min(p.y,SH-R-6)),R};place();joy.classList.add('on');jmove(e)});
+  const R=JC.R;JC={x:Math.max(R+6,Math.min(p.x,SW*FR)),y:Math.max(R+6,Math.min(p.y,SH-R-BO())),R};place();joy.classList.add('on');jmove(e)});
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const p=toS(e),R=JC.R,dx=p.x-JC.x,dy=p.y-JC.y,m=Math.hypot(dx,dy);
-  if(m>R*1.1){const k=(m-R*1.1)/m;JC={x:Math.max(R+6,Math.min(JC.x+dx*k,SW*FR)),y:Math.max(R+6,Math.min(JC.y+dy*k,SH-R-6)),R};place()}jmove(e)});
+  if(m>R*1.1){const k=(m-R*1.1)/m;JC={x:Math.max(R+6,Math.min(JC.x+dx*k,SW*FR)),y:Math.max(R+6,Math.min(JC.y+dy*k,SH-R-BO())),R};place()}jmove(e)});
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  const reset=()=>{if(jid===null)home()};addEventListener('resize',()=>setTimeout(reset,0));addEventListener('orientationchange',()=>setTimeout(reset,300));home()}
+})();
+
+
+// ===== 背包四分頁／底部中央功能列／特殊道具（釣竿、腳踏車）／招式機 =====
+(function(){
+const $=id=>document.getElementById(id),root=$('st');
+
+// ---------- 道具分類（藥品／招式機／特殊道具／寶貝球）----------
+const CATS=[['med','藥品'],['tm','招式機'],['key','特殊道具'],['ball','寶貝球']];
+const EMPTY={med:'目前沒有藥品。可以到商店購買。',tm:'目前沒有招式機。商店有賣，買來可以教寶可夢新招式。',key:'目前沒有特殊道具。',ball:'目前沒有寶貝球。可以到商店購買。'};
+['pot','cure','berry'].forEach(k=>{if(ITEMS[k])ITEMS[k].c='med'});
+if(ITEMS.ball)ITEMS.ball.c='ball';
+if(ITEMS.charm)ITEMS.charm.c='key';
+const catOf=id=>(ITEMS[id]&&ITEMS[id].c)||'key';
+
+// ---------- 招式機：[招式代號（PokeAPI）, 預設中文名, 商店售價]；要增減招式機改這裡即可 ----------
+const TMS=[['thunderbolt','十萬伏特',2500],['flamethrower','噴射火焰',2500],['ice-beam','冰凍光束',2500],['earthquake','地震',2500]];
+TMS.forEach(([k,zh,p])=>{const id='tm_'+k,nz=()=>(typeof MV!='undefined'&&MV[k]&&MV[k].n)||zh;
+ ITEMS[id]={get n(){return 'TM'+nz()},get bn(){return '招式機：'+nz()},c:'tm',mv:k,
+  get d(){const v=typeof MV!='undefined'&&MV[k];return `教會寶可夢「${nz()}」${v&&v.p?`（威力 ${v.p}）`:''}，學會後招式機會消耗掉。`}};
+ if(!SHOP.some(s=>s[0]==id))SHOP.push([id,p])});
+const canTM=(m,k)=>{try{return learnList(m).some(o=>o[2]==k)}catch(e){return false}};
+
+// ---------- 特殊道具：釣竿、腳踏車 ----------
+function useBike(){if(!idle())return;S.bike=!S.bike;toast(S.bike?'🚲 騎上腳踏車，移動變快了！':'🚲 下了腳踏車',1400)}
+function fishWild(){
+ const A=AREA[CUR]||{a:1},c=CURVE(A.a),ids=Object.keys(M).map(Number).filter(i=>M[i]&&M[i].t&&M[i].t.includes('water')&&M[i].x<=120);
+ if(!ids.length)return say(['……什麼也沒釣到。']);
+ const f=mk(ids[Math.random()*ids.length|0],c.lo+(Math.random()*(c.hi-c.lo+1)|0),c.mul);f.ai=c.ai;wild(f)}
+function useRod(){
+ if(!idle())return;
+ const v=V[S.dir],t=MAP[S.py+v[1]]?.[S.px+v[0]];
+ if(t!='~')return say(['面前沒有水可以釣魚。','請面向水面再使用釣竿。']);
+ if(!S.party.some(m=>m.hp>0))return say(['隊伍裡沒有能戰鬥的精靈，','先去治療吧。']);
+ S.bike=false;
+ say(['垂下了釣竿……','……','……'],()=>{if(Math.random()<.7)say(['！！有東西上鉤了！'],fishWild);else say(['……什麼也沒釣到。','（再試一次吧）'])})}
+ITEMS.rod={n:'釣竿',ic:'🎣',c:'key',d:'面向水邊使用，可以釣到水系的野生寶可夢。',u:useRod};
+ITEMS.bike={n:'腳踏車',ic:'🚲',c:'key',d:'騎上去移動速度變快，再使用一次就會下車。',u:useBike};
+const KEYS=['rod','bike'];
+// 特殊道具一律送給已經選好夥伴的玩家（舊存檔也會補發）
+function grantKeys(){if(!S.starter)return;S.inv2=S.inv2||{};let ch=0;KEYS.forEach(k=>{if(S.inv2[k]==null){S.inv2[k]=1;ch=1}});if(ch){try{save()}catch(e){}}}
+
+// ---------- 背包介面 ----------
+const css=document.createElement('style');css.textContent=`
+#bgv{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;background:#f4f0dc;color:#222;font-size:13px}
+#bgvh{display:flex;gap:10px;align-items:center;padding:6px 10px;background:#26283a;color:#ffd95a}
+#bgvh .pbtn{margin-left:auto;height:28px;padding:0 12px;font-size:13px}#bgvm{font-size:12px;color:#fff}
+#bgvt{display:flex;gap:6px;padding:6px 8px;background:#e6e0c4}
+#bgvt button{flex:1;padding:6px 2px;border:2px solid #c9c3a6;border-radius:8px;background:#fffbe8;color:#555;font:600 13px/1.25 sans-serif;cursor:pointer;touch-action:manipulation}
+#bgvt button.on{background:#ffe9a8;border-color:#e0a030;color:#222}
+#bgvt button small{display:block;font-weight:400;color:#999;font-size:10px}
+#bgvmsg{display:none;margin:6px 8px 0;padding:6px 10px;border-radius:8px;background:#fff3cc;border:1px solid #e0a030;color:#6a4a00;font-weight:600}
+#bgvl{flex:1;overflow:auto;touch-action:pan-y;padding:8px;display:flex;flex-direction:column;gap:6px;align-content:start}
+.bgi{background:#fffbe8;border:2px solid #c9c3a6;border-radius:10px;padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:center;flex:none}
+.bgi.on{border-color:#e0a030;background:#fff3cc}.bgi b{font-size:14px}.bgi small{display:block;color:#888;font-size:11px;font-weight:400;margin-top:1px}.bgi i{font-style:normal;color:#555;font-weight:700}
+.bga{display:flex;gap:8px;padding:0 4px 2px;flex:none;align-items:center;color:#888;font-size:12px}
+.bgb{padding:7px 18px;border-radius:16px;border:2px solid #d9a050;background:#f6c47a;color:#26283a;font:700 14px sans-serif;cursor:pointer;touch-action:manipulation}
+.bgb:active{filter:brightness(1.1)}
+.bge{text-align:center;color:#888;padding:40px 10px;line-height:1.8}
+#bgvp{position:absolute;inset:0;display:none;flex-direction:column;background:rgba(12,14,30,.78);align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+#bgvp .bx{width:min(94%,460px);max-height:100%;overflow:auto;background:#f4f0dc;border:3px solid #f6c47a;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;touch-action:pan-y}
+#bgvp .bt{font-weight:700;padding:2px 4px}
+.bgr{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid #c9c3a6;border-radius:8px;background:#fffbe8;color:#222;font:13px sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;flex:none}
+.bgr b{flex:none}.bgr span{flex:1;color:#666;font-size:12px}.bgr em{font-style:normal;color:#2e8b3d;font-weight:700;font-size:12px}
+.bgr[disabled]{opacity:.5;cursor:default}.bgr[disabled] em{color:#999}
+#fn{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center}#fn::-webkit-scrollbar{display:none}
+#fn .k{padding:0 11px;white-space:nowrap;flex:none;opacity:.55;height:100%}
+#fn .k::after{inset:-4px -3px}#fn .k.on{opacity:.95;border-color:#ffd95a;background:rgba(255,217,90,.35)}`;
+document.head.appendChild(css);
+const bag=document.createElement('div');bag.id='bgv';
+bag.innerHTML='<div id="bgvh"><b>背包</b><span id="bgvm"></span><span class="pbtn" id="bgvx">關閉</span></div><div id="bgvt"></div><div id="bgvmsg"></div><div id="bgvl"></div><div id="bgvp"></div>';
+root.appendChild(bag);
+['pointerdown','touchstart','click'].forEach(t=>bag.addEventListener(t,e=>e.stopPropagation()));
+
+let tab='med',sel=null,pk=null;
+const msg=t=>{const e=$('bgvmsg');e.textContent=t||'';e.style.display=t?'block':'none'};
+const bagOpen=()=>bag.style.display=='flex';
+function bagShow(){S.dxo=1;bag.style.display='flex';sel=null;pk=null;msg('');render()}
+function bagHide(){bag.style.display='none';$('bgvp').style.display='none';pk=null;S.dxo=0}
+function actions(id){const I=ITEMS[id],a=[];
+ if(I.u)a.push(['use','使用']);
+ else if(id=='pot'||id=='cure')a.push(['med','使用']);
+ else if(I.mv)a.push(['tm','使用']);
+ if(I.h)a.push(['hold','給予']);
+ return a.map(([k,t])=>`<button class="bgb" data-a="${k}">${t}</button>`).join('')||(I.c=='ball'?'戰鬥中選「道具」就可以丟出去。':'')}
+function render(){
+ const L=Object.keys(ITEMS).filter(id=>cnt(id)>0);
+ $('bgvm').textContent='所持金 ¥'+(S.money||0);
+ $('bgvt').innerHTML=CATS.map(([c,n])=>`<button data-c="${c}" class="${c==tab?'on':''}">${n}<small>${L.filter(id=>catOf(id)==c).length} 種</small></button>`).join('');
+ const rows=L.filter(id=>catOf(id)==tab);
+ if(sel&&!rows.includes(sel))sel=null;
+ $('bgvl').innerHTML=rows.length?rows.map(id=>{const I=ITEMS[id],on=sel==id;
+  return `<div class="bgi${on?' on':''}" data-id="${id}"><div style="flex:1"><b>${I.ic?I.ic+' ':''}${I.bn||I.n}</b><small>${I.d||''}</small></div><i>×${cnt(id)}</i></div>`+(on?`<div class="bga">${actions(id)}</div>`:'')}).join(''):`<div class="bge">${EMPTY[tab]}</div>`}
+$('bgvt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.c;sel=null;msg('');render()});
+$('bgvl').addEventListener('click',e=>{
+ const bt=e.target.closest('.bgb');
+ if(bt){const id=sel,a=bt.dataset.a;if(!id)return;
+  if(a=='use'){bagHide();ITEMS[id].u();return}
+  return openPick(id,a)}
+ const r=e.target.closest('.bgi');if(!r)return;sel=sel==r.dataset.id?null:r.dataset.id;msg('');render()});
+$('bgvx').addEventListener('click',bagHide);
+
+// 選擇隊伍成員（用藥／給予攜帶／學招式）
+function rowInfo(id,mode,m){const D=M[m.id]||{n:'?'},I=ITEMS[id];
+ if(mode=='med'){if(id=='pot')return m.hp<=0||m.hp>=m.mhp?['不需要',1]:['可使用',0];return m.st?['可使用',0]:['不需要',1]}
+ if(mode=='tm'){const k=I.mv;return m.mv.includes(k)?['已學會',1]:!canTM(m,k)?['學不會',1]:['可學習',0]}
+ return [m.item?'攜帶：'+ITEMS[m.item].n:'未攜帶',0]}
+function openPick(id,mode){
+ if(!S.party.length)return msg('隊伍是空的。');
+ pk={id,mode};const I=ITEMS[id];
+ const rows=S.party.map((m,j)=>{const D=M[m.id]||{n:'?'},[tag,dis]=rowInfo(id,mode,m);
+  return `<button class="bgr" data-j="${j}"${dis?' disabled':''}><b>${D.n}</b> Lv${m.lv}<span>${m.hp<=0?'瀕死':'HP '+m.hp+'/'+m.mhp}${m.st?'　'+(SM[m.st]||''):''}</span><em>${tag}</em></button>`}).join('');
+ const p=$('bgvp');p.innerHTML=`<div class="bx"><div class="bt">${mode=='hold'?'要讓誰攜帶':'要對誰使用'}「${I.bn||I.n}」？</div>${rows}<button class="bgb" data-x="1" style="align-self:center;margin-top:4px">取消</button></div>`;p.style.display='flex'}
+const closePick=()=>{$('bgvp').style.display='none';pk=null};
+$('bgvp').addEventListener('click',e=>{
+ if(e.target.closest('[data-x]')||e.target===$('bgvp'))return closePick();
+ const b=e.target.closest('.bgr');if(!b||b.disabled||!pk)return;
+ const{id,mode}=pk,j=+b.dataset.j,m=S.party[j],I=ITEMS[id];if(!m)return;const D=M[m.id];
+ if(mode=='med'){
+  if(id=='pot'){m.hp=Math.min(m.mhp,m.hp+Math.max(20,Math.round(m.mhp*.3)));addI('pot',-1);msg(D.n+'恢復了體力！')}
+  else{m.st=null;addI('cure',-1);msg(D.n+'恢復了正常！')}
+ }else if(mode=='hold'){
+  if(m.item)addI(m.item,1);m.item=id;addI(id,-1);msg(`讓${D.n}攜帶了${I.n}。`);closePick()
+ }else if(mode=='tm'){
+  const k=I.mv;
+  if(!MV[k]){closePick();return msg('這台招式機好像壞了……（招式資料還沒載入）')}
+  if(m.mv.length<4){m.mv.push(k);addI(id,-1);closePick();msg(`${D.n}學會了「${MV[k].n}」！`)}
+  else{closePick();bagHide();learnMove(m,D.n,k,()=>{if(m.mv.includes(k))addI(id,-1);bagMenu()});return}
+ }
+ if(cnt(id)<=0){sel=null;closePick()}
+ render();if(pk)openPick(pk.id,pk.mode)});
+bagMenu=function(){
+ if(S.mustHeal)return say(['在通過「健康小測驗」前，','道具暫時無法使用！']);
+ bagShow()};
+window.bagMenu=bagMenu;
+{const _dcB=dxClose;dxClose=function(){_dcB();if(bagOpen())bagHide()}}
+
+// ---------- 底部中央功能列：選單／道具／特殊道具快捷（拍照模式時換成 1x 2x 4x 8x 放大倍率）----------
+let sig='x';
+function barSync(){
+ const fn=$('fn');let btns=[];
+ if(S.photo){
+  const P=S.photo;
+  if(!(P.busy||S.say||S.menu||S.dxo)&&window.PZ_API)btns=PZ_API.levels.map((z,i)=>({t:z+'x',on:i==PZ_API.cur,f:()=>{if(S.photo&&!S.photo.busy)PZ_API.set(i)}}));
+ }else if(idle()&&!S.enc&&!S.intro&&!S.saving){
+  btns=[{t:'選單',f:()=>{if(idle())startMenu()}},{t:'道具',f:()=>{if(idle())bagMenu()}}];
+  KEYS.forEach(id=>{const I=ITEMS[id];if(!I||cnt(id)<=0)return;
+   btns.push({t:I.ic+' '+(id=='bike'&&S.bike?'下車':I.n),on:id=='bike'&&!!S.bike,f:()=>{if(idle())I.u()}})})}
+ const s=btns.map(b=>b.t+(b.on?'*':'')).join('|');
+ if(s===sig)return;sig=s;
+ fn.innerHTML='';fn.style.visibility=btns.length?'visible':'hidden';
+ btns.forEach(b=>{const d=document.createElement('div');d.className='k'+(b.on?' on':'');d.textContent=b.t;tap(d,b.f);fn.appendChild(d)})}
+{const _dBar=draw;draw=function(){_dBar();try{grantKeys();VTT=150/SPEED/(S.bike?2:1);barSync()}catch(e){console.warn('bar',e)}}}
 })();
 
 </script>
